@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG536 M4 — LLM Architecture Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG536 · LLMs for GenAI · Mid-Sem · Module 4 — Architecture (Sessions 4 and 6)</div>
+      <h1>Modern LLM Architecture — the Exam Workbook</h1>
+      <div class="sub">Attention and multi-head shapes, LayerNorm vs RMSNorm, Pre-Norm vs Post-Norm, RoPE, GELU / SwiGLU, and Mixture of Experts. Built from CS-4 (43 slides), the CS-4 numerical-examples deck, the two recordings that cover it, Ma'am's CS-8 sample Q&amp;A and the EC-2 papers.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> → <strong>M4 Architecture</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#attn">1 · Attention and shapes</a>
+<a href="#lab-attn">&nbsp;&nbsp;Self-attention lab</a>
+<a href="#lab-shape">&nbsp;&nbsp;Multi-head shape lab</a>
+<a href="#norm">2 · Normalization</a>
+<a href="#lab-norm">&nbsp;&nbsp;LayerNorm vs RMSNorm lab</a>
+<a href="#ffn">3 · The FFN holds the parameters</a>
+<a href="#rope">4 · Positional encoding: RoPE</a>
+<a href="#lab-rope">&nbsp;&nbsp;RoPE lab</a>
+<a href="#act">5 · Activations: GELU, SwiGLU</a>
+<a href="#moe">6 · Mixture of Experts</a>
+<a href="#lab-moe">&nbsp;&nbsp;MoE active-parameter lab</a>
+<a href="#block">7 · One modern block (DeepSeek-V3)</a>
+<h4>Exam practice</h4>
+<a href="#pp1">Worked: Cats eat fish</a>
+<a href="#pp2">Worked: Red apple (2 heads)</a>
+<a href="#pp3">Ma'am's sample · Q2 shapes</a>
+<a href="#pp4">Makeup · Q6 RoPE</a>
+<a href="#pp5">Sample Q · norm choice</a>
+<a href="#pp6">Ma'am's sample · Q8 activations</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flash">Self-check</a>
+<h4>Related</h4>
+<a href="zg536-m3-finetuning.html">← M3 Fine-tuning</a>
+<a href="zg536-midsem-plan.html">Mid-sem plan</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 4 is the <strong>"Q1 / Q6" slot</strong> of the paper: in the EC-2 papers architecture appeared as the Q6 "one architecture topic" (the Makeup paper asked <strong>RoPE</strong>; the two Regular papers asked FlashAttention and GQA/MLA, which are in Module 6) and as Q1 (encoder / decoder family, Module 1). Ma'am's own sample Q&amp;A adds two numerical-style questions from this module: <strong>multi-head attention shapes</strong> (Q2) and <strong>why modern LLMs use GELU / SwiGLU</strong> (Q8), and her norm-choice sample question is on slide 18 of CS-4. Read the kids section, work the two numerical examples by hand, then use the labs to check yourself.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said about this module</span></h4>
+  <ul>
+    <li>"<strong>This is, I think, the most difficult one … I've minimized mathematical aspects as much as possible.</strong>" So expect <em>explain-and-compare</em> questions, with shape and counting numerics rather than heavy algebra.</li>
+    <li>"<strong>There is one problem on self-attention and multi-head attention. I'll upload that slide, and we'll discuss this in the 8th session</strong>" — that is the <em>CS-4 numerical-examples deck</em> (Cats eat fish; Red apple with 2 heads). <strong>Treat it as a likely exam problem</strong> and be able to redo it by hand.</li>
+    <li>She uploaded "sample papers, past paper and the 8th-session slides" and told you to go through them, so you can ask "very focused questions" in session 8.</li>
+    <li>On the pre-norm / post-norm slide: "<strong>this is a sample question. I go through it. We will discuss this in the last class</strong>" (slide 18 — answered below).</li>
+    <li>On RoPE: "<em>for here it is this much sufficient to understand RoPE</em>" — the idea and the reasons, not the maths. The Makeup paper agrees: "Math is not required".</li>
+    <li>MoE: "<em>MoE is aimed at reducing the <strong>active</strong> number of parameters per token</em>" — know active vs total, router, top-k, load balancing.</li>
+    <li>"Now if you open any architecture you will understand each component" — so learn the <em>components</em> (RMSNorm, Pre-Norm, RoPE, SwiGLU, MoE), not individual models.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — Building a very good classroom</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>A classroom where every student looks at the others</h4>
+  <ul>
+    <li><strong>Attention = every word asks the other words for help.</strong> Each word writes a <em>question</em> (Query — "what am I looking for?"), wears a <em>name-tag</em> (Key — "what do I contain?") and holds a <em>gift</em> (Value — "what do I give if you pick me?"). A word compares its question with everyone's name-tag, decides how much to listen to each (the scores become percentages that add up to 100%), and mixes the gifts in those proportions. Result: "<em>eat</em>" now carries "who eats" and "what is eaten".</li>
+    <li><strong>Multi-head = several detectives with different clues.</strong> One detective looks for grammar, another for who-is-who, another for meaning. Each works on a <em>smaller</em> notebook (that is why 512 numbers are split into 8 heads of 64), then all notes are stapled together and mixed once more by the output matrix \( W_O \) so the detectives' findings are combined. Same total effort, many viewpoints.</li>
+    <li><strong>Normalization = keeping everyone's volume at the same level.</strong> Without it, some voices get louder and louder through a deep stack of layers and training goes haywire. <strong>LayerNorm</strong> says: re-centre (subtract the average) <em>and</em> re-scale. <strong>RMSNorm</strong> says: "just fix the loudness, don't bother re-centring" — nearly as good and cheaper, so modern models use it.</li>
+    <li><strong>Pre-Norm vs Post-Norm = where you put the volume knob.</strong> The student's own notes travel along a "highway" (the skip connection). <em>Post-Norm</em> puts a knob <strong>on the highway</strong>, after adding — the highway gets re-scaled at every layer, which is hard to train when the school is 100 floors tall. <em>Pre-Norm</em> puts the knob <strong>on the side road</strong> before the sub-layer, so the highway stays clean and the learning signal (gradient) reaches the ground floor intact. Modern LLMs: Pre-Norm.</li>
+    <li><strong>RoPE = turning a dial instead of writing a seat number.</strong> The old way: stick a "you are at seat 5" label on each word. RoPE <strong>rotates</strong> each word's query and key by an angle that depends on its position. When two words compare notes, only the <em>difference</em> of their rotations survives — i.e. "<em>we are 3 seats apart</em>" — no matter where in the sentence they stand. Position is built into the comparison itself.</li>
+    <li><strong>SwiGLU = a smart valve instead of an on/off switch.</strong> The old activation (ReLU) is a switch: pass or block. The <em>gated</em> version has two paths: one carries the content, the other <em>decides how much of it to let through, separately for each number</em>. A valve, not a switch.</li>
+    <li><strong>Mixture of Experts (MoE) = a school with many specialist teachers, but each question goes to only a few.</strong> A normal ("dense") model asks <em>every</em> teacher about <em>every</em> word — slow. In MoE a small <strong>router</strong> (the receptionist) sends each word to its best 2 (or 8) teachers. The school has huge total knowledge (<em>total parameters</em>) but each word only wakes up a few teachers (<em>active parameters</em>) — so it is fast per word, but <strong>all teachers must still be in the building</strong> (all experts in memory).</li>
+  </ul>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Skill</th></tr></thead>
+<tbody>
+<tr><td>Makeup · Q6 (2+2 = 4)</td><td>Key idea behind Rotary Positional Embeddings and any two reasons modern open-weight LLMs prefer it over learned absolute embeddings; "math is not required"</td><td>RoPE idea + reasons</td></tr>
+<tr><td>Ma'am's sample · Q2</td><td>N = 6, d = 768, h = 12: \( d_k,d_v \); shapes of \( W_Q,W_K,W_V \), Q, K, V; concatenated output and \( W_O \); final shape of A; why per-head reduction keeps compute similar</td><td>Shape arithmetic</td></tr>
+<tr><td>Ma'am's sample · Q8</td><td>Why modern LLMs use GELU or SwiGLU instead of ReLU</td><td>Gating intuition</td></tr>
+<tr><td>CS-4 slide 18 (sample)</td><td>100+ layer decoder-only LLM, stable training with low computation: which normalization?</td><td>RMSNorm + Pre-Norm</td></tr>
+<tr><td>CS-4 numerical deck</td><td>Self-attention (3 tokens, \( d_k=2 \)) and multi-head attention (2 tokens, 2 heads) computed by hand</td><td>Softmax, \( QK^T/\sqrt{d_k} \), \( AV \), concat, \( W_O \)</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p>Attention: \( \text{softmax}\!\left(QK^T/\sqrt{d_k}\right)V \); \( d_k=d_v=d/h \); concat → \( N\times d \), then \( W_O \) (\( d\times d \)). Norm: modern = <strong>RMSNorm + Pre-Norm + a final norm</strong>. Position: <strong>RoPE</strong> rotates Q and K (not V), no learned parameters, encodes relative distance. FFN: <strong>SwiGLU</strong> (3 matrices, gate ⊙ value). Sparsity: <strong>MoE</strong> replaces only the FFN; total params drive <em>memory</em>, active params drive <em>compute</em>.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="attn">1 · Attention and multi-head attention: shapes (slides 5–9)</h2>
+<ul>
+  <li><strong>Self-attention</strong> gives an uncompressed view of the whole sequence. It builds a matrix comparing each token with every token <em>before</em> it (decoders use a causal mask); the matrix is made in one go during training, which is why training parallelises so well.</li>
+  <li><strong>Q, K, V:</strong> Query = "what am I looking for?" · Key = "what do I contain?" · Value = "what do I contribute?". Steps: (1) \( QK^T \) scores, (2) divide by \( \sqrt{d_k} \) and softmax → weights, (3) weights × V → weighted sum.</li>
+</ul>
+<p>$$ \text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V $$
+<strong>Why \( \sqrt{d_k} \)?</strong> Dot products grow with dimension; large scores push softmax into saturation (one weight ≈ 1, tiny gradients). Dividing keeps the scores at a stable scale.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Tensor</th><th>Shape</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\( X \)</td><td>\( n\times d \)</td><td>n tokens, d = model/embedding dimension</td></tr>
+<tr><td>\( W_Q,\ W_K \)</td><td>\( d\times d_k \)</td><td>learned projections</td></tr>
+<tr><td>\( W_V \)</td><td>\( d\times d_v \)</td><td></td></tr>
+<tr><td>\( Q,\ K \)</td><td>\( n\times d_k \)</td><td></td></tr>
+<tr><td>\( V \)</td><td>\( n\times d_v \)</td><td></td></tr>
+<tr><td>\( QK^T/\sqrt{d_k} \), and A after softmax</td><td>\( n\times n \)</td><td>grows as \( n^2 \) with sequence length</td></tr>
+<tr><td>\( Z=AV \)</td><td>\( n\times d_v \)</td><td></td></tr>
+</tbody></table></div>
+<p><strong>Reference sizes:</strong> Vaswani 2017: d = 512, h = 8, \( d_k=d_v=d/h=64 \). Llama-3-8B: d = 4096, h = 32, \( d_k=d_v=128 \).</p>
+<h3>Multi-head attention (slides 8–9)</h3>
+<ul>
+  <li>Each head has its own \( W_Q^i,W_K^i,W_V^i \) and works in a smaller subspace, \( d_k=d_v=d/h \).</li>
+  <li>Head outputs (\( n\times d_v \) each) are <strong>concatenated</strong> to \( n\times(h\cdot d_v)=n\times d \), then multiplied by \( W_O \) (\( (h\cdot d_v)\times d \), i.e. \( d\times d \)) which <strong>mixes the heads</strong> (concat only stacks them). The output is \( n\times d \), the same as the input, so the residual add works and layers stack.</li>
+  <li><strong>Same compute as one big head:</strong> each head costs \( O(n^2 d_k) \); \( h\) heads cost \( h\cdot n^2\cdot d/h=n^2 d \). <em>But</em> memory for the score matrices grows: \( h \) matrices of \( n\times n \).</li>
+  <li><strong>Important detail (numerical deck):</strong> in practice you project the full embedding through \( W_Q,W_K,W_V \) <em>first</em> and then <strong>split the resulting Q, K, V along the feature dimension</strong>; you do not slice the raw embeddings.</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Deck example (slide 9)</span>N = 4, d = 512, h = 8</h4>
+  <p>\( d_k=d_v=64 \). X: 4×512. Each W: 512×64. Q, K, V per head: 4×64. One head's output: 4×64. Concatenated: 4×(8×64) = 4×512. \( W_O \): 512×512. Final output: 4×512.</p>
+</div>
+<div class="lab" id="lab-attn">
+  <span class="k">Lab · self-attention by hand (editable)</span>
+  <p class="note">Defaults are the deck's "Cats eat fish" example. One number per cell, rows on new lines. Keep \( X \) as N×d and each W as d×d_k.</p>
+  <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+    <label>X<br><textarea id="at-x" rows="3" cols="10">1 0
+0 1
+1 1</textarea></label>
+    <label>W_Q<br><textarea id="at-q" rows="2" cols="10">1 0
+0 1</textarea></label>
+    <label>W_K<br><textarea id="at-k" rows="2" cols="10">1 1
+0 1</textarea></label>
+    <label>W_V<br><textarea id="at-v" rows="2" cols="10">2 0
+0 3</textarea></label>
+  </div>
+  <label><input type="checkbox" id="at-mask"> causal mask (decoder: each token sees only earlier tokens)</label>
+  <div class="out" id="at-out"></div>
+</div>
+<div class="lab" id="lab-shape">
+  <span class="k">Lab · multi-head shape calculator</span>
+  <label>N (tokens) <input type="number" id="sh-n" value="6" style="width:5rem"></label>
+  <label>d (model) <input type="number" id="sh-d" value="768" style="width:5rem"></label>
+  <label>h (heads) <input type="number" id="sh-h" value="12" style="width:4rem"></label>
+  <div><button id="sh-e1">Ma'am's sample (6, 768, 12)</button><button id="sh-e2">Deck (4, 512, 8)</button><button id="sh-e3">Llama-3-8B style (2048, 4096, 32)</button></div>
+  <div class="out" id="sh-out"></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="norm">2 · Normalization (slides 10, 13–18)</h2>
+<h3>LayerNorm vs RMSNorm</h3>
+<p><strong>LayerNorm</strong> is applied independently to each token's hidden vector, across the feature dimension, so it does not depend on batch size or sequence length. It enforces <strong>zero mean and unit variance</strong> and has two learnable parameters per feature, \( \gamma \) and \( \beta \). <strong>RMSNorm</strong> only rescales by the root-mean-square, so it controls magnitude but does not centre the activations; it has just a learnable gain \( g \) (the role of \( \gamma \)), no \( \beta \).</p>
+<p>$$ \text{LayerNorm: }\ \hat a_i=\frac{a_i-\mu}{\sqrt{\sigma^2+\epsilon}}\,\gamma_i+\beta_i,\qquad \text{RMSNorm: }\ \bar a_i=\frac{a_i}{\text{RMS}(a)}\,g_i,\quad \text{RMS}(a)=\sqrt{\frac1n\sum_i a_i^2+\epsilon} $$</p>
+<ul>
+  <li>RMSNorm is <strong>7–64% faster</strong> in the paper (no mean computation: one reduction instead of two), with comparable quality; it has \( d \) parameters instead of \( 2d \).</li>
+  <li>Used by <strong>RMSNorm:</strong> Llama 1–3, Mistral, Qwen 2/2.5/3, DeepSeek-V2/V3, Gemma. <strong>LayerNorm:</strong> GPT-2, BERT.</li>
+</ul>
+<div class="lab" id="lab-norm">
+  <span class="k">Lab · normalise one token's vector both ways</span>
+  <label>Hidden vector (comma separated) <input type="text" id="nm-v" value="1, 2, 3, 4" size="24"></label>
+  <label>ε <input type="number" id="nm-e" value="0" step="0.00001" style="width:6rem"></label>
+  <div class="out" id="nm-out"></div>
+</div>
+<h3>Pre-Norm vs Post-Norm (slides 15–17)</h3>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Post-Norm</th><th>Pre-Norm</th></tr></thead>
+<tbody>
+<tr><td>Update</td><td>\( x\leftarrow\text{Norm}(x+\text{Sublayer}(x)) \) — normalise after adding</td><td>\( x\leftarrow x+\text{Sublayer}(\text{Norm}(x)) \) — normalise only what enters the sub-layer</td></tr>
+<tr><td>Skip path</td><td>Also passes through the Norm: re-scaled at every layer</td><td><strong>Clean identity</strong>: nothing touches x on its way through</td></tr>
+<tr><td>Gradient path</td><td>Re-scaled ~N times on the way to early layers</td><td>Pure addition path: arrives intact — a "<strong>gradient highway</strong>"</td></tr>
+<tr><td>Training</td><td>Large gradients near the output at initialisation → needs LR warm-up; deep stacks diverge easily</td><td>Stable <strong>without warm-up</strong>; tolerates higher learning rates (Xiong et al., 2020)</td></tr>
+<tr><td>Weakness</td><td>Hard to train when deep</td><td>Residual stream grows with depth, so later layers contribute less; needs a <strong>final Norm</strong> before the LM head</td></tr>
+<tr><td>Used by</td><td>Original Transformer, BERT</td><td>GPT-2, Llama, Qwen, DeepSeek, Mistral</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Why a final Norm:</strong> the LM head is a linear projection of the stream to logits. If the stream's magnitude depends on depth, the logit scale does too, which acts like an <em>uncontrolled softmax temperature</em>. The final Norm restores a fixed scale before projection.</li>
+  <li><strong>Hybrids:</strong> Gemma 2/3: \( x\leftarrow x+\text{Norm}(\text{Sublayer}(\text{Norm}(x))) \); OLMo 2 uses \( x\leftarrow x+\text{Norm}(\text{Sublayer}(x)) \). (Not in the original paper.)</li>
+</ul>
+
+<!-- ============ 3 ============ -->
+<h2 id="ffn">3 · The feed-forward network holds most of the parameters (slide 11)</h2>
+<ul>
+  <li>Attention <strong>mixes information across tokens</strong>; the FFN then <strong>transforms each token independently</strong> with the same weights at every position: \( \text{FFN}(x)=\text{ReLU}(xW_1+b_1)W_2+b_2 \), with \( W_1:\ d\times d_{ff} \) (expand) and \( W_2:\ d_{ff}\times d \) (project back so the residual add works). Original Transformer: d = 512, \( d_{ff}=2048=4d \).</li>
+  <li><strong>Parameter count per layer:</strong> attention \( W_Q,W_K,W_V,W_O \), each \( d\times d \) → \( 4d^2 \); FFN \( W_1 \) (\( d\times4d \)) + \( W_2 \) (\( 4d\times d \)) → \( 8d^2 \). Total \( \approx12d^2 \) per layer: <strong>the FFN holds two-thirds of the parameters</strong>.</li>
+  <li>That is why the FFN is the main target for quantization and <strong>MoE</strong> (Ma'am: "which sub-layer holds the maximum number of parameters? Your feed-forward network, correct?").</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Worked example</span> <span class="pill">my addition</span></h4>
+  <p>\( d=4096 \): attention \( 4\times4096^2=67{,}108{,}864 \); FFN \( 8\times4096^2=134{,}217{,}728 \); layer total 201,326,592 (\( =12d^2 \)). FFN share = 134,217,728 / 201,326,592 = <strong>66.7%</strong>.</p>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="rope">4 · Positional encoding and RoPE (slides 19–28)</h2>
+<ul>
+  <li><strong>Absolute encodings</strong> (sinusoidal in the original Transformer; learned in GPT-2 and BERT) <em>add</em> a vector to each token embedding: "I am at position k". The <strong>relative distance is never represented directly</strong>.</li>
+  <li><strong>RoPE's idea (RoFormer, Su et al., 2021):</strong> each pair of tokens should implicitly know "<strong>we are k tokens apart</strong>". Rotate the query and key vectors by an angle proportional to the token's position: token m's query is rotated by \( m\theta \), token n's key by \( n\theta \). In the dot product the two rotations combine to a rotation by \( (m-n)\theta \), so <strong>attention depends only on the relative distance</strong> (positions 2,3 and positions 4,5 both give distance 1).</li>
+  <li><strong>How:</strong> split the feature vector into <strong>pairs</strong> of dimensions; each pair \( i \) is rotated by the angle \( m\theta_i \), where \( \theta_i \) is that pair's <strong>frequency</strong> (a different speed for each pair: fast rotations resolve nearby tokens, slow ones distant tokens).</li>
+  <li><strong>Where (slide 23):</strong> applied after the Q/K projections, in <strong>every layer and every head</strong>; <strong>to Q and K only, never V</strong> (position decides <em>who attends to whom</em>; values carry <em>content</em>); <strong>no learned parameters</strong> (angles fixed by position and <code>rope_theta</code>); <strong>nothing is added at the input embedding</strong> (that is why the DeepSeek-V3 diagram has no positional-embedding box).</li>
+  <li><strong>Why many models moved away from learned absolute embeddings (slide 28):</strong> (1) <strong>better handling of relative distances</strong> — the attention interaction itself is position-aware (many dependencies such as adjective–noun, pronoun–antecedent, verb–subject are inherently relative); (2) <strong>better long-context behaviour</strong> — easier to extend or adapt to windows longer than seen in training; (3) <strong>cleaner integration with attention</strong> — position is encoded where it matters, in the query–key interaction.</li>
+  <li><strong>Used by:</strong> Llama, Qwen, DeepSeek, Mistral, Gemma, GPT-OSS, GLM-4.5. <strong>NoPE:</strong> Llama 4 (iRoPE) and SmolLM3 use <em>no positional encoding in every 4th layer</em>; position is inferred from the causal mask; aimed at better length generalisation.</li>
+</ul>
+<p>$$ \begin{pmatrix}x_1'\\x_2'\end{pmatrix}=\begin{pmatrix}\cos m\theta&-\sin m\theta\\ \sin m\theta&\cos m\theta\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix},\qquad (R_m q)\cdot(R_n k)=q\cdot R_{\,n-m}\,k $$
+<em>(You do not need to reproduce this in the exam — Ma'am: math not required; the second identity is the whole point: only n−m matters.)</em></p>
+<div class="lab" id="lab-rope">
+  <span class="k">Lab · RoPE: the score depends only on the distance</span>
+  <label>q = (<input type="number" id="rp-q1" value="1" step="0.1" style="width:4rem">, <input type="number" id="rp-q2" value="0.5" step="0.1" style="width:4rem">)</label>
+  <label>k = (<input type="number" id="rp-k1" value="0.8" step="0.1" style="width:4rem">, <input type="number" id="rp-k2" value="-0.3" step="0.1" style="width:4rem">)</label>
+  <label>angle θ <input type="number" id="rp-t" value="0.5" step="0.1" style="width:4rem"></label>
+  <label>positions (m, n): <input type="text" id="rp-p" value="5,2; 8,5; 13,10; 6,2" size="26"></label>
+  <div class="out" id="rp-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="act">5 · Activation functions: GELU, Swish and gated FFNs (slides 29–30)</h2>
+<ul>
+  <li><strong>ReLU</strong> \( =\max(0,x) \): simple on/off. Modern LLMs use smoother functions: <strong>GELU</strong> (Gaussian error linear unit) and <strong>Swish / SiLU</strong> \( =x\cdot\sigma(x) \).</li>
+  <li><strong>Regular FFN</strong> (2 matrices): \( \text{FFN}(x)=\text{act}(xW_1)W_2 \) — linear → activation → linear; the activation is a <em>fixed per-value filter</em>.</li>
+  <li><strong>Gated FFN / GLU</strong> (3 matrices): \( \text{FFN}(x)=\big(\text{act}(xW)\odot xV\big)W_2 \). The <strong>gate</strong> \( \text{act}(xW) \) (gate_proj) decides, <em>per dimension</em>, how much of the <strong>value</strong> \( xV \) (up_proj) passes; \( \odot \) is element-wise multiply; \( W_2 \) is down_proj. <strong>SwiGLU</strong> (act = SiLU/Swish): Llama, Qwen, Mistral, GPT-OSS, DeepSeek (every MoE expert). <strong>GeGLU</strong> (act = GELU): Gemma.</li>
+  <li><strong>Parameter matching:</strong> 3 matrices instead of 2, so shrink the hidden width \( d_{ff} \) to keep parameters equal: \( 2\cdot d\cdot4d=3\cdot d\cdot d_{ff}\Rightarrow d_{ff}=\tfrac{8}{3}d \) (Llama rounds it up, e.g. 11008 for d = 4096).</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Ma'am's intuition</span></h4>
+  <p>"ReLU is like an <strong>on/off switch</strong>. SwiGLU is like a <strong>smart valve</strong> that controls the strength of the signal." Advanced activations improve <strong>non-linear representation capacity, gradient smoothness and information gating</strong>.</p>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="moe">6 · Mixture of Experts (slides 31–42)</h2>
+<ul>
+  <li><strong>Dense model:</strong> every token uses all FFN parameters. <strong>MoE layer:</strong> the single FFN is replaced by many FFNs (<strong>experts</strong>) plus a <strong>router</strong>; each token uses only a few. <strong>Only the FFN is replaced; attention stays dense.</strong> Each expert is a full SwiGLU FFN. Result: many more parameters at roughly the same per-token compute — "capacity grows with total parameters while compute follows active parameters".</li>
+  <li><strong>Routing is per token and per layer:</strong> every MoE layer makes a fresh decision for every token; expert 1 in layer 1 is unrelated to expert 1 in layer 2. (Real experts do not specialise by human topic; routing follows token and syntax patterns.)</li>
+  <li><strong>Router (gating network):</strong> itself a small FFN (or just a linear layer) that outputs probabilities over experts; the selected expert's output is multiplied by its gate value. <strong>Top-1</strong> sends a token to one expert (Switch Transformer, Llama 4); <strong>top-k</strong> sends it to k experts and sums their gate-weighted outputs (Mixtral top-2, DeepSeek-V3 top-8).</li>
+  <li><strong>Load balancing:</strong> experts must be used evenly. <strong>Expert capacity</strong> limits how many tokens one expert can take; overflow goes to the next expert, and if all are full the token <strong>skips</strong> the layer (token overflow). An <strong>auxiliary loss</strong> penalises sending too much traffic to a few experts so the router learns to spread tokens (otherwise unused experts never get gradient — "router collapse").</li>
+  <li><strong>Dense vs sparse MoE:</strong> dense MoE runs <em>all</em> experts weighted by router probabilities (no saving); <strong>sparse MoE runs only the top-k</strong> — what LLMs use.</li>
+  <li><strong>Modern MoE = shared + routed experts (slide 39):</strong> <strong>shared experts</strong> are always active and capture common knowledge, reducing redundancy among routed experts; <strong>routed experts are fine-grained</strong> — many small experts instead of a few large ones, so sub-experts can specialise in narrow micro-capabilities. DeepSeek-V3: 256 routed + 1 shared, top-8; 671B total / 37B active. With shared experts: DeepSeek-V3, Kimi K2, GLM-4.5, Llama 4. Without: Qwen3 MoE, Mixtral, GPT-OSS.</li>
+</ul>
+<div class="card red">
+  <h4><span class="k">At inference and deployment (slide 40) — the exam-style trade-off</span></h4>
+  <ul>
+    <li><strong>Memory:</strong> <em>all experts must be resident</em> → <strong>total</strong> parameters drive GPU memory (Mixtral 8×7B ≈ 47B in memory, ≈ 13B active).</li>
+    <li><strong>Compute:</strong> <strong>active</strong> parameters drive FLOPs per token (Ma'am: "the advantage is in the compute, not in the memory"). The speed advantage grows with batch size because different tokens hit different experts.</li>
+    <li><strong>KV cache is unaffected</strong> — attention is dense.</li>
+    <li><strong>Expert parallelism:</strong> experts sharded across GPUs, with all-to-all communication sending tokens to their experts and back.</li>
+    <li><strong>Quantisation:</strong> experts hold most weights, so they are quantised first (GPT-OSS ships MoE weights in MXFP4; the 120B model fits one 80 GB GPU).</li>
+  </ul>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Benefits</th><th>Issues</th></tr></thead>
+<tbody>
+<tr><td>Scaling efficiency — capacity grows with total parameters while compute follows active parameters; experts learn different patterns and the router learns which to use</td><td><strong>Training:</strong> load imbalance / router collapse (needs aux loss or bias balancing); fine-tuning is harder (overfitting, router drift). <strong>Systems:</strong> all-to-all communication, memory for every expert, more complex serving. <strong>Inference:</strong> total parameters must fit in GPU memory</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Model</th><th>Total / active</th><th>Experts · top-k</th><th>Shared</th></tr></thead>
+<tbody>
+<tr><td>Mixtral 8×7B (2023)</td><td>47B / 13B</td><td>8 · top-2</td><td>—</td></tr>
+<tr><td>Llama 4 Maverick (2025)</td><td>400B / 17B</td><td>128 · top-1</td><td>1</td></tr>
+<tr><td>DeepSeek-V3</td><td>671B / 37B</td><td>256 · top-8</td><td>1</td></tr>
+<tr><td>Qwen3-235B-A22B</td><td>235B / 22B</td><td>128 · top-8</td><td>—</td></tr>
+<tr><td>GPT-OSS-120B</td><td>117B / 5.1B</td><td>128 · top-4</td><td>—</td></tr>
+<tr><td>Qwen3-Next-80B-A3B</td><td>80B / 3B</td><td>512 · 10 routed + 1 shared</td><td>1</td></tr>
+</tbody></table></div>
+<p class="note">Slide 42 lists many more (the trend: <strong>more, smaller experts — 8 → 896 — routing 6–16 per token plus a shared expert</strong>; and "MoE cuts FFN compute, not the KV cache, so newer models add efficient attention (MLA, sparse, linear)"). The exact table of 2026 models is for your information; the exam will not ask you to memorise it.</p>
+<div class="lab" id="lab-moe">
+  <span class="k">Lab · total vs active parameters (a simple model: non-expert part + equal-sized experts)</span>
+  <label>Non-expert params (attention, embeddings, dense layers) B <input type="number" id="mo-n" value="1.63" step="0.1" style="width:5rem"></label>
+  <label>Routed experts E <input type="number" id="mo-e" value="8" style="width:4rem"></label>
+  <label>Params per expert (B) <input type="number" id="mo-s" value="5.63" step="0.1" style="width:5rem"></label>
+  <label>Top-k <input type="number" id="mo-k" value="2" style="width:4rem"></label>
+  <label>Shared experts <input type="number" id="mo-sh" value="0" style="width:4rem"></label>
+  <div><button id="mo-p1">Mixtral-like</button><button id="mo-p2">DeepSeek-V3-like</button><button id="mo-p3">Dense 7B (no MoE)</button></div>
+  <div class="out" id="mo-out"></div>
+  <p class="note">Presets are solved from the published total and active numbers (the model has more detail than this); use them only to see the pattern.</p>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="block">7 · Putting it together: a modern block (Ma'am's DeepSeek-V3 walk-through)</h2>
+<p>Token embedding → (<strong>no positional-embedding layer</strong>, RoPE sits inside attention) → [ <strong>RMSNorm (pre-norm)</strong> → attention (<em>multi-head latent attention</em>, covered in Module 6) → residual add → <strong>RMSNorm</strong> → FFN / <strong>MoE layer</strong> (256 experts + router, each expert a gated SwiGLU FFN) → residual add ] × 61 layers (the <strong>first 3 layers are dense FFNs</strong>, the rest MoE) → <strong>final RMSNorm</strong> → output linear layer (LM head). Ma'am: "<em>not all layers should be MoE layers</em>". Once you know the components you can read any new architecture.</p>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">Worked: "Cats eat fish" — self-attention by hand (numerical deck)</h2>
+<div class="card"><h4><span class="k">Setup</span></h4>
+<p>N = 3 tokens, \( d_{model}=d_k=2 \). Embeddings: Cats = (1,0), eat = (0,1), fish = (1,1). \( W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix},\ W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ W_V=\begin{pmatrix}2&0\\0&3\end{pmatrix} \). (The deck shows full bidirectional attention for clarity; real LLMs apply a causal mask.)</p></div>
+<div class="card green"><h4><span class="k">Solution</span></h4>
+<p><strong>Step 1–2 (Q, K, V).</strong> \( Q=XW_Q=X=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix} \); \( K=XW_K=\begin{pmatrix}1&1\\0&1\\1&2\end{pmatrix} \); \( V=XW_V=\begin{pmatrix}2&0\\0&3\\2&3\end{pmatrix} \).</p>
+<p><strong>Step 3 (scores).</strong> \( QK^T=\begin{pmatrix}1&0&1\\1&1&2\\2&1&3\end{pmatrix} \). E.g. row "eat" (query (0,1)): with Cats key (1,1): 0·1+1·1 = 1; eat key (0,1): 1; fish key (1,2): 2.</p>
+<p><strong>Step 4 (scale).</strong> divide by \( \sqrt{d_k}=\sqrt2\approx1.414 \): \( \begin{pmatrix}0.71&0.00&0.71\\0.71&0.71&1.41\\1.41&0.71&2.12\end{pmatrix} \).</p>
+<p><strong>Step 5 (softmax per row).</strong> Cats row: \( e^{0.71}=2.03,\ e^{0}=1.00,\ e^{0.71}=2.03 \); sum 5.06 → <strong>0.40, 0.20, 0.40</strong>. Full matrix \( A=\begin{pmatrix}0.40&0.20&0.40\\0.25&0.25&0.50\\0.28&0.14&0.58\end{pmatrix} \) (each row sums to 1).</p>
+<p><strong>Step 6 (output \( =AV \)).</strong> For "eat": \( 0.25(2,0)+0.25(0,3)+0.50(2,3)=(0.50,0)+(0,0.75)+(1.00,1.50)=\mathbf{(1.50,\,2.25)} \). All rows: \( \begin{pmatrix}1.60&1.80\\1.50&2.25\\1.72&2.16\end{pmatrix} \). Before attention "eat" was the generic (0,1); afterwards it carries "who eats" and "what is eaten".</p>
+<p class="note">The deck rounds the weights to 2 decimals first. With unrounded weights "eat" comes out (1.50, 2.26) and "fish" (1.72, 2.15) — a rounding difference, not a mistake; use the deck's rounded numbers if the question gives them.</p></div>
+
+<h2 id="pp2">Worked: "Red apple" — multi-head attention with 2 heads (numerical deck)</h2>
+<div class="card"><h4><span class="k">Setup</span></h4>
+<p>N = 2 ("Red", "apple"), \( d_{model}=4 \), h = 2, so \( d_k=4/2=2 \). Given (after the \( W_Q,W_K,W_V \) projections), with the columns 0–1 going to head 1 and columns 2–3 to head 2: \( Q=\begin{pmatrix}2&0&1&1\\0&2&3&0\end{pmatrix},\ K=\begin{pmatrix}1&2&2&0\\2&1&0&2\end{pmatrix},\ V=\begin{pmatrix}1&0&4&2\\0&3&1&5\end{pmatrix} \).</p></div>
+<div class="card green"><h4><span class="k">Solution</span></h4>
+<p><strong>Split.</strong> Head 1: \( Q_1=\begin{pmatrix}2&0\\0&2\end{pmatrix},K_1=\begin{pmatrix}1&2\\2&1\end{pmatrix},V_1=\begin{pmatrix}1&0\\0&3\end{pmatrix} \). Head 2: \( Q_2=\begin{pmatrix}1&1\\3&0\end{pmatrix},K_2=\begin{pmatrix}2&0\\0&2\end{pmatrix},V_2=\begin{pmatrix}4&2\\1&5\end{pmatrix} \).</p>
+<p><strong>Head 1.</strong> \( Q_1K_1^T=\begin{pmatrix}2&4\\4&2\end{pmatrix} \); ÷1.414 → (1.41, 2.83 / 2.83, 1.41); softmax → \( A_1=\begin{pmatrix}0.20&0.80\\0.80&0.20\end{pmatrix} \); \( A_1V_1=\begin{pmatrix}0.20&2.40\\0.80&0.60\end{pmatrix} \).</p>
+<p><strong>Head 2.</strong> \( Q_2K_2^T=\begin{pmatrix}2&2\\6&0\end{pmatrix} \); ÷1.414 → (1.41, 1.41 / 4.24, 0.00); softmax → \( A_2=\begin{pmatrix}0.50&0.50\\0.99&0.01\end{pmatrix} \); \( A_2V_2=\begin{pmatrix}2.50&3.50\\3.97&2.03\end{pmatrix} \). The two heads give <em>completely different attention maps</em> for the same sentence.</p>
+<p><strong>Concatenate.</strong> \( Z=\begin{pmatrix}0.20&2.40&2.50&3.50\\0.80&0.60&3.97&2.03\end{pmatrix} \) (2×4).</p>
+<p><strong>Output projection.</strong> With \( W_O=\begin{pmatrix}1&0&1&0\\0&1&0&0\\1&0&0&1\\0&1&0&1\end{pmatrix} \): \( ZW_O=\begin{pmatrix}2.70&5.90&0.20&6.00\\4.77&2.63&0.80&6.00\end{pmatrix} \). Before \( W_O \) columns 0–1 held only head 1's findings and columns 2–3 only head 2's; \( W_O \) mixes the heads. <strong>Shapes:</strong> X 2×4 → Q,K,V 2×4 → per head 2×2 → Z 2×4 → output 2×4 (ready for the residual add). Total cost is virtually the same as one head of width 4.</p></div>
+
+<h2 id="pp3">Ma'am's sample deck · Q2 — multi-head shape calculations</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>N = 6, d = 768, h = 12, equal-split scheme. (a) \( d_k,d_v \). (b) Shapes of \( W_Q^i,W_K^i,W_V^i \). (c) Shapes of Q, K, V for one head. (d) Shape of the concatenated output and of \( W_O \). (e) Final shape of A, and why per-head dimension reduction keeps compute similar to single-head full-dimension attention.</p></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<p><strong>(a)</strong> \( d_k=d_v=d/h=768/12=64 \). <strong>(b)</strong> each of \( W_Q^i,W_K^i,W_V^i \) is \( [d\times d_k]=[768\times64] \). <strong>(c)</strong> X is \( [6\times768] \); per head Q, K, V are \( [N\times d_k]=[6\times64] \). <strong>(d)</strong> each head outputs \( [6\times64] \); concatenated: \( [N\times(h\cdot d_v)]=[6\times768] \); \( W_O \) is \( [(h\cdot d_v)\times d]=[768\times768] \). <strong>(e)</strong> A is \( [N\times d]=[6\times768] \). Each head works in a \( d/h \)-dimensional subspace; per-head cost \( O(N^2d_k) \) and there are \( h \) heads, so \( h\cdot N^2\cdot(d/h)=N^2d \) — the same as single-head full-dimension attention. Smaller heads keep FLOPs comparable while allowing multiple representation subspaces.</p></div>
+
+<h2 id="pp4">EC-2 Makeup · Q6 — Rotary Positional Embeddings [2 + 2 = 4]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Briefly explain the key idea behind RoPE and state any two reasons why modern open-weight LLMs prefer it over learned absolute positional embeddings. (Math is not required.)</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>Key idea:</strong> instead of adding a separate "I am at position k" vector to each input embedding, RoPE <strong>rotates the query and key vectors by position-dependent angles</strong> (using sine and cosine terms). The <strong>relative distance</strong> between two tokens ends up encoded directly in the \( Q\cdot K \) dot product that attention uses — token pairs implicitly say "we are k tokens apart" instead of declaring absolute positions.</p>
+<p><strong>Reasons (any two):</strong> (1) <strong>better long-context behaviour</strong> — easier to extend or adapt to context windows longer than those seen in training; (2) <strong>cleaner integration with attention</strong> — position information is placed exactly where it matters (the Q·K interaction) rather than added at the input; (3) <strong>naturally relative</strong> — most linguistic dependencies (adjective–noun, pronoun–antecedent, verb–subject) are relative, not tied to absolute positions. <em>Bonus:</em> no learned parameters, applied to Q and K only.</p></div>
+
+<h2 id="pp5">CS-4 slide 18 · sample question — which normalization?</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>You are designing a decoder-only LLM with more than 100 layers and want stable training with lower computation. Which normalization strategy would you choose, and why?</p></div>
+<div class="card green"><h4><span class="k">Her answer</span></h4>
+<p><strong>Choice: RMSNorm with Pre-Norm placement.</strong> <em>Why RMSNorm (lower computation):</em> it drops LayerNorm's mean subtraction and bias \( \beta \) and rescales by RMS only, \( \bar a_i=\frac{a_i}{\text{RMS}(a)}g_i \) — one reduction instead of two, cheaper per call, comparable quality. <em>Why Pre-Norm (stable deep training):</em> \( x\leftarrow x+\text{Sublayer}(\text{Norm}(x)) \) — the skip path is a clean identity, so gradients reach early layers intact; trains without LR warm-up and tolerates higher learning rates, unlike Post-Norm. <em>Depth (100+ layers):</em> the residual stream grows with depth, so <strong>add a final Norm before the LM head</strong>; optionally a hybrid placement (OLMo 2, Gemma 3) for extra stability. <em>Examples:</em> Llama 3, Qwen, DeepSeek and Mistral all use RMSNorm + Pre-Norm.</p></div>
+
+<h2 id="pp6">Ma'am's sample deck · Q8 — why GELU / SwiGLU instead of ReLU?</h2>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<p>The Transformer feed-forward layer applies \( \text{FFN}(x)=W_2\,g(W_1x) \) where \( g \) is the activation. ReLU, \( \max(0,x) \), is simple, but modern LLMs use smoother and gated activations such as GELU or SwiGLU. A gated activation: \( \text{SwiGLU}(x)=\text{Swish}(W_ax)\odot W_bx \) — the model does not merely pass information forward, it also <strong>learns how much information should pass</strong>. <strong>Intuition:</strong> ReLU is an on/off switch; SwiGLU is a smart valve controlling the strength of the signal. <strong>Conclusion:</strong> advanced activations improve non-linear representation capacity, gradient smoothness and information gating.</p></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [5] Shapes. N = 8, d = 1024, h = 16. Give \( d_k \), \( W_Q^i \), Q per head, score matrix per head, concatenated output, \( W_O \), final output.</summary>
+<div class="answer"><p>\( d_k=1024/16=64 \). \( W_Q^i:\ 1024\times64 \). Q per head: \( 8\times64 \). Scores per head: \( 8\times8 \) (16 such matrices). Concatenated: \( 8\times(16\cdot64)=8\times1024 \). \( W_O:\ 1024\times1024 \). Final: \( 8\times1024 \).</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] Parameters. A dense layer has d = 2048 with \( d_{ff}=4d \). (a) Attention parameters, (b) FFN parameters, (c) per-layer total and FFN share, (d) 24 layers.</summary>
+<div class="answer"><p>(a) \( 4d^2=4\times4{,}194{,}304=16{,}777{,}216 \). (b) \( 8d^2=33{,}554{,}432 \). (c) 50,331,648 (\( =12d^2 \)); FFN share 66.7%. (d) \( 24\times50{,}331{,}648=1{,}207{,}959{,}552\approx1.2\text{B} \) (ignoring embeddings, norms and biases).</p></div></details>
+
+<details class="collapsible"><summary>P3 [3] Softmax and scaling. A token's raw scores against three keys are (2, 1, 0). (a) Softmax. (b) With \( d_k=4 \) first divide by \( \sqrt{d_k} \). (c) What does scaling do?</summary>
+<div class="answer"><p>(a) \( e^2=7.389,\ e^1=2.718,\ e^0=1 \), sum 11.107 → (0.665, 0.245, 0.090). (b) scores (1, 0.5, 0) → 2.718, 1.649, 1; sum 5.367 → (0.506, 0.307, 0.186). (c) Scaling flattens the distribution; without it, large dot products in high dimension saturate softmax and give tiny gradients.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] Normalise \( a=(1,2,3,4) \) with (a) LayerNorm (γ = 1, β = 0, ε = 0), (b) RMSNorm (g = 1). (c) Learnable parameters per token vector?</summary>
+<div class="answer"><p>(a) mean 2.5, variance 1.25, std 1.118 → \( (-1.342,-0.447,0.447,1.342) \): zero mean, unit variance. (b) RMS \( =\sqrt{(1+4+9+16)/4}=\sqrt{7.5}=2.739 \) → \( (0.365,0.730,1.095,1.461) \): not centred (mean 0.913). (c) LayerNorm \( 2d \) (γ and β); RMSNorm \( d \) (g only).</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] RoPE. Query at position 5 and key at position 2 give score S. (a) What is the relative distance? (b) Which other position pairs give the same S (same q, k vectors)? (c) Why is RoPE applied to Q and K but not V?</summary>
+<div class="answer"><p>(a) 3. (b) Any pair with the same distance, e.g. (8,5), (13,10), (103,100) — the RoPE score depends on \( m-n \) only. (c) Position should decide <em>who attends to whom</em> (the Q·K scores); V carries <em>content</em> that is mixed according to those weights.</p></div></details>
+
+<details class="collapsible"><summary>P6 [3] SwiGLU width. d = 4096. A normal FFN has \( d_{ff}=4d \) with two matrices. For a SwiGLU FFN with three matrices to keep the same number of parameters, what \( d_{ff} \)?</summary>
+<div class="answer"><p>Regular: \( 2\cdot d\cdot4d=8d^2 \). Gated: \( 3\cdot d\cdot d_{ff}=8d^2\Rightarrow d_{ff}=\tfrac83d=10{,}923 \); Llama rounds to 11,008 (a multiple of 256).</p></div></details>
+
+<details class="collapsible"><summary>P7 [5] MoE counting. A model has 2B non-expert parameters and 64 routed experts of 0.5B each, top-2 routing, no shared expert. (a) Total, (b) active per token, (c) FP16 weight memory, (d) what drives memory and what drives compute?</summary>
+<div class="answer"><p>(a) \( 2+64\times0.5=34\text{B} \). (b) \( 2+2\times0.5=3\text{B} \). (c) all experts resident: 34B × 2 bytes = <strong>68 GB</strong>. (d) <strong>Total</strong> parameters drive memory (every expert must be loaded); <strong>active</strong> parameters drive FLOPs per token (~3B). The MoE gives 34B of capacity at the compute cost of a 3B dense model, but needs 34B of memory.</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] Mixtral 8×7B: ≈ 47B total, ≈ 13B active. (a) FP16 weights memory. (b) Which dense model has similar per-token compute? (c) The ratio total/active and what it means.</summary>
+<div class="answer"><p>(a) 47B × 2 = ≈ 94 GB. (b) A ~13B dense model has similar FLOPs per token. (c) 47/13 ≈ 3.6: it has 3.6× more capacity than it uses per token, but you must hold all 47B in memory (so a bigger GPU or several GPUs, with expert parallelism).</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] Why does MoE need a load-balancing loss? Describe two failure modes without it.</summary>
+<div class="answer"><p>The router can learn to favour a few experts. <strong>Failure 1 (router collapse):</strong> most tokens go to a handful of experts, so only those receive gradient updates and the rest never learn — the model behaves like a small dense model while paying MoE memory. <strong>Failure 2 (capacity overflow):</strong> over-loaded experts exceed their capacity, so tokens overflow to other experts or skip the layer, hurting quality and creating GPU stragglers. The <strong>auxiliary loss</strong> penalises uneven traffic so the router spreads tokens; capacity limits bound the worst case.</p></div></details>
+
+<details class="collapsible"><summary>P10 [5] Compare the two multi-head claims: (a) N = 1000, d = 4096, h = 32: compute for attention scores with 32 heads vs one full-width head. (b) What grows with h?</summary>
+<div class="answer"><p>(a) \( d_k=128 \). Per head \( N^2d_k=10^6\times128=1.28\times10^8 \) multiply-adds; 32 heads: \( 4.096\times10^9=N^2d \) — identical to one head of width 4096. (b) The number of score matrices: 32 matrices of \( 1000\times1000 \) = 32M entries instead of 1M — memory for scores grows with h (one reason for FlashAttention, Module 6).</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Shapes / compute in multi-head attention"</strong></td><td>\( d_k=d_v=d/h \); W: \( d\times d_k \); Q,K,V: \( N\times d_k \); head output \( N\times d_v \); concat \( N\times d \); \( W_O:\ d\times d \); output \( N\times d \). Compute \( h\cdot N^2\cdot d/h=N^2d \).</td></tr>
+<tr><td><strong>"Compute attention for these numbers"</strong></td><td>Q,K,V → \( QK^T \) → ÷\( \sqrt{d_k} \) → row-wise softmax (rows sum to 1) → \( \times V \). Show one row in full; state the final matrix.</td></tr>
+<tr><td><strong>"LayerNorm vs RMSNorm / Pre vs Post"</strong></td><td>Formulas; RMSNorm drops mean and β (cheaper, d params). Pre-Norm: clean skip path, gradient highway, no warm-up, needs a final Norm; Post-Norm: re-scaled each layer, harder when deep.</td></tr>
+<tr><td><strong>"RoPE"</strong></td><td>Rotate Q and K by position-dependent angles; relative distance appears in Q·K; no learned parameters; applied in every layer and head, not to V. Reasons: relative, long-context extension, integrates with attention.</td></tr>
+<tr><td><strong>"Why SwiGLU / GELU"</strong></td><td>Smooth, better gradients; gating: a gate branch decides per dimension how much of the value branch passes ("valve not switch"); 3 matrices with \( d_{ff}\approx8d/3 \).</td></tr>
+<tr><td><strong>"MoE"</strong></td><td>Replace FFN with E experts + router; top-k per token per layer; active ≪ total; compute follows active, memory follows total; aux loss for load balance; shared + fine-grained experts; KV cache unchanged.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">One page</span>
+  $$ \text{softmax}\!\left(\tfrac{QK^T}{\sqrt{d_k}}\right)V,\quad d_k=\tfrac dh,\quad \text{params/layer}\approx\underbrace{4d^2}_{\text{attn}}+\underbrace{8d^2}_{\text{FFN}},\quad \text{RMS}(a)=\sqrt{\tfrac1n\sum a_i^2},\quad \text{FFN}_{\text{gated}}=(\text{act}(xW)\odot xV)W_2 $$
+  <p>Modern block: <strong>RMSNorm (pre) → attention with RoPE on Q,K → add → RMSNorm → SwiGLU FFN or MoE → add</strong>, final RMSNorm, LM head.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Component</th><th>Original Transformer</th><th>Modern LLM</th></tr></thead>
+<tbody>
+<tr><td>Normalization</td><td>LayerNorm (γ, β)</td><td>RMSNorm (g only)</td></tr>
+<tr><td>Norm placement</td><td>Post-Norm</td><td>Pre-Norm + final Norm</td></tr>
+<tr><td>Positions</td><td>Sinusoidal / learned, added at input</td><td>RoPE on Q and K (some layers NoPE)</td></tr>
+<tr><td>FFN activation</td><td>ReLU, 2 matrices, \( d_{ff}=4d \)</td><td>SwiGLU / GeGLU, 3 matrices, \( d_{ff}\approx8d/3 \)</td></tr>
+<tr><td>FFN structure</td><td>Dense</td><td>Dense or MoE (sparse top-k + shared experts)</td></tr>
+<tr><td>Not examined</td><td colspan="2">Individual 2026 model tables, RoPE algebra, Mamba, research-paper details</td></tr>
+</tbody></table></div>
+
+<h2 id="flash">Self-check</h2>
+<details class="collapsible"><summary>1. Why divide by \( \sqrt{d_k} \)?</summary><div class="answer">To keep dot products at a stable scale so softmax doesn't saturate and gradients don't vanish.</div></details>
+<details class="collapsible"><summary>2. Shape of \( W_O \) and of the multi-head output?</summary><div class="answer">\( W_O \) is \( d\times d \) (\( (h\cdot d_v)\times d \)); output \( N\times d \), same as input.</div></details>
+<details class="collapsible"><summary>3. Why Pre-Norm for a 100+ layer model, and what extra do you add?</summary><div class="answer">Clean skip path (gradient highway), no warm-up; add a final Norm before the LM head.</div></details>
+<details class="collapsible"><summary>4. Does RoPE touch V? Does it have learned parameters?</summary><div class="answer">No and no: only Q and K are rotated, with fixed angles.</div></details>
+<details class="collapsible"><summary>5. In MoE, what drives memory and what drives compute?</summary><div class="answer">Total parameters drive memory; active parameters drive FLOPs per token.</div></details>
+
+<p style="margin-top:2rem"><a href="zg536-m3-finetuning.html">← M3 Fine-tuning</a> · <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> · Next: Module 5 — Inference and decoding (to build)</p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG536 Module 4 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  function parse(id){return $(id).value.trim().split(/\n+/).map(function(l){return l.trim().split(/[\s,]+/).map(Number);});}
+  function ok(M){return M.length>0&&M.every(function(r){return r.length===M[0].length&&r.every(isFinite);});}
+  function mm(A,B){return A.map(function(r){return B[0].map(function(_,j){return r.reduce(function(s,v,k){return s+v*B[k][j];},0);});});}
+  function T(A){return A[0].map(function(_,j){return A.map(function(r){return r[j];});});}
+  function sm(M,mask){return M.map(function(r,i){var m=Math.max.apply(null,r.filter(function(_,j){return !mask||j<=i;}));var e=r.map(function(v,j){return (mask&&j>i)?0:Math.exp(v-m);});var s=e.reduce(function(a,b){return a+b;},0);return e.map(function(v){return v/s;});});}
+  function show(M,d){return M.map(function(r){return '  ['+r.map(function(v){return v.toFixed(d===undefined?2:d);}).join(', ')+']';}).join('\n');}
+  /* attention */
+  function attn(){
+    var o=$('at-out');o.style.whiteSpace='pre';
+    var X=parse('at-x'),WQ=parse('at-q'),WK=parse('at-k'),WV=parse('at-v');
+    if(!ok(X)||!ok(WQ)||!ok(WK)||!ok(WV)||X[0].length!==WQ.length||X[0].length!==WK.length||X[0].length!==WV.length||WQ[0].length!==WK[0].length){o.textContent='Check shapes: X is N×d; W_Q and W_K are d×d_k; W_V is d×d_v.';return;}
+    var Q=mm(X,WQ),K=mm(X,WK),V=mm(X,WV),dk=WQ[0].length,S=mm(Q,T(K)),Sc=S.map(function(r){return r.map(function(v){return v/Math.sqrt(dk);});});
+    var A=sm(Sc,$('at-mask').checked),Z=mm(A,V);
+    o.textContent='Q ('+Q.length+'×'+dk+'):\n'+show(Q,1)+'\nK:\n'+show(K,1)+'\nV ('+V.length+'×'+V[0].length+'):\n'+show(V,1)+'\n\nQ·Kᵀ:\n'+show(S,2)+'\n÷ √d_k = ÷ '+Math.sqrt(dk).toFixed(3)+':\n'+show(Sc,2)+'\nsoftmax (each row sums to 1'+($('at-mask').checked?', causal mask':'')+'):\n'+show(A,3)+'\nOutput = A·V:\n'+show(Z,3);
+  }
+  ['at-x','at-q','at-k','at-v','at-mask'].forEach(function(x){$(x).addEventListener('input',attn);});attn();
+  /* shapes */
+  function sh(){
+    var N=+$('sh-n').value,d=+$('sh-d').value,h=+$('sh-h').value,o=$('sh-out');o.style.whiteSpace='pre';
+    if(d%h){o.textContent='d must be divisible by h (equal split): '+d+' / '+h+' = '+fmt(d/h,3);return;}
+    var dk=d/h;
+    o.textContent='d_k = d_v = d/h = '+d+'/'+h+' = '+dk+'\nX: '+N+'×'+d+'\nW_Q, W_K, W_V (per head): '+d+'×'+dk+'\nQ, K, V (per head): '+N+'×'+dk+'\nScores QKᵀ/√d_k (per head): '+N+'×'+N+'   (× '+h+' heads)\nOne head output: '+N+'×'+dk+'\nConcatenated: '+N+'×('+h+'×'+dk+') = '+N+'×'+d+'\nW_O: '+d+'×'+d+'\nFinal output: '+N+'×'+d+'  (same as input → residual add works)\n\nScore compute: per head N²·d_k = '+fmt(N*N*dk,0)+'; × '+h+' heads = '+fmt(N*N*d,0)+' = N²·d (same as one full-width head)\nScore entries stored: '+h+' × '+N+'² = '+fmt(h*N*N,0)+'  (one head: '+fmt(N*N,0)+')\nAttention weight params: 4·d² = '+fmt(4*d*d,0);
+  }
+  ['sh-n','sh-d','sh-h'].forEach(function(x){$(x).addEventListener('input',sh);});
+  $('sh-e1').onclick=function(){$('sh-n').value=6;$('sh-d').value=768;$('sh-h').value=12;sh();};
+  $('sh-e2').onclick=function(){$('sh-n').value=4;$('sh-d').value=512;$('sh-h').value=8;sh();};
+  $('sh-e3').onclick=function(){$('sh-n').value=2048;$('sh-d').value=4096;$('sh-h').value=32;sh();};
+  sh();
+  /* norm */
+  function nm(){
+    var v=$('nm-v').value.split(/[\s,]+/).map(Number).filter(isFinite),e=+$('nm-e').value,o=$('nm-out');o.style.whiteSpace='pre';
+    if(!v.length){o.textContent='Enter numbers.';return;}
+    var n=v.length,mu=v.reduce(function(a,b){return a+b;},0)/n,va=v.reduce(function(a,b){return a+(b-mu)*(b-mu);},0)/n,rms=Math.sqrt(v.reduce(function(a,b){return a+b*b;},0)/n+e);
+    var ln=v.map(function(x){return (x-mu)/Math.sqrt(va+e);}),rn=v.map(function(x){return x/rms;});
+    var mean=function(a){return a.reduce(function(s,x){return s+x;},0)/a.length;};
+    o.textContent='Vector: ['+v.join(', ')+']\nmean = '+fmt(mu,3)+', variance = '+fmt(va,3)+', RMS = '+fmt(rms,3)+'\nLayerNorm (γ=1, β=0): ['+ln.map(function(x){return x.toFixed(3);}).join(', ')+']   → mean '+fmt(mean(ln),3)+'\nRMSNorm (g=1):        ['+rn.map(function(x){return x.toFixed(3);}).join(', ')+']   → mean '+fmt(mean(rn),3)+' (not re-centred)\nLearnable parameters for width n = '+n+': LayerNorm '+(2*n)+' (γ, β) · RMSNorm '+n+' (g)';
+  }
+  ['nm-v','nm-e'].forEach(function(x){$(x).addEventListener('input',nm);});nm();
+  /* rope */
+  function rope(){
+    var q=[+$('rp-q1').value,+$('rp-q2').value],k=[+$('rp-k1').value,+$('rp-k2').value],t=+$('rp-t').value,o=$('rp-out');o.style.whiteSpace='pre';
+    function rot(v,a){return [v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];}
+    var pairs=$('rp-p').value.split(';').map(function(s){return s.split(',').map(Number);}).filter(function(p){return p.length===2&&isFinite(p[0])&&isFinite(p[1]);});
+    var lines=['Unrotated q·k = '+fmt(q[0]*k[0]+q[1]*k[1],4),'(m = query position, n = key position)'];
+    pairs.forEach(function(p){var a=rot(q,p[0]*t),b=rot(k,p[1]*t);lines.push('m='+p[0]+', n='+p[1]+'  distance m−n = '+(p[0]-p[1])+'   score = '+fmt(a[0]*b[0]+a[1]*b[1],4));});
+    lines.push('\nPairs with the same distance give the same score — position enters only through m−n.');
+    o.textContent=lines.join('\n');
+  }
+  ['rp-q1','rp-q2','rp-k1','rp-k2','rp-t','rp-p'].forEach(function(x){$(x).addEventListener('input',rope);});rope();
+  /* moe */
+  function moe(){
+    var n=+$('mo-n').value,E=+$('mo-e').value,s=+$('mo-s').value,k=+$('mo-k').value,sh=+$('mo-sh').value,o=$('mo-out');o.style.whiteSpace='pre';
+    var tot=n+(E+sh)*s,act=n+(k+sh)*s;
+    o.textContent='Total parameters = '+fmt(n,2)+' + ('+E+' + '+sh+') × '+fmt(s,2)+' = '+fmt(tot,1)+'B\nActive per token  = '+fmt(n,2)+' + ('+k+' + '+sh+') × '+fmt(s,2)+' = '+fmt(act,1)+'B   ('+fmt(100*act/tot,1)+'% of total)\nFP16 weight memory ≈ '+fmt(tot*2,0)+' GB (all experts resident)\nFLOPs per token ≈ 2 × active = '+fmt(2*act,1)+' GFLOPs per token (about 2 FLOPs per active parameter)\nEquivalent dense compute: a ~'+fmt(act,1)+'B model; capacity: '+fmt(tot/act,1)+'× larger';
+  }
+  ['mo-n','mo-e','mo-s','mo-k','mo-sh'].forEach(function(x){$(x).addEventListener('input',moe);});
+  function pre(n,e,s,k,sh){$('mo-n').value=n;$('mo-e').value=e;$('mo-s').value=s;$('mo-k').value=k;$('mo-sh').value=sh;moe();}
+  $('mo-p1').onclick=function(){pre(1.63,8,5.63,2,0);};
+  $('mo-p2').onclick=function(){pre(14.0,256,2.556,8,1);};
+  $('mo-p3').onclick=function(){pre(7,0,0,0,0);};
+  moe();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
