@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG549 M1 — API Basics Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG549 · API-driven Cloud Native Solutions · Mid-Sem · Module 1 — API Basics (Session 1)</div>
+      <h1>API Basics — the Exam Workbook</h1>
+      <div class="sub">HTTP APIs, REST, OpenAPI, GraphQL, gRPC and Protocol Buffers, API versioning and semantic versioning. Built from Lecture 1 (81 slides), the Session 1 recording, and the API questions in both EC-2 papers and EC-3 Set 1.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> → <strong>M1 API Basics</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#api">1 · What an API is; sync vs async</a>
+<a href="#http">2 · HTTP APIs: verbs and status codes</a>
+<a href="#lab-status">&nbsp;&nbsp;Status-code lab</a>
+<a href="#openapi">3 · OpenAPI and the API process</a>
+<a href="#rest">4 · REST</a>
+<a href="#lab-rest">&nbsp;&nbsp;REST endpoint designer</a>
+<a href="#graphql">5 · GraphQL</a>
+<a href="#lab-count">&nbsp;&nbsp;Request-count lab</a>
+<a href="#grpc">6 · gRPC and Protocol Buffers</a>
+<a href="#lab-proto">&nbsp;&nbsp;Proto-file builder</a>
+<a href="#compare">7 · REST vs GraphQL vs gRPC</a>
+<a href="#version">8 · Versioning and semantic versioning</a>
+<a href="#lab-ver">&nbsp;&nbsp;Version-bump lab</a>
+<h4>Exam practice</h4>
+<a href="#pp1">gRPC proto: three papers</a>
+<a href="#pp2">REST endpoints: two papers</a>
+<a href="#pp3">Versioning (R2 Q4b)</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg549-midsem-plan.html">Mid-sem plan</a>
+<a href="zg549-m2-cloud-native.html">M2 Cloud native →</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 1 is the <strong>"write it out" module</strong>. A gRPC proto file and a set of REST endpoints were asked in <strong>both</strong> EC-2 papers (6 marks each, so 12 of the 30 marks in a paper) and a proto file came again in EC-3 Set 1. The professor said the papers are <strong>scenario-based</strong> and that there can be <strong>"small snippets … proto3, then gRPC … developing some REST API endpoints"</strong>. So the plan is: understand the idea in 15 minutes (the kids section), then <strong>practise writing proto files and endpoint tables until you can do each in 4 minutes</strong>. The labs below generate both so you can check your own attempt.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (Sessions 1, 7 and 8)</span></h4>
+  <ul>
+    <li><strong>Mid-sem syllabus: Contact Sessions 1 to 8</strong>, closed book, 2 hours, 30%. (EC-1 is 35%, EC-2 30%, EC-3 35% in this course.)</li>
+    <li>"<strong>For both EC-2 and EC-3 it will be a scenario-based question</strong>. I'll share a sample … it will be kind of similar to that."</li>
+    <li>"There can be <strong>small snippets: proto3, then gRPC and all … REST APIs … developing some REST API endpoints</strong>. In the earlier sessions we had gone through those."</li>
+    <li>The sample paper she promised ("I'll upload it tonight") is <strong>not yet in your folder</strong>. The four past papers in the folder (EC-2 Set 1 and Set 2, EC-3 Set 1 and Set 2) are what I have used. If the sample paper arrives, send it to me and I will add it.</li>
+    <li>She stressed the <strong>why</strong> in each comparison: REST vs GraphQL (several round trips vs one query), gRPC for inter-service calls (fast, typed), versioning to avoid breaking clients.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — The restaurant</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>Menu, waiter, kitchen</h4>
+  <ul>
+    <li><strong>API = the menu and the waiter.</strong> You (the <em>client</em>) never walk into the kitchen (the <em>server</em>). You read the menu (the API's list of allowed requests), tell the waiter "one pizza", and the waiter brings the pizza back. You don't know <em>how</em> it was cooked, and you don't need to. The menu is a <strong>contract</strong>: ask in this form and you'll get this form back.</li>
+    <li><strong>Synchronous vs asynchronous = waiting at the counter vs getting a buzzer.</strong> Synchronous: you stand at the counter and don't move until the food is ready (the call <em>blocks</em>). Asynchronous: you get a buzzer (a message in a queue or broker like Kafka/RabbitMQ) and sit down; the kitchen buzzes you when it's done, so you and the kitchen both keep working.</li>
+    <li><strong>HTTP verbs = four things you can do with a notebook:</strong> GET = <em>read</em> a page, POST = <em>add</em> a new page, PUT = <em>replace</em> a page with a new version, DELETE = <em>tear out</em> the page. The page address (<code>/books/10</code>) is the URL.</li>
+    <li><strong>Status codes = the waiter's reply.</strong> 200 "here you go", 201 "I made it new", 400 "I didn't understand your order", 401 "who are you?", 403 "you're not allowed in there", 404 "we don't have that", 500 "the kitchen is on fire".</li>
+    <li><strong>REST = a library with a fixed address for every book.</strong> Every thing (student, book, order) has its own address (a URI) and you use the same four verbs on it. <strong>GraphQL = a personal shopper:</strong> you hand over one shopping list ("the user, their posts, and the comments on those posts") and get everything back in one trip, and <em>only</em> what you listed. REST would make you walk to three different shops.</li>
+    <li><strong>gRPC = walkie-talkies between the kitchen stations.</strong> The cooks speak a short, strict, compressed code (Protocol Buffers over HTTP/2) that is very fast but is not meant for customers in the dining room. Before they talk, they agree a <strong>.proto file</strong>: "an order message has these fields in this order".</li>
+    <li><strong>Versioning = textbook editions.</strong> <strong>2.1.3</strong> means edition 2, new chapter 1 added, typo-fix 3. A <em>typo fix</em> (patch) never surprises a student; a <em>new chapter</em> (minor) doesn't break old notes; a <em>rewritten book</em> (major) means old study notes may no longer fit.</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>Order food from an app</h4>
+  <p>Your phone (client) calls <code>POST /orders</code> with <code>{"restaurantId": 7, "item": "paneer", "qty": 2}</code>. The server replies <code>201 Created</code> with <code>{"orderId": 981, "status": "PLACED"}</code>. Later, <code>GET /orders/981</code> returns <code>200 OK</code> with the status. If you ask for <code>GET /orders/99999</code> you get <code>404 Not Found</code>. That whole menu of calls is the order service's API.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>EC-2 Set 1 · Q1</td><td>Flight reservation: inputs source_city, destination_city, travel_date, passenger_count; outputs flight_number, ticket_price, departure_time. <strong>Design a gRPC proto file</strong></td><td>6</td></tr>
+<tr><td>EC-2 Set 2 · Q1</td><td>Online food ordering: inputs restaurant_id, food_item_id, quantity; outputs total_price, estimated_delivery_time. <strong>Design a gRPC proto file</strong></td><td>6</td></tr>
+<tr><td>EC-3 Set 1 · Q2</td><td>Learning analytics: student_id, course_id, activity_type (video watch / quiz attempt / assignment submission), activity_duration → total_time_spent, engagement_score. <strong>Design a gRPC proto file</strong></td><td>6</td></tr>
+<tr><td>EC-2 Set 1 · Q4</td><td>"Employee database" API, <strong>start at version 3.0.0</strong>, base <code>/api/employees</code>: add, update, delete, retrieve one. Design RESTful endpoints with verbs and request bodies</td><td>6</td></tr>
+<tr><td>EC-2 Set 2 · Q2</td><td>"Library database" API, <strong>version 1.5.0</strong>, base <code>/api/books</code>: add, update, remove, retrieve one. Same format</td><td>6</td></tr>
+<tr><td>EC-2 Set 2 · Q4(b)</td><td>Importance of API versioning and semantic versioning, with examples of major, minor and patch updates</td><td>2</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p><strong>Proto file:</strong> <code>syntax = "proto3";</code> → <code>package</code> → <code>service</code> with one <code>rpc Name (Request) returns (Response);</code> → one <code>message</code> for the request and one for the response, every field written as <em>type name = number;</em> with unique numbers 1, 2, 3… <strong>REST endpoints:</strong> POST (create, 201), GET one (200/404), PUT (update, 200), DELETE (204/200), each with the URI, the verb, a JSON body for POST and PUT, and the version stated. <strong>Versioning:</strong> MAJOR.MINOR.PATCH → breaking / new feature / bug fix.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="api">1 · What an API is; synchronous vs asynchronous (slides 18–22)</h2>
+<ul>
+  <li><strong>API = Application Programming Interface.</strong> Three phrasings from the slide: (1) <em>"a contract between a service and its clients"</em>; (2) a set of rules and protocols for building and interacting with software (<em>API-first approach</em>: the application is exposed as a set of APIs); (3) it lets different systems exchange data and functions <em>without the user knowing the underlying code</em> ("API hides the implementation details" — Ma'am's weather-by-city example: the client sends a GET and never learns how the server works).</li>
+  <li><strong>Synchronous:</strong> the first task must finish before the next starts (blocked). <strong>Synchronous APIs:</strong> each request waits for the previous to complete: REST, gRPC, GraphQL. Ma'am's worry: if the order service calls three slow services in sequence, the delays add up and a failure in one stalls everything.</li>
+  <li><strong>Asynchronous:</strong> a second task can start without waiting. <strong>Asynchronous APIs</strong> use <strong>message brokers</strong>: RabbitMQ, Apache Kafka, SQS. A producer publishes an event (for example an <em>OrderCreated</em> event on a topic); consumers pick it up in their own time. GraphQL <em>subscriptions</em> also push live updates (the "your food is being prepared" status).</li>
+</ul>
+
+<!-- ============ 2 ============ -->
+<h2 id="http">2 · HTTP APIs (slides 23–29)</h2>
+<ul>
+  <li>HTTP APIs use the HTTP protocol (typically browser → server). <strong>Three components:</strong> (1) <strong>endpoint</strong> — a URL that represents a collection or a single object, the "door" a request goes through, each designed for one function; (2) the <strong>request</strong> — starts with an HTTP method; (3) the <strong>response</strong> — data in <strong>JSON or XML</strong> plus a status code.</li>
+  <li><strong>Methods:</strong> GET retrieve, POST submit (create), PUT update, DELETE delete. Together they give <strong>CRUD</strong> (create, read, update, delete). Ma'am added PATCH for partial update.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Code</th><th>Meaning (slide 28)</th><th>When you would see it</th></tr></thead>
+<tbody>
+<tr><td><strong>200 OK</strong></td><td>Request succeeded; data returned</td><td>GET one or all; successful PUT</td></tr>
+<tr><td><strong>201 Created</strong></td><td>A new resource was created</td><td>successful POST</td></tr>
+<tr><td><strong>400 Bad Request</strong></td><td>Malformed or erroneous request</td><td>invalid JSON, missing field</td></tr>
+<tr><td><strong>401 Unauthorized</strong></td><td>Credentials missing or invalid</td><td>no or wrong token</td></tr>
+<tr><td><strong>403 Forbidden</strong></td><td>Understood but <em>not allowed</em> (lacks permission)</td><td>user may read but not delete</td></tr>
+<tr><td><strong>404 Not Found</strong></td><td>Resource doesn't exist</td><td>GET /books/99999</td></tr>
+<tr><td><strong>500 Internal Server Error</strong></td><td>Unexpected server failure</td><td>a bug on the server</td></tr>
+</tbody></table></div>
+<p><strong>Try it (slide 29):</strong> <code>curl -X GET "https://jsonplaceholder.typicode.com/posts"</code> — method GET, endpoint <code>.../posts</code>, response a JSON list of posts. <em>Not for the exam, but it makes the three components concrete.</em></p>
+<div class="lab" id="lab-status">
+  <span class="k">Lab · which status code?</span>
+  <label>Situation <select id="st-s"></select></label>
+  <div class="out" id="st-out"></div>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="openapi">3 · OpenAPI and the API development process (slides 30–37)</h2>
+<ul>
+  <li><strong>OpenAPI</strong> (formerly <em>Swagger</em>) is a formal standard for <em>describing</em> HTTP (mainly REST) APIs in a machine-readable file. It lets people understand how an API works, generate <strong>client code</strong>, create <strong>tests</strong>, apply design standards, and show interactive documentation. (Ma'am: without documentation another team cannot tell which URLs and methods exist.)</li>
+  <li><strong>The seven-step process</strong> (bookstore example with Python + FastAPI): <strong>1 Requirements</strong> (CRUD on books) → <strong>2 Design</strong> (endpoints and the data model) → <strong>3 Configure</strong> (FastAPI, Uvicorn web server, JSON storage) → <strong>4 Publish</strong> (docs auto-generated at <code>/docs</code>) → <strong>5 Develop</strong> → <strong>6 Test</strong> (<code>pytest</code>/<code>unittest</code>) → <strong>7 Deploy</strong> (Heroku, AWS, Google Cloud).</li>
+  <li><strong>Bookstore endpoints (slide 35):</strong> <code>GET /books</code>, <code>POST /books</code>, <code>GET /books/{id}</code>, <code>PUT /books/{id}</code>, <code>DELETE /books/{id}</code>. Data model: <code>{id, title, author, isbn, publishedDate, price}</code>. <strong>This is exactly the template for the REST questions on the paper.</strong></li>
+</ul>
+
+<!-- ============ 4 ============ -->
+<h2 id="rest">4 · REST (slides 38–46)</h2>
+<ul>
+  <li><strong>REST</strong> is an <em>architectural style</em> (Roy Fielding, 2000), <em>not a protocol</em> (Ma'am: HTTP is the protocol; REST is the style that uses HTTP's verbs). It treats <strong>everything as a resource</strong> identified by a <strong>URI</strong> (page, image, video, PDF, business data); resources are represented in <strong>JSON or XML</strong>; HTTP methods do CRUD on them. Suitable permissions are required for POST/PUT/DELETE.</li>
+  <li><strong>Example (slide 42):</strong> <code>GET /institute/students</code> all students · <code>GET /institute/students/123</code> student 123 · <code>POST /institute/students</code> submit one · <code>PUT /institute/students/123</code> update 123 · <code>DELETE /institute/students/123</code> delete 123.</li>
+  <li><strong>Benefits:</strong> mature and ubiquitous (de-facto standard), simple to test, synchronous request-response, no intermediate broker, supported by most languages and frameworks. <strong>Drawbacks:</strong> reduced availability (a synchronous chain can fail together) and <strong>fetching multiple resources needs multiple calls</strong> (profile + posts + comments = three requests).</li>
+  <li><strong>Why REST matters in this course:</strong> most AI services (Amazon Bedrock list-models / invoke, Hugging Face, LangChain, Prefect) expose REST APIs, called with access tokens and returning JSON.</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">How to design the endpoints (the recipe)</span></h4>
+  <ol>
+    <li><strong>Pick the resource noun in plural</strong> (<code>employees</code>, <code>books</code>) and keep verbs out of the URL (the HTTP verb is the action).</li>
+    <li><strong>Collection URI</strong> <code>/api/employees</code>: POST creates, GET lists. <strong>Item URI</strong> <code>/api/employees/{employeeId}</code>: GET one, PUT update, DELETE remove.</li>
+    <li><strong>Request bodies:</strong> POST and PUT carry JSON; GET and DELETE have <em>no</em> body.</li>
+    <li><strong>Status codes:</strong> POST 201; GET 200 or 404; PUT 200 (or 204) or 404; DELETE 204 (or 200) or 404; 400 for invalid body.</li>
+    <li><strong>State the version</strong> as the question asks, in the URI (slide 75 style <code>/api/v3.0.0/employees</code>).</li>
+  </ol>
+</div>
+<div class="lab" id="lab-rest">
+  <span class="k">Lab · REST endpoint designer</span>
+  <label>Resource (plural) <input type="text" id="rs-r" value="employees" size="12"></label>
+  <label>Base path <input type="text" id="rs-b" value="/api" size="8"></label>
+  <label>Version <input type="text" id="rs-v" value="3.0.0" size="7"></label>
+  <label>Id field <input type="text" id="rs-i" value="employeeId" size="12"></label>
+  <label>Other fields (comma separated) <input type="text" id="rs-f" value="name, designation, department, salary" size="38"></label>
+  <label><input type="checkbox" id="rs-u" checked> put the version in the URI (like slide 75)</label>
+  <div><button id="rs-e1">Employees · 3.0.0</button><button id="rs-e2">Books · 1.5.0</button><button id="rs-e3">Bookstore slide</button></div>
+  <div class="out" id="rs-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="graphql">5 · GraphQL (slides 47–57)</h2>
+<ul>
+  <li><strong>Why it exists:</strong> to fix REST's multi-call problem. Facebook introduced it in <strong>2015</strong>. It is a <strong>query language</strong> that lets the client ask for data from several sources in <strong>one request</strong> and get an all-inclusive reply containing <em>only</em> the requested fields.</li>
+  <li><strong>Operations:</strong> <strong>query</strong> = fetch data; <strong>mutation</strong> = insert, update or delete; <strong>subscription</strong> (Ma'am) = live updates pushed to the client.</li>
+  <li><strong>How the server handles a request (slide 50):</strong> (1) the schema is defined in <strong>SDL</strong> (Schema Definition Language) — the blueprint of types and relationships; (2) the incoming request (an HTTP POST to <code>/graphql</code>) is <strong>validated against the schema</strong>; (3) it is executed against the databases/sources; (4) a <strong>JSON</strong> response is formed.</li>
+  <li><strong>REST vs GraphQL scenario (slides 48, 53):</strong> user profile + posts + comments on posts. REST: <code>GET /users/{id}</code>, <code>GET /users/{id}/posts</code>, <code>GET /posts/{postId}/comments</code> (and the last one once <em>per post</em>). GraphQL: one query <code>user(id:"123"){ id name posts{ id title comments{ id content } } }</code>.</li>
+  <li><strong>On AWS (slides 54–56):</strong> <strong>AppSync</strong> is the fully managed GraphQL service (resolvers fetch from DynamoDB, Lambda, HTTP services); the alternative is <em>self-managed</em> GraphQL on your own servers (more control and customisation, more work). GraphQL itself is not tied to AWS.</li>
+  <li><strong>Demo:</strong> the <em>Strawberry</em> library in Python, code-first approach: <code>@strawberry.type</code> defines a GraphQL type from a Python class; <code>@strawberry.field</code> exposes a method as a queryable field.</li>
+</ul>
+<div class="lab" id="lab-count">
+  <span class="k">Lab · how many calls?</span>
+  <label>Posts by the user <input type="number" id="rc-p" value="20" style="width:5rem"></label>
+  <div class="out" id="rc-out"></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="grpc">6 · gRPC and Protocol Buffers (slides 58–66)</h2>
+<ul>
+  <li><strong>RPC (Remote Procedure Call):</strong> calling a function on a remote server as if it were local. The <strong>client stub</strong> packs the call into a message and sends it over the network; the <strong>server stub</strong> unpacks it, calls the real procedure on the server, and the result travels back the same way.</li>
+  <li><strong>gRPC:</strong> created by <strong>Google in 2015</strong>; an open-source RPC framework for scalable APIs. It uses <strong>Protocol Buffers</strong> (a binary format, not JSON) for data and <strong>HTTP/2</strong> as the transport; <strong><code>protoc</code></strong> is the compiler; supports 10+ languages (C++, Java, Go, Python, Node, C#, Kotlin, Dart, PHP, Ruby…).</li>
+  <li><strong>The .proto file is the API definition.</strong> It is language- and platform-neutral. <code>protoc</code> generates the message classes plus the <strong>client and server stubs</strong> in your language. The demo: <code>calculator.proto</code> → a Python server listening on a port → a Python client calling <code>Add</code>/<code>Multiply</code>.</li>
+  <li><strong>Advantages:</strong> simple well-defined service interface and schema; polyglot; lightweight and fast; <strong>best for inter-service communication</strong>. <strong>Disadvantages:</strong> not ideal for external-facing services; browser/mobile support is limited (the <em>grpc-web</em> extension covers some browsers).</li>
+</ul>
+<div class="card red">
+  <h4><span class="k">Careful — slide 64 has typos</span></h4>
+  <p>The slide's calculator proto uses <code>int a = 1;</code> but <strong><code>int</code> is not a proto3 type</strong> — use <code>int32</code> or <code>int64</code>. It also declares <code>MultiplyResponse</code> in the <code>rpc</code> line but defines <code>MultipleResponse</code> below. In your answer, <strong>use real proto3 types and make the names match</strong>.</p>
+</div>
+<h3>Proto3 syntax in one table</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Piece</th><th>Rule</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Version line</td><td>First line; must be <code>proto3</code></td><td><code>syntax = "proto3";</code></td></tr>
+<tr><td>Package</td><td>Namespace for the definitions</td><td><code>package flightreservation;</code></td></tr>
+<tr><td>Service</td><td>Groups the callable methods</td><td><code>service FlightReservation { … }</code></td></tr>
+<tr><td>RPC</td><td>One method: takes <strong>one</strong> request message, returns <strong>one</strong> response message</td><td><code>rpc SearchFlight (FlightRequest) returns (FlightResponse);</code></td></tr>
+<tr><td>Message</td><td>A typed record</td><td><code>message FlightRequest { … }</code></td></tr>
+<tr><td>Field</td><td><code>type name = number;</code> The number is the permanent tag used in the binary format; unique within the message; start at 1</td><td><code>string source_city = 1;</code></td></tr>
+<tr><td>Scalar types</td><td><code>string</code>, <code>int32</code>, <code>int64</code>, <code>double</code>, <code>float</code>, <code>bool</code>, <code>bytes</code></td><td><code>int32 passenger_count = 4;</code></td></tr>
+<tr><td>Enum</td><td>Named constants; in proto3 the <strong>first value must be 0</strong></td><td><code>enum ActivityType { ACTIVITY_TYPE_UNSPECIFIED = 0; … }</code></td></tr>
+<tr><td>Dates</td><td>Either a <code>string</code> (ISO date) or <code>google.protobuf.Timestamp</code> (needs an import)</td><td><code>string travel_date = 3;</code></td></tr>
+</tbody></table></div>
+<div class="lab" id="lab-proto">
+  <span class="k">Lab · proto-file builder</span>
+  <label>Service name <input type="text" id="pr-s" value="FlightReservation" size="18"></label>
+  <label>RPC name <input type="text" id="pr-r" value="SearchFlight" size="14"></label>
+  <label>Inputs (name:type, comma separated) <input type="text" id="pr-i" value="source_city:string, destination_city:string, travel_date:string, passenger_count:int32" size="70"></label>
+  <label>Outputs (name:type) <input type="text" id="pr-o" value="flight_number:string, ticket_price:double, departure_time:string" size="70"></label>
+  <label>Enum (optional: Name=VALUE1,VALUE2,…) <input type="text" id="pr-n" value="" size="70"></label>
+  <div><button id="pr-e1">Flight (EC-2 Set 1)</button><button id="pr-e2">Food order (EC-2 Set 2)</button><button id="pr-e3">Analytics + enum (EC-3 Set 1)</button></div>
+  <div class="out" id="pr-out"></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="compare">7 · REST vs GraphQL vs gRPC (slides 67–68)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Feature</th><th>Best choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Ubiquitous standard for the web</td><td><strong>REST</strong></td><td>de-facto standard, simple, tooling everywhere</td></tr>
+<tr><td>Fetching exactly the data you want, in one call</td><td><strong>GraphQL</strong></td><td>one query, many sources, no over/under-fetching</td></tr>
+<tr><td>Browser support</td><td><strong>REST / GraphQL</strong></td><td>gRPC needs grpc-web</td></tr>
+<tr><td>Request caching</td><td><strong>REST</strong></td><td>HTTP caching works per URL</td></tr>
+<tr><td>Code generation</td><td><strong>gRPC</strong></td><td>native, 10+ languages (GraphQL has a third-party generator; REST uses Swagger/OpenAPI generators)</td></tr>
+<tr><td>Payload format</td><td>REST: JSON and XML · GraphQL: JSON · gRPC: <strong>Protocol Buffers</strong></td><td>binary Protobuf is smaller and faster</td></tr>
+<tr><td>Service-to-service inside a system</td><td><strong>gRPC</strong></td><td>fast, typed, polyglot</td></tr>
+</tbody></table></div>
+<div class="card green"><h4><span class="k">Quick decision rule</span></h4>
+<p>Public or browser-facing and simple → <strong>REST</strong>. Mobile or front-end screen that needs a custom mix of data from many services in one trip → <strong>GraphQL</strong>. Internal microservice-to-microservice, speed and strict contracts → <strong>gRPC</strong>.</p></div>
+
+<!-- ============ 8 ============ -->
+<h2 id="version">8 · API versioning and semantic versioning (slides 69–75)</h2>
+<ul>
+  <li><strong>API versioning</strong> = managing changes so that clients are not broken. A good strategy <em>communicates</em> what changed and lets consumers <strong>upgrade at their own pace</strong>. <strong>Why:</strong> a third-party developer who built an integration expects stability; if you change the API without warning, their app breaks and they must rewrite code.</li>
+  <li><strong>When to version:</strong> versioning is costly for both sides, so do it for <strong>breaking changes</strong> — anything that makes existing clients fail: changing the request/response format (JSON → XML); changing a data type (string → integer); renaming a resource; removing a resource, property or method; <strong>adding a new <em>required</em> field to requests</strong>.</li>
+  <li><strong>Semantic versioning: MAJOR.MINOR.PATCH</strong> (non-negative integers, no leading zeros, each increases numerically): <strong>MAJOR</strong> = incompatible (breaking) changes; <strong>MINOR</strong> = new functionality, <em>backwards compatible</em> (and the change log tells consumers); <strong>PATCH</strong> = backwards-compatible bug fixes. Real example: Google Maps JavaScript API 3.63.10a — 3.63 is the series, 10 the patch, the letter a sub-patch.</li>
+  <li><strong>Movies example (slides 74–75):</strong> 1.0.0 initial (title, director, year, plot) → <strong>1.1.0</strong> adds search by genre or actor (minor) → <strong>1.1.1</strong> bug fix (patch) → <strong>2.0.0</strong> new data format / new endpoints, may not be backward compatible (major) → 2.1.0 new features, still compatible → 2.1.1 patch. The version appears in the URI: <code>/api/v1.0.0/movies</code>, <code>/api/v1.1.0/movies/search</code>, <code>/api/v2.0.0/movies</code>.</li>
+  <li>When the <strong>major</strong> number goes up, the old and new versions are separate APIs: the URI routes clients to the right host, so v1 clients keep working while v2 is rolled out.</li>
+</ul>
+<div class="lab" id="lab-ver">
+  <span class="k">Lab · what is the next version?</span>
+  <label>Current version <input type="text" id="vs-v" value="3.0.0" size="8"></label>
+  <label>Change <select id="vs-c"></select></label>
+  <div class="out" id="vs-out"></div>
+</div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">gRPC proto files — EC-2 Set 1 Q1, EC-2 Set 2 Q1, EC-3 Set 1 Q2 [6 marks each]</h2>
+<div class="card"><h4><span class="k">EC-2 Set 1 · Q1</span></h4>
+<p>A flight reservation application takes "source_city", "destination_city", "travel_date" and "passenger_count" as inputs and returns "flight_number", "ticket_price" and "departure_time". Design a gRPC proto file for this service.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">the papers print no solution; this is my answer from the slides</span></h4>
+<div class="diagram">syntax = "proto3";
+
+package flightreservation;
+
+// The service: one remote procedure
+service FlightReservation {
+  rpc SearchFlight (FlightRequest) returns (FlightResponse);
+}
+
+// Input message (what the client sends)
+message FlightRequest {
+  string source_city      = 1;
+  string destination_city = 2;
+  string travel_date      = 3;   // ISO date, e.g. "2026-06-30"
+  int32  passenger_count  = 4;
+}
+
+// Output message (what the server returns)
+message FlightResponse {
+  string flight_number   = 1;
+  double ticket_price    = 2;
+  string departure_time  = 3;    // e.g. "14:35"
+}</div>
+<p><strong>Marks are for:</strong> <code>syntax = "proto3"</code> (1) · a <code>service</code> with an <code>rpc</code> that has the right request and response (2) · request message with all four inputs and sensible types (1.5) · response message with all three outputs (1.5). <strong>Say in one line</strong> how it is used: "<code>protoc</code> compiles this into client and server stubs; the client calls <code>SearchFlight</code> as if it were a local function."</p></div>
+
+<div class="card"><h4><span class="k">EC-2 Set 2 · Q1</span></h4>
+<p>An online food ordering application takes "restaurant_id", "food_item_id" and "quantity" and returns "total_price" and "estimated_delivery_time". Design a gRPC proto file.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer</span></h4>
+<div class="diagram">syntax = "proto3";
+
+package foodordering;
+
+service FoodOrdering {
+  rpc PlaceOrder (OrderRequest) returns (OrderResponse);
+}
+
+message OrderRequest {
+  string restaurant_id = 1;
+  string food_item_id  = 2;
+  int32  quantity      = 3;
+}
+
+message OrderResponse {
+  double total_price             = 1;
+  int32  estimated_delivery_time = 2;   // minutes
+}</div>
+<p><strong>Choices to state:</strong> ids as <code>string</code> (they could also be <code>int64</code> if the system uses numbers); the delivery time as minutes in an <code>int32</code> (or a <code>string</code> if you want "35 mins"); the unit is written in a comment so the contract is clear.</p></div>
+
+<div class="card"><h4><span class="k">EC-3 Set 1 · Q2</span> <span class="pill">post-mid-sem paper, same skill</span></h4>
+<p>A client application (an LMS) sends a student activity record: student_id, course_id, activity_type (video watch, quiz attempt, assignment submission), activity_duration. The server returns total_time_spent and an overall engagement_score. Design the gRPC proto file.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer</span></h4>
+<div class="diagram">syntax = "proto3";
+
+package learninganalytics;
+
+service ActivityAnalytics {
+  rpc AnalyzeActivity (ActivityRequest) returns (ActivityResponse);
+}
+
+enum ActivityType {
+  ACTIVITY_TYPE_UNSPECIFIED = 0;   // proto3: first enum value must be 0
+  VIDEO_WATCH               = 1;
+  QUIZ_ATTEMPT              = 2;
+  ASSIGNMENT_SUBMISSION     = 3;
+}
+
+message ActivityRequest {
+  string       student_id        = 1;
+  string       course_id         = 2;
+  ActivityType activity_type     = 3;
+  int32        activity_duration = 4;   // seconds
+}
+
+message ActivityResponse {
+  int32  total_time_spent = 1;   // seconds
+  double engagement_score = 2;   // e.g. 0.0 to 100.0
+}</div>
+<p><strong>The twist here</strong> is the three allowed values of <code>activity_type</code>: an <strong>enum</strong> is the natural proto3 way. (A <code>string</code> would also be accepted if you explain it, but the enum shows you know the language.)</p></div>
+<div class="card red"><h4><span class="k">Common mistakes that lose marks</span></h4>
+<ul><li>Missing <code>syntax = "proto3";</code>, or using <code>int</code>, <code>number</code> or <code>float64</code> (not proto3 types).</li><li>Forgetting the <strong>field numbers</strong> or repeating one inside a message.</li><li>Putting several inputs as separate rpc parameters: an rpc takes <strong>exactly one</strong> request message.</li><li>Leaving out the response message, or not covering every input/output the question lists.</li><li>Writing JSON instead of a proto file.</li></ul></div>
+
+<h2 id="pp2">REST endpoints — EC-2 Set 1 Q4 and EC-2 Set 2 Q2 [6 marks each]</h2>
+<div class="card"><h4><span class="k">EC-2 Set 1 · Q4</span></h4>
+<p>You manage an "employee database" API with: add a new employee, update information, delete a record, retrieve a specific employee. You start with version 3.0.0 and the base endpoint is <code>/api/employees</code>. The model has employeeId, name, designation, department, salary. Design the endpoints with RESTful HTTP verbs (GET, POST, PUT, DELETE) and show the request body where applicable.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer</span></h4>
+<p><strong>Assumption (state first):</strong> API version 3.0.0 is carried in the URI as in the course slides, so the versioned base is <code>/api/v3.0.0/employees</code> (equivalently, the unversioned base <code>/api/employees</code> if you carry the version in a header). Data is exchanged as JSON.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Function</th><th>Verb and URI</th><th>Request body</th><th>Success response</th></tr></thead>
+<tbody>
+<tr><td>Add a new employee</td><td><strong>POST</strong> <code>/api/v3.0.0/employees</code></td><td><code>{"employeeId": 101, "name": "Asha Rao", "designation": "Engineer", "department": "IT", "salary": 85000}</code></td><td><strong>201 Created</strong> + the created employee (and a <code>Location</code> header)</td></tr>
+<tr><td>Update information</td><td><strong>PUT</strong> <code>/api/v3.0.0/employees/101</code></td><td><code>{"name": "Asha Rao", "designation": "Senior Engineer", "department": "IT", "salary": 95000}</code></td><td><strong>200 OK</strong> + updated employee; 404 if 101 doesn't exist</td></tr>
+<tr><td>Delete a record</td><td><strong>DELETE</strong> <code>/api/v3.0.0/employees/101</code></td><td><em>none</em></td><td><strong>204 No Content</strong> (or 200); 404 if missing</td></tr>
+<tr><td>Retrieve one employee</td><td><strong>GET</strong> <code>/api/v3.0.0/employees/101</code></td><td><em>none</em></td><td><strong>200 OK</strong> + <code>{"employeeId":101, …}</code>; 404 if missing</td></tr>
+</tbody></table></div>
+<p><strong>Bonus line (shows depth):</strong> <code>GET /api/v3.0.0/employees</code> lists all employees (200). Errors: 400 for a malformed body, 401/403 for authentication and permission. <strong>Versioning note:</strong> adding an optional field later would be <strong>3.1.0</strong>; a bug fix <strong>3.0.1</strong>; renaming or removing a field <strong>4.0.0</strong> because it breaks existing clients.</p></div>
+
+<div class="card"><h4><span class="k">EC-2 Set 2 · Q2</span></h4>
+<p>Same task for a "library database" API: add a new book, update book details, remove a book, retrieve a specific book. Start at version 1.5.0, base endpoint <code>/api/books</code>; the model has bookId, title, author, isbn, availabilityStatus.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer</span></h4>
+<p><strong>Assumption:</strong> version 1.5.0 appears in the URI: <code>/api/v1.5.0/books</code>; JSON bodies.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Function</th><th>Verb and URI</th><th>Request body</th><th>Success response</th></tr></thead>
+<tbody>
+<tr><td>Add a new book</td><td><strong>POST</strong> <code>/api/v1.5.0/books</code></td><td><code>{"bookId": 21, "title": "Cloud Native Patterns", "author": "Cornelia Davis", "isbn": "978-1617294297", "availabilityStatus": "AVAILABLE"}</code></td><td><strong>201 Created</strong></td></tr>
+<tr><td>Update book details</td><td><strong>PUT</strong> <code>/api/v1.5.0/books/21</code></td><td><code>{"title": "Cloud Native Patterns", "author": "Cornelia Davis", "isbn": "978-1617294297", "availabilityStatus": "ISSUED"}</code></td><td><strong>200 OK</strong>; 404 if missing</td></tr>
+<tr><td>Remove a book</td><td><strong>DELETE</strong> <code>/api/v1.5.0/books/21</code></td><td><em>none</em></td><td><strong>204 No Content</strong>; 404 if missing</td></tr>
+<tr><td>Retrieve one book</td><td><strong>GET</strong> <code>/api/v1.5.0/books/21</code></td><td><em>none</em></td><td><strong>200 OK</strong> + book JSON; 404 if missing</td></tr>
+</tbody></table></div>
+<p>Optional: <code>GET /api/v1.5.0/books</code> lists all books; <code>PATCH /api/v1.5.0/books/21</code> with <code>{"availabilityStatus":"ISSUED"}</code> changes just one field.</p></div>
+<div class="card red"><h4><span class="k">Common mistakes</span></h4>
+<ul><li>Putting verbs in the URL (<code>/addEmployee</code>, <code>/deleteBook</code>). The verb is the HTTP method.</li><li>Giving a body to <strong>GET</strong> or <strong>DELETE</strong>.</li><li>Not saying where the <strong>version</strong> (3.0.0 / 1.5.0) lives — the question gives it on purpose.</li><li>Missing the id in the path for update, delete and retrieve-one.</li><li>Forgetting status codes (201 for create, 404 not found).</li></ul></div>
+
+<h2 id="pp3">Versioning — EC-2 Set 2 Q4(b) [2 marks]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Explain the importance of API versioning and semantic versioning in managing evolving APIs. Provide examples of major, minor and patch updates in a versioning system.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer</span></h4>
+<p><strong>Importance:</strong> APIs are consumed by independent clients; versioning lets the provider change the API without breaking those clients, who can upgrade at their own pace. Semantic versioning (<strong>MAJOR.MINOR.PATCH</strong>) makes the <em>kind</em> of change visible from the number alone. <strong>Examples</strong> (employee API): <strong>patch</strong> 1.0.0 → 1.0.1 fixes a bug in salary calculation (backward compatible); <strong>minor</strong> 1.0.1 → 1.1.0 adds a new optional field <code>email</code> or a search endpoint (backward compatible); <strong>major</strong> 1.1.0 → 2.0.0 renames <code>employeeId</code> to <code>id</code> or removes an endpoint (breaking, so clients must migrate, and v1 can run alongside v2).</p></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [6] A hotel app takes "city", "check_in_date", "nights" and "guests" and returns "hotel_name", "price_per_night", "rooms_available". Write the proto file.</summary>
+<div class="answer"><div class="diagram">syntax = "proto3";
+package hotelbooking;
+
+service HotelSearch {
+  rpc FindHotel (HotelRequest) returns (HotelResponse);
+}
+
+message HotelRequest {
+  string city          = 1;
+  string check_in_date = 2;
+  int32  nights        = 3;
+  int32  guests        = 4;
+}
+
+message HotelResponse {
+  string hotel_name      = 1;
+  double price_per_night = 2;
+  int32  rooms_available = 3;
+}</div></div></details>
+
+<details class="collapsible"><summary>P2 [6] A bank wants a gRPC service where the client sends "account_id" and a transaction "type" (DEPOSIT or WITHDRAW) and "amount", and gets back "new_balance" and "status". Write the proto file with an enum.</summary>
+<div class="answer"><div class="diagram">syntax = "proto3";
+package banking;
+
+service Account {
+  rpc Transact (TransactionRequest) returns (TransactionResponse);
+}
+
+enum TransactionType {
+  TRANSACTION_TYPE_UNSPECIFIED = 0;
+  DEPOSIT  = 1;
+  WITHDRAW = 2;
+}
+
+message TransactionRequest {
+  string          account_id = 1;
+  TransactionType type       = 2;
+  double          amount     = 3;
+}
+
+message TransactionResponse {
+  double new_balance = 1;
+  string status      = 2;   // e.g. "SUCCESS", "INSUFFICIENT_FUNDS"
+}</div></div></details>
+
+<details class="collapsible"><summary>P3 [6] REST design: "Product catalogue" API at version 2.3.0, base <code>/api/products</code>, fields productId, name, price, stock. Give the four endpoints with bodies and status codes.</summary>
+<div class="answer"><p>POST <code>/api/v2.3.0/products</code> body <code>{"productId":5,"name":"Mouse","price":499,"stock":40}</code> → 201. PUT <code>/api/v2.3.0/products/5</code> body <code>{"name":"Mouse","price":449,"stock":38}</code> → 200 (404 if missing). DELETE <code>/api/v2.3.0/products/5</code> → 204. GET <code>/api/v2.3.0/products/5</code> → 200 with JSON (404 if missing). Optional list: GET <code>/api/v2.3.0/products</code>.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] What version number comes next? (a) Add an optional "email" field. (b) Fix a rounding bug. (c) Rename "price" to "cost". (d) Add a required "country" field to POST. (e) Add a new GET /products/search endpoint. Start from 2.3.0 each time.</summary>
+<div class="answer"><p>(a) 2.4.0 (minor, backward compatible). (b) 2.3.1 (patch). (c) 3.0.0 (major: renaming breaks clients). (d) 3.0.0 (major: a new <em>required</em> request field breaks existing clients). (e) 2.4.0 (minor: new functionality).</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] A social app screen needs the user, their last 20 posts and the comments on each. Count the calls for REST and for GraphQL and say which you prefer and why.</summary>
+<div class="answer"><p>REST: 1 (profile) + 1 (posts) + 20 (comments for each post) = <strong>22 calls</strong>, and each returns every field of every resource. GraphQL: <strong>1</strong> query that nests <code>posts</code> and <code>comments</code> and lists only the fields the screen needs. Prefer GraphQL for this mobile screen (fewer round trips, less data); REST remains better for simple, cacheable, public endpoints.</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] Choose REST, GraphQL or gRPC and justify: (a) public weather API for web and mobile, (b) payment service calling a fraud-check service inside the data centre, (c) a dashboard combining data from orders, customers and inventory services.</summary>
+<div class="answer"><p>(a) <strong>REST</strong>: universal, cacheable, simple for any client. (b) <strong>gRPC</strong>: internal service-to-service, binary and fast, strict contract. (c) <strong>GraphQL</strong>: one query gathers data from several services; the client picks the fields.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] What happens when a client sends <code>GET /api/books/42</code> and (a) the book exists, (b) it does not, (c) the token is missing, (d) the token is valid but the user may not read books?</summary>
+<div class="answer"><p>(a) 200 OK with the book JSON. (b) 404 Not Found. (c) 401 Unauthorized. (d) 403 Forbidden.</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] Explain synchronous vs asynchronous APIs with an example of each.</summary>
+<div class="answer"><p><strong>Synchronous:</strong> the caller blocks until the reply arrives (REST, gRPC, GraphQL), for example an order service calling the payment service and waiting for "paid". <strong>Asynchronous:</strong> the caller publishes a message to a broker (Kafka, RabbitMQ, SQS) and carries on; consumers process it later, for example an OrderCreated event that the email service reads to send a confirmation. Asynchronous reduces coupling and waiting but is harder to trace.</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] What are OpenAPI and protoc used for? How do they differ?</summary>
+<div class="answer"><p><strong>OpenAPI</strong> (Swagger) <em>describes</em> REST/HTTP APIs in a standard file, used for documentation, client-code generation, mocking and tests. <strong><code>protoc</code></strong> is the compiler for Protocol Buffers: it turns a <code>.proto</code> file into message classes and client/server stubs for gRPC. OpenAPI is the description format for REST; <code>.proto</code> is both the description and the source of generated gRPC code.</p></div></details>
+
+<details class="collapsible"><summary>P10 [5] True or false, with a one-line reason: (a) REST is a protocol. (b) gRPC sends JSON. (c) A bug fix bumps the minor version. (d) GraphQL needs several endpoints. (e) An rpc can take two request messages.</summary>
+<div class="answer"><p>(a) False — REST is an architectural style; HTTP is the protocol. (b) False — Protocol Buffers (binary) over HTTP/2. (c) False — a bug fix bumps the patch version. (d) False — one endpoint (<code>/graphql</code>) serves every query. (e) False — an rpc takes exactly one request message and returns one response message (put all inputs inside that message).</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Design a gRPC proto file"</strong></td><td><code>syntax="proto3"</code> · package · service with one rpc · <code>XRequest</code> message with every input (type name = n) · <code>XResponse</code> message with every output · enum if the values are a fixed list · one line on <code>protoc</code> and stubs.</td></tr>
+<tr><td><strong>"Design the REST endpoints"</strong></td><td>Assumption line (version in URI, JSON) · a 4-row table: POST 201 with body, PUT 200 with body, DELETE 204, GET 200/404 · note the id in the path · optional GET-all · errors 400/401/403/404.</td></tr>
+<tr><td><strong>"REST vs GraphQL vs gRPC"</strong></td><td>REST: standard, cacheable, many calls · GraphQL: one query, exact fields, query/mutation/subscription · gRPC: Protobuf over HTTP/2, fast, internal, generated code · then one scenario each.</td></tr>
+<tr><td><strong>"Importance of versioning"</strong></td><td>Clients are independent; breaking changes would break them; version lets them upgrade at their pace; MAJOR.MINOR.PATCH with one example of each.</td></tr>
+<tr><td><strong>"Synchronous vs asynchronous"</strong></td><td>Blocking vs non-blocking; REST/gRPC/GraphQL vs message brokers (Kafka, RabbitMQ, SQS); example of each.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">One page</span>
+  <p><strong>Verbs</strong> GET read · POST create · PUT update · DELETE delete. <strong>Codes</strong> 200 OK · 201 Created · 400 bad request · 401 unauthorised · 403 forbidden · 404 not found · 500 server error. <strong>REST</strong> style not protocol, resources + URIs, JSON/XML. <strong>GraphQL</strong> one endpoint, query/mutation/subscription, SDL schema, Facebook 2015. <strong>gRPC</strong> Google 2015, Protobuf + HTTP/2, <code>protoc</code>, stubs, internal use. <strong>Semver</strong> MAJOR breaking · MINOR feature · PATCH fix. <strong>Proto</strong> <code>type name = number;</code> numbers unique from 1; one request, one response message.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Item</th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr></thead>
+<tbody>
+<tr><td>Style</td><td>Architectural style</td><td>Query language</td><td>RPC framework</td></tr>
+<tr><td>Payload</td><td>JSON/XML</td><td>JSON</td><td>Protocol Buffers</td></tr>
+<tr><td>Transport</td><td>HTTP</td><td>HTTP (POST /graphql)</td><td>HTTP/2</td></tr>
+<tr><td>Strength</td><td>Simple, cacheable</td><td>Exact data in one call</td><td>Speed, typed contract</td></tr>
+<tr><td>Weakness</td><td>Multiple calls</td><td>Caching harder</td><td>Weak browser support</td></tr>
+</tbody></table></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. Which verb creates, and what status code comes back?</summary><div class="answer">POST; 201 Created.</div></details>
+<details class="collapsible"><summary>2. Why can't an rpc take two inputs?</summary><div class="answer">An rpc takes exactly one request message; put all the inputs inside that message.</div></details>
+<details class="collapsible"><summary>3. Which proto3 enum value must be zero?</summary><div class="answer">The first one.</div></details>
+<details class="collapsible"><summary>4. Adding a required field to a request: which version bump?</summary><div class="answer">Major, because existing clients would break.</div></details>
+<details class="collapsible"><summary>5. Why is gRPC poor for browsers?</summary><div class="answer">Browsers lack full HTTP/2 and Protobuf support; grpc-web is a limited workaround.</div></details>
+
+<p style="margin-top:2rem"><a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> · Next: <a href="zg549-m2-cloud-native.html">Module 2 — Cloud native, microservices, serverless, DevOps →</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG549 Module 1 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  /* status codes */
+  var ST=[['A new employee is saved successfully (POST)','201 Created — a new resource now exists.'],['A GET returns the requested book','200 OK — success, data returned.'],['GET /books/99999 and there is no such book','404 Not Found — the resource does not exist.'],['The JSON body is missing a required field','400 Bad Request — the request is malformed.'],['No token or an expired token is sent','401 Unauthorized — credentials missing or invalid.'],['The token is valid but the user may not delete books','403 Forbidden — understood but not allowed.'],['The server crashes while handling the request','500 Internal Server Error — unexpected server failure.'],['A PUT updates the record and returns it','200 OK (204 No Content if nothing is returned).'],['A DELETE removes the record and returns nothing','204 No Content (200 OK is also accepted).']];
+  var sel=$('st-s');ST.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x[0];sel.appendChild(o);});
+  function st(){$('st-out').textContent=ST[+sel.value][1];}sel.addEventListener('change',st);st();
+  /* REST designer */
+  function jsonFor(fields,idf,withId){var o=[];if(withId)o.push('"'+idf+'": 101');fields.forEach(function(f,i){var v=/salary|price|stock|qty|quantity|age|amount/i.test(f)?(i+1)*1000:'"sample '+f+'"';o.push('"'+f+'": '+v);});return '{ '+o.join(', ')+' }';}
+  function rs(){
+    var r=$('rs-r').value.trim()||'items',b=$('rs-b').value.trim()||'/api',v=$('rs-v').value.trim(),idf=$('rs-i').value.trim()||'id',uri=$('rs-u').checked;
+    var f=$('rs-f').value.split(',').map(function(x){return x.trim();}).filter(Boolean);
+    var base=b+(uri&&v?'/v'+v:'')+'/'+r,o=$('rs-out');o.style.whiteSpace='pre';
+    var L=['Assumption: version '+v+(uri?' is carried in the URI (slide 75 style); JSON bodies.':' is carried in a header (e.g. Accept-Version: '+v+').'),'',
+    'POST   '+base+'\n  body: '+jsonFor(f,idf,true)+'\n  → 201 Created (+ created resource); 400 if the body is invalid',
+    '',
+    'PUT    '+base+'/{'+idf+'}\n  body: '+jsonFor(f,idf,false)+'\n  → 200 OK (+ updated resource); 404 if '+idf+' not found',
+    '',
+    'DELETE '+base+'/{'+idf+'}\n  body: none\n  → 204 No Content; 404 if not found',
+    '',
+    'GET    '+base+'/{'+idf+'}\n  body: none\n  → 200 OK (+ the resource); 404 if not found',
+    '',
+    '(optional) GET '+base+'  → 200 OK, list of all '+r];
+    o.textContent=L.join('\n');
+  }
+  ['rs-r','rs-b','rs-v','rs-i','rs-f','rs-u'].forEach(function(x){$(x).addEventListener('input',rs);$(x).addEventListener('change',rs);});
+  function rset(r,b,v,i,f,u){$('rs-r').value=r;$('rs-b').value=b;$('rs-v').value=v;$('rs-i').value=i;$('rs-f').value=f;$('rs-u').checked=u;rs();}
+  $('rs-e1').onclick=function(){rset('employees','/api','3.0.0','employeeId','name, designation, department, salary',true);};
+  $('rs-e2').onclick=function(){rset('books','/api','1.5.0','bookId','title, author, isbn, availabilityStatus',true);};
+  $('rs-e3').onclick=function(){rset('books','','1.0.0','id','title, author, isbn, publishedDate, price',false);};
+  rs();
+  /* request count */
+  function rc(){var p=Math.max(0,Math.floor(+$('rc-p').value||0)),o=$('rc-out');o.style.whiteSpace='pre';
+    o.textContent='REST: 1 (profile) + 1 (posts) + '+p+' (comments, one call per post) = '+(2+p)+' HTTP calls\nGraphQL: 1 query (user → posts → comments) = 1 call\nSaved round trips: '+(1+p);}
+  $('rc-p').addEventListener('input',rc);rc();
+  /* proto builder */
+  var SC=['string','int32','int64','double','float','bool','bytes'];
+  function camel(s){return s.replace(/(^|_)([a-z])/g,function(_,a,c){return c.toUpperCase();});}
+  function pr(){
+    var svc=$('pr-s').value.trim()||'MyService',rpc=$('pr-r').value.trim()||'DoWork',o=$('pr-out');o.style.whiteSpace='pre';
+    function parse(id){return $(id).value.split(',').map(function(x){var p=x.split(':').map(function(y){return y.trim();});return p.length===2&&p[0]&&p[1]?{n:p[0],t:p[1]}:null;}).filter(Boolean);}
+    var ins=parse('pr-i'),outs=parse('pr-o'),en=$('pr-n').value.trim();
+    var L=['syntax = "proto3";','','package '+svc.toLowerCase()+';','','service '+svc+' {','  rpc '+rpc+' ('+rpc+'Request) returns ('+rpc+'Response);','}',''];
+    var bad=[];ins.concat(outs).forEach(function(f){if(SC.indexOf(f.t)<0&&!(en&&en.split('=')[0].trim()===f.t))bad.push(f.n+':'+f.t);});
+    if(en&&en.indexOf('=')>0){var nm=en.split('=')[0].trim(),vals=en.split('=')[1].split(',').map(function(x){return x.trim();}).filter(Boolean);
+      L.push('enum '+nm+' {');L.push('  '+nm.replace(/([a-z])([A-Z])/g,'$1_$2').toUpperCase()+'_UNSPECIFIED = 0;   // proto3: first value must be 0');vals.forEach(function(v,i){L.push('  '+v+' = '+(i+1)+';');});L.push('}','');}
+    function msg(name,fs){L.push('message '+name+' {');fs.forEach(function(f,i){L.push('  '+f.t+' '+f.n+' = '+(i+1)+';');});L.push('}','');}
+    msg(rpc+'Request',ins);msg(rpc+'Response',outs);
+    if(bad.length)L.push('// Check types (not proto3 scalars): '+bad.join(', ')+'. Use string, int32, int64, double, float, bool, bytes or an enum.');
+    L.push('// Compile: protoc --python_out=. --grpc_python_out=. file.proto  → generates message classes + client/server stubs');
+    o.textContent=L.join('\n');
+  }
+  ['pr-s','pr-r','pr-i','pr-o','pr-n'].forEach(function(x){$(x).addEventListener('input',pr);});
+  function pset(s,r,i,o,n){$('pr-s').value=s;$('pr-r').value=r;$('pr-i').value=i;$('pr-o').value=o;$('pr-n').value=n||'';pr();}
+  $('pr-e1').onclick=function(){pset('FlightReservation','SearchFlight','source_city:string, destination_city:string, travel_date:string, passenger_count:int32','flight_number:string, ticket_price:double, departure_time:string');};
+  $('pr-e2').onclick=function(){pset('FoodOrdering','PlaceOrder','restaurant_id:string, food_item_id:string, quantity:int32','total_price:double, estimated_delivery_time:int32');};
+  $('pr-e3').onclick=function(){pset('ActivityAnalytics','AnalyzeActivity','student_id:string, course_id:string, activity_type:ActivityType, activity_duration:int32','total_time_spent:int32, engagement_score:double','ActivityType=VIDEO_WATCH,QUIZ_ATTEMPT,ASSIGNMENT_SUBMISSION');};
+  pr();
+  /* version bump */
+  var CH=[['Fix a bug (backward compatible)','patch'],['Add a new optional field','minor'],['Add a new endpoint (new feature)','minor'],['Rename an existing field','major'],['Remove an endpoint or field','major'],['Change the response format JSON → XML','major'],['Change a field type string → integer','major'],['Add a new REQUIRED request field','major'],['Improve performance, no interface change','patch']];
+  var cs=$('vs-c');CH.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x[0];cs.appendChild(o);});
+  function vs(){var m=$('vs-v').value.trim().match(/^(\d+)\.(\d+)\.(\d+)$/),o=$('vs-out');o.style.whiteSpace='pre';
+    if(!m){o.textContent='Enter a version like 3.0.0';return;}
+    var a=+m[1],b=+m[2],c=+m[3],k=CH[+cs.value][1],n=k==='major'?[a+1,0,0]:k==='minor'?[a,b+1,0]:[a,b,c+1];
+    o.textContent='Change: '+CH[+cs.value][0]+'\nKind: '+k.toUpperCase()+(k==='major'?' (breaking: resets minor and patch to 0)':k==='minor'?' (new, backward-compatible functionality: patch resets to 0)':' (bug fix, backward compatible)')+'\nNext version: '+a+'.'+b+'.'+c+' → '+n.join('.');}
+  $('vs-v').addEventListener('input',vs);cs.addEventListener('change',vs);vs();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>

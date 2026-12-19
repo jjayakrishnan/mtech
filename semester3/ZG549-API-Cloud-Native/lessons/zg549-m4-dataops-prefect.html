@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG549 M4 — DataOps and Prefect Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG549 · API-driven Cloud Native Solutions · Mid-Sem · Module 4 — DataOps and Cloud-Native Data Pipelines (Sessions 5 and 6)</div>
+      <h1>DataOps, Prefect and Reliable Data Pipelines — the Exam Workbook</h1>
+      <div class="sub">Why DataOps, its principles and lifecycle, quality gates, observability, Prefect (flows, tasks, deployments, work pools), Prefect REST APIs, CI/CD with GitHub Actions, and the reliability toolbox (contracts, incremental loads, idempotency, retries, partitioning, release strategies). Built from Lectures 5 and 6 (90 slides), the Session 5 and 6 recordings and EC-2 Set 2 Q4(a).</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> → <strong>M4 DataOps and Prefect</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#need">1 · Why DataOps</a>
+<a href="#principles">2 · Principles, lifecycle, architecture</a>
+<a href="#quality">3 · Quality, observability, governance</a>
+<a href="#prefect">4 · Prefect</a>
+<a href="#lab-flow">&nbsp;&nbsp;Flow builder lab</a>
+<a href="#api">5 · Prefect REST API and GitHub Actions</a>
+<a href="#reliab">6 · The reliability toolbox</a>
+<a href="#lab-retry">&nbsp;&nbsp;Retry and backoff lab</a>
+<a href="#lab-incr">&nbsp;&nbsp;Incremental-load lab</a>
+<a href="#release">7 · Release strategies</a>
+<h4>Exam practice</h4>
+<a href="#pp1">EC-2 Set 2 · Q4(a) (Prefect)</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg549-m3-data-science-ml.html">← M3 Data science and ML</a>
+<a href="zg549-m5-mlops.html">M5 MLOps →</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>This module has a <strong>4-mark Prefect question in EC-2 Set 2 (Q4a)</strong> and feeds the <strong>DataOps vs MLOps</strong> question in Set 1 (Q5, covered in Module 5). The Prefect answer needs four things: <strong>the vocabulary</strong> (flow, task, deployment, schedule, retries), <strong>a short mapping</strong> (ingest, preprocess, train, evaluate = four tasks inside one flow), <strong>a small code example</strong> and <strong>one sentence on monitoring in the dashboard</strong>. The lab below writes the code for you so you can see its shape. The long reliability lists in Lectures 5 and 6 are examples of the same ten ideas repeated; I have collapsed them into one table.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (Sessions 5, 6 and 8)</span></h4>
+  <ul>
+    <li>Mid-sem = <strong>Contact Sessions 1 to 8</strong>, closed book, scenario-based. The Prefect code was shown as a demo, so my reading is that the exam rewards the concepts and a short example, not exact syntax (this is my inference, not her words).</li>
+    <li><strong>DataOps</strong> exists because <strong>data and code cannot be treated the same way</strong>: a refined, pre-processed dataset is not delivered to analysts as smoothly as working code is delivered by CI/CD; data collection, cleaning and exploration are the bottlenecks.</li>
+    <li>"<strong>There is no single tool that is ideal for DataOps</strong>": choose by team skills, integration fit, operating cost and support. A team that already uses Python should prefer a Python-oriented orchestrator (Prefect).</li>
+    <li><strong>Only the API stages use APIs.</strong> Cleaning, imputation and feature engineering are pre-processing, not APIs; the API shows up when you call the endpoints (prediction request, pipeline status history).</li>
+    <li><strong>Retry transient failures, never deterministic ones</strong>: a network blip is worth retrying; <code>10/0</code> will fail ten times, so fix the code. <strong>Idempotent</strong> tasks give the same result when re-run.</li>
+    <li><strong>Data contracts</strong>: if a producer renames <code>customer_id</code> or changes a type (age from integer to string) the ML pipeline breaks, so treat that like a <strong>breaking API change</strong> and version it.</li>
+    <li>Drift example: a model with 95% accuracy last month and 80% this month — without versioning and monitoring you can't tell why.</li>
+    <li>The assignment (mini-project) uses a <strong>Prefect pipeline with a Kaggle dataset of about 5,000 rows and 20 columns</strong>, a dashboard and an API (not examined in the mid-sem).</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — A school-lunch assembly line</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>Cooking data like a lunch factory</h4>
+  <ul>
+    <li><strong>A data pipeline = a lunch assembly line.</strong> Raw vegetables arrive (data from files, sensors, APIs), get washed and cut (cleaning, pre-processing), cooked (analysis or model training), and served (a dashboard or a prediction API).</li>
+    <li><strong>DataOps = running that line the way good factories run: automatically, safely and with alarms.</strong> Same ideas as DevOps: keep the recipes in Git, test every change, deploy in steps, and watch the line with sensors. But the <em>vegetables change every day</em> (data), which is what makes it harder than shipping code.</li>
+    <li><strong>Quality gates = inspectors on the line.</strong> One checks the right fields are present (schema), one counts missing items (completeness), one checks sizes make sense (validity: age 35 suddenly 100?), one removes duplicates (uniqueness), one checks the number of boxes shipped equals the number received (reconciliation). A bad box is <strong>quarantined</strong>, not served.</li>
+    <li><strong>Prefect = the line supervisor with a clipboard.</strong> You write the steps as ordinary Python functions. A <strong>task</strong> is one station; a <strong>flow</strong> is the whole line; a <strong>deployment</strong> says "run this line every morning at 6"; a <strong>work pool and worker</strong> are the staff who actually do the shift; every run shows on the dashboard as Scheduled, Running, Completed or Failed.</li>
+    <li><strong>Retry vs fix:</strong> if the delivery truck is stuck in traffic (a network blip), wait and try again (retry with a growing wait, <em>exponential backoff</em>). If the recipe says "divide by zero", trying again ten times won't help: fix the recipe.</li>
+    <li><strong>Idempotent = pressing the lift button twice doesn't call two lifts.</strong> Re-running a step gives the same final result, never double-counted rows.</li>
+    <li><strong>Incremental load = only fetching the new letters.</strong> You have 10,000 old records and 10 new ones: process only the 10, and keep a <em>bookmark</em> (watermark/checkpoint) so a crash doesn't make you start over.</li>
+    <li><strong>Blue-green and canary = opening a new canteen safely.</strong> Blue-green: keep the old canteen ready while you test the new one and swap in one move (easy rollback). Canary: let a few students try the new menu first.</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>A daily COVID-data pipeline</h4>
+  <p>The class demo: <strong>one main flow</strong> with <strong>one task per activity</strong> — ingest (read the CSV, about 5,000 posts or rows), pre-process (clean to 4,600), EDA, analyse (ML code), visualise — and <strong>one deployment</strong> with a daily schedule. The Prefect Cloud dashboard then shows each task's state and the run history; a GitHub Actions workflow triggers the deployment run whenever code is pushed to <code>main</code>.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>EC-2 Set 2 · Q4(a)</td><td>How can <strong>Prefect</strong> be used to orchestrate a data science workflow? Briefly explain how data ingestion, preprocessing, model training and evaluation can be automated with Prefect. <strong>Provide a simple example</strong></td><td>4</td></tr>
+<tr><td>EC-2 Set 1 · Q5 (Module 5)</td><td>Compare DataOps and MLOps; quick-commerce case</td><td>2 + 4</td></tr>
+<tr><td>Possible variants (my forecast)</td><td>Why DataOps and not just DevOps? Design a reliable pipeline for a daily feed (the class capstone); retry/idempotency/contract scenarios; CI/CD for a data pipeline</td><td>—</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p><strong>Prefect answer:</strong> "Each step is a Python function decorated with <code>@task</code>; a <code>@flow</code> calls them in order (ingest → preprocess → train → evaluate); retries, caching and timeouts are set per task; a <strong>deployment</strong> adds a schedule (cron) and runs through a <strong>work pool</strong> and <strong>worker</strong>; <strong>Prefect Cloud</strong> shows flow runs, task states, logs and run history, and exposes a REST API; CI/CD (GitHub Actions) triggers it on every push." Add the 12-line code sample.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="need">1 · Why DataOps (slides 4–6)</h2>
+<ul>
+  <li><strong>Question on the slide:</strong> can DevOps principles be applied directly to data science? <strong>Data and code are not the same:</strong> in DevOps a working build is delivered to users at the end of CI/CD, but will refined data be available to analysts as smoothly?</li>
+  <li><strong>Challenges:</strong> adoption of DevOps in data science is slow; data exploration is <em>exploratory</em> (unlike software); <strong>bottlenecks</strong> are data collection (sources added or removed constantly), data cleansing, data exploration (uni-, bi-, multivariate), and data-pipeline environments that are harder to reproduce than application environments.</li>
+  <li><strong>DataOps</strong> = a way to <strong>streamline, manage and automate data flow</strong> within an organisation using DevOps strategies; covers <strong>ingestion, transformation, processing and analysis</strong>; reduces the time and resources needed to manage the infrastructure. APIs help: services communicate and exchange information through endpoints and automate operations in the cloud.</li>
+</ul>
+
+<!-- ============ 2 ============ -->
+<h2 id="principles">2 · Principles, lifecycle, definitions and architecture (slides 7–15)</h2>
+<ul>
+  <li><strong>Operating principles:</strong> <strong>collaboration</strong> (producers, engineers, analysts and operations share ownership); <strong>automation</strong> (repeatable ingestion, testing, deployment, monitoring); <strong>quality built in</strong> (validate data and code continuously); <strong>fast feedback</strong> (surface failures early: alert the owner immediately when a source stops sending records); <strong>continuous improvement</strong> (measure flow, remove bottlenecks).</li>
+  <li><strong>Lifecycle:</strong> 1 <strong>Plan</strong> (business question, data contract, success criteria) → 2 <strong>Develop</strong> (modular transformations and tests) → 3 <strong>Integrate</strong> (version code, configuration, schemas) → 4 <strong>Release</strong> (controlled environments) → 5 <strong>Operate</strong> (schedule, observe, alert, recover) → 6 <strong>Improve</strong> (metrics and retrospectives).</li>
+  <li><strong>A team sport:</strong> data producers (meaning, freshness, ownership), data engineers (ingestion and transformation), data scientists (features, experiments, models), analytics engineers (trusted datasets), platform/DevOps engineers (automation, reliability), governance and security teams (controls without blocking delivery). Example: in a fraud-detection project somebody generates the transaction data, data engineers prepare it, scientists model it.</li>
+  <li><strong>DataKitchen's definition:</strong> <strong>DataOps = Agile practices + Lean thinking + Data analytics + DevOps</strong>. Agile: work on the right things; Lean: eliminate waste and bottlenecks, monitor data flows; DevOps: collaboration between siloed teams; analytics: descriptive, diagnostic, predictive, prescriptive; self-contained teams of analysts, scientists, engineers, ML engineers and DevOps.</li>
+  <li><strong>DevOps ideas reused:</strong> source-code management (Git), CI, CD, operations (monitoring and logging, i.e. observability), culture of collaboration.</li>
+  <li><strong>Functional architecture (slide 14):</strong> source data → <strong>raw lake → data engineering → refined data → data science → data visualisation → data governance</strong> → data customers, in <strong>dev, test and production</strong> environments; a DataOps platform provides storage and version control, history and metadata, authentication and permissions, environment secrets, and metrics and reports; automated deployment moves work up; each stage is <strong>orchestrated, monitored and tested</strong>.</li>
+  <li><strong>Tools:</strong> open source — Apache Airflow, <strong>Prefect</strong> (and Prefect Cloud), Dagster; commercial — DataKitchen, Unravel (data observability). <strong>Choose by need:</strong> orchestration (scheduling, dependencies, retries, backfills), transformation, quality (validation, data contracts), observability, platform (environments, secrets, scaling); criteria are team skills, integration fit, operating cost and support.</li>
+</ul>
+
+<!-- ============ 3 ============ -->
+<h2 id="quality">3 · Quality gates, observability, reproducibility, governance (slides 16–19)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Idea</th><th>What it contains</th><th>Kid version</th></tr></thead>
+<tbody>
+<tr><td><strong>Quality gates</strong></td><td><strong>Schema</strong> checks (required fields, types, allowed values) · <strong>completeness</strong> (missing records, null thresholds) · <strong>validity</strong> (ranges, formats, business rules; age jumping from 35 to 100) · <strong>uniqueness</strong> (duplicate keys) · <strong>reconciliation</strong> (source-to-target counts and totals). Rule: <strong>fail fast, quarantine bad data, notify the owner</strong></td><td>Inspectors on the line</td></tr>
+<tr><td><strong>Observability</strong></td><td><strong>Freshness</strong> (arrived on time?), <strong>volume</strong> (row counts in range?), <strong>distribution</strong> (values shifted?), <strong>lineage</strong> (which upstream change caused it?), <strong>reliability</strong> (success rate). Dashboards for trends; alerts for conditions needing action</td><td>Sensors and a control room</td></tr>
+<tr><td><strong>Reproducibility</strong></td><td>Version the <strong>code</strong>, the <strong>data</strong> (immutable snapshots), the <strong>environment</strong> (pinned packages, containers), <strong>parameters</strong> and <strong>metadata</strong> (run id, timestamps, lineage, model versions). A reproducible run can be explained, rerun and audited. Ma'am: without versioning you can't explain why accuracy fell from 95% to 80%</td><td>Write down the recipe, the ingredients and the oven setting</td></tr>
+<tr><td><strong>Governance</strong></td><td>Classify sensitive data; <strong>least-privilege</strong> access; credentials in a <strong>secret manager</strong>, never in code; encrypt in transit and at rest; record lineage, approvals and access; define retention and deletion. Ma'am's example: an analytics pipeline for e-commerce should receive only the fields it needs, not full payment details</td><td>Only give each person the keys they need</td></tr>
+</tbody></table></div>
+
+<!-- ============ 4 ============ -->
+<h2 id="prefect">4 · Prefect — data orchestration (slides 22–31)</h2>
+<ul>
+  <li><strong>Prefect</strong> is a workflow-orchestration tool for data scientists and ML engineers: <strong>Pythonic</strong> (only Python knowledge needed), open source, with <strong>Prefect Cloud</strong> as the cloud-native engine and dashboard. It turns Python code into <strong>production-ready data pipelines</strong> and gives tools to build, monitor and scale them; it has a <strong>REST API</strong>.</li>
+  <li><strong>Core concepts:</strong>
+    <div class="table-scroll"><table>
+    <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+    <tbody>
+    <tr><td><strong>Flow</strong></td><td>The complete workflow (<code>@flow</code>); its orchestration boundary</td></tr>
+    <tr><td><strong>Task</strong></td><td>A unit of work (<code>@task</code>) with its own state, retries and caching</td></tr>
+    <tr><td><strong>Deployment</strong></td><td>A flow's configuration that can be <strong>scheduled or triggered</strong></td></tr>
+    <tr><td><strong>Work pool</strong></td><td>The bridge between orchestration and execution infrastructure (local, container, VM, Kubernetes)</td></tr>
+    <tr><td><strong>Worker</strong></td><td>Polls the work pool for scheduled work and starts flow runs</td></tr>
+    <tr><td><strong>State</strong></td><td>Observable lifecycle: Scheduled, Running, Completed, Failed</td></tr>
+    </tbody></table></div></li>
+  <li><strong>Build a small flow (slide 25):</strong> 1 write ordinary Python functions for loading, cleaning and training → 2 decorate reusable units as tasks → 3 compose the tasks inside a flow → 4 pass parameters instead of hard-coding values → 5 run locally and inspect task states → 6 add a deployment only when you need scheduling or remote execution.</li>
+  <li><strong>Design tasks for safe recovery (slide 26):</strong> <strong>retries</strong> for transient failures (temporary API or network errors); <strong>caching</strong> to avoid repeating expensive work when inputs are unchanged; <strong>timeouts</strong> so stalled work can't run forever; <strong>idempotency</strong> so repeated runs give the same result; small task boundaries for diagnosis and selective reruns; <strong>don't retry permanent data-quality failures</strong>.</li>
+  <li><strong>Deploy a scheduled flow (slide 27):</strong> confirm it runs locally with explicit parameters → package dependencies repeatably → create a deployment with schedule, tags and runtime settings → choose a work pool that matches the platform → start a worker with access to code, data and secrets → monitor the first runs and validate alerts and recovery.</li>
+  <li><strong>Setup (slide 28):</strong> <code>pip install -U prefect</code>; cloud: <code>prefect cloud login</code> (browser login); or local: <code>prefect server start</code>. <strong>Architecture (slide 29):</strong> Python functions with <code>@flow</code>/<code>@task</code> → deployment (schedule or trigger) → runs, in a Prefect Cloud workspace identified by an account ID, workspace ID and an API key.</li>
+  <li><strong>The class data-science project (slide 30):</strong> steps <strong>data ingestion → pre-processing/cleaning → EDA → data analysis (ML code) → visualisation</strong>; one deployment, <strong>one main flow</strong>, a task for each activity, scheduled runs.</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">A 25-line Prefect example</span></h4>
+<div class="diagram">from prefect import flow, task
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+@task(retries=3, retry_delay_seconds=10)        # transient failures: retry
+def ingest(path):
+    return pd.read_csv(path)
+
+@task
+def preprocess(df):
+    return df.dropna().drop_duplicates()         # cleaning
+
+@task
+def train(df, target):
+    X, y = df.drop(columns=[target]), df[target]
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
+    return RandomForestClassifier().fit(X_tr, y_tr), X_te, y_te
+
+@task
+def evaluate(model, X_te, y_te):
+    return accuracy_score(y_te, model.predict(X_te))
+
+@flow(name="ds-pipeline", log_prints=True)
+def ds_pipeline(path="data.csv", target="label"):
+    clean = preprocess(ingest(path))
+    model, X_te, y_te = train(clean, target)
+    print("accuracy:", evaluate(model, X_te, y_te))
+
+if __name__ == "__main__":
+    ds_pipeline.serve(name="daily-run", cron="0 6 * * *")   # deployment + schedule</div>
+  <p>Illustrative; the class demo used a COVID dataset repository. A key point for the exam: <strong>Prefect does not change the ML code; it wraps it so it can be scheduled, retried, observed and scaled.</strong></p>
+</div>
+<div class="lab" id="lab-flow">
+  <span class="k">Lab · Prefect flow builder</span>
+  <label>Flow name <input type="text" id="pf-n" value="ds-pipeline" size="14"></label>
+  <label>Tasks in order (comma separated) <input type="text" id="pf-t" value="ingest, preprocess, train, evaluate" size="38"></label>
+  <label>Retries on the first task <input type="number" id="pf-r" value="3" style="width:4rem"></label>
+  <label>Cron schedule <input type="text" id="pf-c" value="0 6 * * *" size="12"></label>
+  <div class="out" id="pf-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="api">5 · Prefect REST API and GitHub Actions (slides 33–41)</h2>
+<ul>
+  <li><strong>Prefect Cloud REST API:</strong> programmatic access to entities such as deployments, flow runs and task runs. Steps: get an <strong>API key</strong> → call the REST API. Use it to get <strong>deployment details and flow details</strong>, query deployments and recent flow runs, build a <strong>daily reliability report</strong> from run states and durations, <strong>trigger a parameterised run</strong> from another service, <strong>pause or resume schedules</strong> in a maintenance window, and feed <strong>failed-run metadata into incident tooling</strong>. Use scoped credentials; never expose API keys in notebooks or logs.</li>
+  <li><strong>GitHub Actions</strong> (introduced by GitHub in 2018; native CI/CD, enabled by default in every repo). Vocabulary: a <strong>workflow</strong> (a YAML file in <code>.github/workflows</code>) is triggered by <strong>events</strong> (internal: push, pull request; external: webhook, schedule); it contains <strong>jobs</strong>, each running on a <strong>runner</strong> (a GitHub-hosted virtual machine); a job is a list of <strong>steps</strong>; a step is a shell command or an <strong>action</strong> (a reusable unit with inputs and outputs).</li>
+  <li><strong>The class workflow (<code>main.yaml</code>):</strong> on push or pull request to <code>main</code>: check out the repository → set up Python 3.10 → install dependencies from <code>requirements.txt</code> → authenticate with Prefect Cloud using secrets (<code>PREFECT_API_KEY</code>, <code>WORKSPACE_KEY</code>) → <code>prefect deployment run 'main-flow/covid-ds-workflow'</code>. Credentials stay in <strong>encrypted repository secrets</strong>.</li>
+  <li><strong>CI/CD for a data pipeline (slide 38):</strong> on a pull request: lint, unit tests, validate schemas, scan dependencies · on merge: build a versioned artifact or container image · before deployment: integration tests with representative data · deploy: register or update the workflow deployment · after deployment: run a <strong>smoke run</strong> and verify observability · <strong>promote only if code, data contracts and operational checks pass</strong>.</li>
+  <li><strong>Testing layers:</strong> unit tests (transformations and business rules, fast) · contract tests (unexpected schema or interface changes) · integration tests (storage, APIs, orchestration boundaries) · end-to-end (one representative path).</li>
+</ul>
+
+<!-- ============ 6 ============ -->
+<h2 id="reliab">6 · The reliability toolbox (slides 42–89)</h2>
+<p>Lectures 5 and 6 repeat these ideas several times. Learn them once, as a table:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Idea</th><th>What to say</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Data contract</strong></td><td>Agreed fields, types, constraints, freshness and meaning, with named producer and consumers; validate at ingestion and publication; <strong>version it; a breaking change is like a breaking API change</strong>; alert both sides</td><td><code>customer_id</code> renamed or age turned into a string breaks the ML pipeline</td></tr>
+<tr><td><strong>Schema evolution</strong></td><td>Add optional fields without breaking consumers; never silently change meaning; deprecate before removing; record the schema version</td><td>add <code>email</code> as optional</td></tr>
+<tr><td><strong>Batch vs streaming</strong></td><td>Batch: periodic reports and large scans, simple. Streaming: low-latency decisions, continuous events, but more state, ordering, replay and monitoring. <strong>Micro-batch</strong>: a practical middle. Let latency requirements decide; use the simplest model that works</td><td>credit-card fraud check = streaming; daily sales report = batch; trending topics = micro-batch</td></tr>
+<tr><td><strong>Incremental processing</strong></td><td>Keep a <strong>watermark</strong> (timestamp/version); read only new or changed rows; use stable keys to merge safely; <strong>record a checkpoint only after successful publication</strong>; plan for <strong>late-arriving and corrected</strong> data (re-check a recent window); test restarts</td><td>10 new rows out of 10,000: process 10</td></tr>
+<tr><td><strong>Partitioning and backfill</strong></td><td>Partition by a meaningful key (date, region, department); keep boundaries consistent across stages; run partitions in parallel; <strong>backfill only the affected range</strong>; validate totals before replacing outputs; avoid tiny partitions</td><td>sales data for days 1–15 partitioned by date</td></tr>
+<tr><td><strong>Idempotency</strong></td><td>Repeated execution gives the same intended result: deterministic keys, write to a temporary location then publish atomically, separate side effects from pure transformations</td><td>re-running a load doesn't duplicate rows</td></tr>
+<tr><td><strong>Retry the right failures</strong></td><td>Transient (network, rate limit, temporary outage): <strong>retry with exponential backoff and a maximum count</strong>, plus timeouts. Data-quality, code-defect: don't retry blindly, fix and escalate. Capacity and dependency failures: scale or wait for upstream</td><td>network error = retry; <code>10/0</code> = fix the code</td></tr>
+<tr><td><strong>Caching</strong></td><td>Cache expensive deterministic results; key = code + parameters + input versions; set expiry; invalidate on logic or input change; don't cache uncontrolled side effects</td><td>reuse a downloaded file when its checksum is unchanged</td></tr>
+<tr><td><strong>SLOs</strong></td><td>Service-level objectives: indicators (success rate, freshness, duration), targets from consumer expectations, a time window, an <strong>error budget</strong>; prioritise reliability work when the budget is spent</td><td>"99% of daily loads finish by 07:00"</td></tr>
+<tr><td><strong>Lineage</strong></td><td>Record sources → transformations → outputs; find consumers before a change and trace a bad output back to its origin</td><td>which dashboards use this table?</td></tr>
+<tr><td><strong>Incident response</strong></td><td>Detect (actionable alert) → triage → <strong>contain</strong> (pause, isolate bad output) → <strong>recover</strong> (rerun, rollback, backfill) → communicate → <strong>blameless review</strong></td><td>pipeline publishes duplicates; pause, fix, backfill</td></tr>
+<tr><td><strong>Disaster recovery</strong></td><td>Define RTO (recovery time) and RPO (recovery point); back up code, config, metadata and critical data; test restores</td><td>—</td></tr>
+<tr><td><strong>Parameters vs configuration; secrets</strong></td><td>Parameters change per run (date, file); configuration defines environment; secrets separate from both, in a secret manager; record effective values with the run</td><td>—</td></tr>
+<tr><td><strong>Work pools and concurrency</strong></td><td>Match the pool to local/container/VM/Kubernetes; separate workload classes; limit concurrency to protect databases and APIs; scale out independent tasks; apply backpressure</td><td>—</td></tr>
+<tr><td><strong>Events</strong></td><td>Trigger on file arrival, message or API request; validate and deduplicate events; handle late and out-of-order; keep replay safe (idempotent)</td><td>a new file in the bucket starts the flow</td></tr>
+<tr><td><strong>Artifacts and models</strong></td><td>Store metrics, reports, datasets and models as versioned artifacts with run id; compare with an approved baseline; promote only what passes; monitor predictions and drift; <strong>don't auto-retrain without validation and approval</strong></td><td>—</td></tr>
+</tbody></table></div>
+<div class="lab" id="lab-retry">
+  <span class="k">Lab · retries with exponential backoff, and "should I retry?"</span>
+  <label>Max retries <input type="number" id="rt-n" value="4" style="width:4rem"></label>
+  <label>First delay (s) <input type="number" id="rt-d" value="2" style="width:4rem"></label>
+  <label>Multiplier <input type="number" id="rt-m" value="2" style="width:4rem"></label>
+  <label>Failure type <select id="rt-f"><option>temporary network error</option><option>API rate limit</option><option>schema/validation failure</option><option>code bug (division by zero)</option><option>missing upstream data</option><option>out of memory</option></select></label>
+  <div class="out" id="rt-out"></div>
+</div>
+<div class="lab" id="lab-incr">
+  <span class="k">Lab · incremental load and partitions</span>
+  <label>Rows already processed <input type="number" id="in-o" value="10000" style="width:7rem"></label>
+  <label>New rows since the watermark <input type="number" id="in-n" value="10" style="width:6rem"></label>
+  <label>Days of data <input type="number" id="in-d" value="15" style="width:4rem"></label>
+  <label>Bad day to backfill (1–<span id="in-dd">15</span>) <input type="number" id="in-b" value="9" style="width:4rem"></label>
+  <div class="out" id="in-out"></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="release">7 · Release strategies and protecting production (slides 50–59, 85)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Strategy</th><th>How it works</th><th>Best when</th></tr></thead>
+<tbody>
+<tr><td><strong>Rolling</strong></td><td>Update capacity gradually, instance by instance</td><td>routine updates, tolerant of mixed versions</td></tr>
+<tr><td><strong>Blue-green</strong></td><td>Two identical environments; keep the previous (blue) ready while testing the new (green); switch traffic in one move; <strong>instant rollback</strong></td><td>need quick, safe rollback; cost of duplicate environment accepted</td></tr>
+<tr><td><strong>Canary</strong></td><td>Send a <strong>small share of traffic</strong> to the new version first; widen if healthy</td><td>risky changes; want real-traffic evidence with limited blast radius</td></tr>
+<tr><td><strong>Shadow</strong></td><td>New version runs on copies of real input; <strong>outputs compared, not used</strong></td><td>validating a new model or pipeline without affecting consumers</td></tr>
+<tr><td><strong>Feature flags</strong></td><td>Deploy the code switched off; <strong>activate separately</strong></td><td>decouple deployment from release</td></tr>
+</tbody></table></div>
+<p>Choose by <strong>reversibility and potential impact</strong>. Protect production: separate test, staging and production; restrict deployment permissions; reviewers for high-risk releases; scope secrets to the environment; <strong>promote one tested artifact</strong> (do not rebuild per environment) and keep an auditable history; use containers so "the same image runs locally, in CI and in production". <strong>Production readiness review:</strong> owners and consumers documented; everything versioned; tests cover transformations and boundaries; deploy, rollback and backfill rehearsed; dashboards and actionable alerts live; security, cost, retention and audit requirements met.</p>
+<div class="card green">
+  <h4><span class="k">Class capstone (slide 60): design a reliable pipeline</span></h4>
+  <p><strong>Scenario:</strong> daily customer data feeds a reporting model. <strong>Answer outline:</strong> (1) <strong>data contract and quality gates</strong> (schema, completeness, validity, uniqueness, reconciliation); (2) split into <strong>one flow with tasks</strong> (ingest, validate, transform, train/score, publish); (3) <strong>retries</strong> for transient errors only, <strong>caching</strong> and <strong>incremental</strong> loads with a watermark, <strong>partition by date</strong> for backfills, <strong>idempotent</strong> tasks; (4) <strong>CI/CD</strong>: tests on every PR, versioned container, promote one tested artifact, canary or blue-green release; (5) <strong>monitoring</strong>: freshness, volume, distribution, run success and duration, with alerts; (6) an <strong>incident response plan</strong>: detect, triage, contain, recover, blameless review; (7) <strong>security</strong>: secrets in a manager, least privilege, encryption.</p>
+</div>
+
+<!-- ============ PAST PAPER ============ -->
+<h2 id="pp1">EC-2 Set 2 · Q4(a) — Prefect for a data science workflow [4 marks]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>How can Prefect be used to orchestrate a data science workflow? Briefly explain how tasks such as data ingestion, preprocessing, model training and evaluation can be automated using Prefect. Provide a simple example.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; my answer from the slides</span></h4>
+<p><strong>Idea (1 mark):</strong> Prefect is a Python-native <strong>workflow-orchestration</strong> tool. Each stage of the data science pipeline is written as an ordinary Python function; Prefect turns them into <strong>tasks</strong> inside a <strong>flow</strong>, and adds scheduling, retries, caching, logging and monitoring (in Prefect Cloud or a local server) without changing the ML code.</p>
+<p><strong>How each stage is automated (2 marks):</strong></p>
+<ul>
+  <li><strong>Data ingestion</strong> — an <code>@task</code> that reads the CSV or calls an API, with <strong>retries</strong> for transient network failures.</li>
+  <li><strong>Preprocessing</strong> — an <code>@task</code> that removes missing values and duplicates and encodes features; <strong>cached</strong> when inputs are unchanged.</li>
+  <li><strong>Model training</strong> — an <code>@task</code> that splits the data and fits the model; a <strong>timeout</strong> prevents a stalled run.</li>
+  <li><strong>Evaluation</strong> — an <code>@task</code> that computes accuracy/precision/recall and logs them as artifacts.</li>
+  <li>The <code>@flow</code> calls the tasks in order, passing outputs along (ingest → preprocess → train → evaluate). A <strong>deployment</strong> adds a <strong>cron schedule</strong> (for instance daily at 6 am) and runs via a <strong>work pool and worker</strong>; the <strong>dashboard</strong> shows each task's state (Scheduled, Running, Completed, Failed), logs and run history; a GitHub Actions workflow can trigger the deployment on every push.</li>
+</ul>
+<p><strong>Simple example (1 mark):</strong> the code sample in section 4 (four tasks, one flow, <code>.serve(cron=…)</code>). Write at least the decorators and the flow that calls the four tasks.</p></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [4] Why can't we apply DevOps directly to data science? What does DataOps add?</summary>
+<div class="answer"><p>Code and data differ: working code ships at the end of CI/CD, but data must be collected from changing sources, cleaned and explored before anyone can use it, and data pipeline environments are hard to reproduce. DataOps adds automated pipelines, built-in data quality checks (gates), data contracts and versioning, observability of freshness/volume/distribution, and shared ownership across producers, engineers, scientists and operations.</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] Define task, flow, deployment, work pool and worker in Prefect, one line each.</summary>
+<div class="answer"><p>Task: a unit of work with its own state, retries, caching. Flow: the whole workflow composed of tasks. Deployment: a flow's configuration that can be scheduled or triggered. Work pool: links orchestration to the infrastructure that runs the flow (local, container, Kubernetes). Worker: polls the pool and starts flow runs.</p></div></details>
+
+<details class="collapsible"><summary>P3 [4] A nightly load crashes after reading 9,000 of 10,000 records. How do checkpoints and idempotency help the restart?</summary>
+<div class="answer"><p>The checkpoint (written only after successful publication) records progress, so the restart resumes from the last good point instead of reprocessing everything. Idempotent tasks mean re-running a partially completed step overwrites rather than duplicates rows, so the final data are correct however many times it reruns.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] Which failures should be retried? (a) network timeout, (b) null in a required column, (c) rate limit (HTTP 429), (d) a bug raising an exception. Explain exponential backoff.</summary>
+<div class="answer"><p>(a) retry, (c) retry (with backoff); (b) no — a data-quality failure needs a fix or quarantine; (d) no — deterministic, fix the code. Exponential backoff waits 2 s, 4 s, 8 s… between attempts (up to a maximum count) so a struggling service can recover and the pipeline doesn't hammer it.</p></div></details>
+
+<details class="collapsible"><summary>P5 [5] You have a 15-day sales dataset partitioned by date and day 9 was loaded wrongly. What do you do and why is partitioning helpful?</summary>
+<div class="answer"><p>Backfill only partition day 9: re-run the pipeline for that date, validate totals (counts and sums) against the source, then replace the published output for that partition. Partitioning enables selective recovery, parallel processing and lower compute cost; downstream stages must keep the same date boundaries.</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] Describe a GitHub Actions workflow that runs a Prefect deployment on every push to main.</summary>
+<div class="answer"><p>Event: push (and pull request) on <code>main</code> → job on an Ubuntu runner → steps: checkout, set up Python, install requirements, authenticate to Prefect Cloud with the API key stored as an encrypted repository secret, run <code>prefect deployment run '&lt;flow&gt;/&lt;deployment&gt;'</code>.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] Choose batch, micro-batch or streaming: (a) daily revenue report; (b) credit-card fraud check at swipe time; (c) trending topics every few minutes.</summary>
+<div class="answer"><p>(a) batch; (b) streaming (milliseconds, continuous events); (c) micro-batch (periodic small batches give near-real-time with less complexity).</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] A producer renames <code>customer_id</code> to <code>cust_id</code> overnight and the model pipeline fails. Which DataOps practice would have prevented the outage?</summary>
+<div class="answer"><p>A versioned <strong>data contract</strong> validated at ingestion: the rename is a breaking change that must be announced and versioned (like an API major version), with alerts to both producer and consumer, plus contract tests in CI.</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] Compare blue-green and canary releases for a new model-scoring pipeline.</summary>
+<div class="answer"><p>Blue-green: two full environments, switch all traffic at once, instant rollback by switching back; costs double infrastructure. Canary: route a small percentage first and widen gradually; lower cost, limited blast radius, needs good monitoring and traffic splitting.</p></div></details>
+
+<details class="collapsible"><summary>P10 [5] Name five signals you would monitor for a daily pipeline, and one alert you would configure.</summary>
+<div class="answer"><p>Freshness (did the data arrive by 06:30?), volume (row count within ±20% of normal), distribution (a feature's mean or category share shifts), run success rate and duration, retries and queue time. Alert example: "freshness &gt; 60 minutes late" notifies the data owner.</p></div></details>
+
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Use Prefect to orchestrate …"</strong></td><td>Python-native orchestration → tasks per stage → flow → retries/caching/timeouts → deployment with schedule via work pool/worker → dashboard monitoring → small code sample.</td></tr>
+<tr><td><strong>"What is DataOps / why?"</strong></td><td>Data ≠ code; bottlenecks; DataOps = Agile + Lean + analytics + DevOps; automated, tested, observable pipelines; principles list.</td></tr>
+<tr><td><strong>"Design a reliable pipeline for …"</strong></td><td>Contract and gates → flow and tasks → retries/caching/incremental/partition/idempotent → CI/CD and release → monitoring and SLOs → incident plan → security.</td></tr>
+<tr><td><strong>"Retry or not"</strong></td><td>Transient: retry with backoff and a cap. Deterministic (bug, bad data): fix, quarantine, escalate.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise"><span class="k">One page</span>
+<p><strong>DataOps</strong> = Agile + Lean + data analytics + DevOps. Lifecycle: plan, develop, integrate, release, operate, improve. <strong>Gates:</strong> schema, completeness, validity, uniqueness, reconciliation. <strong>Observe:</strong> freshness, volume, distribution, lineage, reliability. <strong>Prefect:</strong> flow, task, deployment, work pool, worker, state. <strong>Safe recovery:</strong> retries, caching, timeouts, idempotency. <strong>Pipeline:</strong> contract, incremental (watermark, checkpoint), partition and backfill, SLO and error budget. <strong>Release:</strong> rolling, blue-green, canary, shadow, feature flags.</p></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. Is a network blip retried? Is a <code>10/0</code> bug?</summary><div class="answer">Network blip: yes (backoff). Bug: no, fix the code.</div></details>
+<details class="collapsible"><summary>2. What triggers a Prefect run on push in the class demo?</summary><div class="answer">A GitHub Actions workflow calling <code>prefect deployment run</code>.</div></details>
+<details class="collapsible"><summary>3. Where should API keys live?</summary><div class="answer">In encrypted secrets or a secret manager, never in code or logs.</div></details>
+<details class="collapsible"><summary>4. What is the unit that has its own retries and state?</summary><div class="answer">A task.</div></details>
+<details class="collapsible"><summary>5. What does a watermark do?</summary><div class="answer">Marks how far data has been processed so only new or changed rows are read.</div></details>
+
+<p style="margin-top:2rem"><a href="zg549-m3-data-science-ml.html">← M3 Data science and ML</a> · <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> · Next: <a href="zg549-m5-mlops.html">Module 5 — MLOps, MLflow and SageMaker →</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG549 Module 4 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  function pf(){
+    var n=$('pf-n').value.trim()||'pipeline',ts=$('pf-t').value.split(',').map(function(x){return x.trim().replace(/[^A-Za-z0-9_]/g,'_');}).filter(Boolean),r=+$('pf-r').value||0,c=$('pf-c').value.trim(),o=$('pf-out');o.style.whiteSpace='pre';
+    var L=['from prefect import flow, task',''];
+    ts.forEach(function(t,i){L.push('@task'+(i===0&&r>0?'(retries='+r+', retry_delay_seconds=10)':''));L.push('def '+t+'('+(i===0?'path':'data')+'):');L.push('    # TODO: '+t+' step');L.push('    return '+(i===0?'path':'data'));L.push('');});
+    L.push('@flow(name="'+n+'", log_prints=True)');L.push('def main_flow(path="data.csv"):');
+    var prev='path';ts.forEach(function(t,i){var v='r'+(i+1);L.push('    '+v+' = '+t+'('+prev+')');prev=v;});
+    L.push('    print("done:", '+prev+')','','if __name__ == "__main__":','    main_flow.serve(name="scheduled-run", cron="'+c+'")   # deployment + schedule');
+    o.textContent=L.join('\n');
+  }
+  ['pf-n','pf-t','pf-r','pf-c'].forEach(function(x){$(x).addEventListener('input',pf);});pf();
+  function rt(){
+    var n=+$('rt-n').value,d=+$('rt-d').value,m=+$('rt-m').value,f=$('rt-f').value,o=$('rt-out');o.style.whiteSpace='pre';
+    var retry=/network|rate limit|memory|missing upstream/.test(f)&&!/schema|bug/.test(f);
+    var L=['Failure: '+f,''];
+    if(/schema|bug/.test(f)){L.push('Verdict: DO NOT retry blindly. This is deterministic ('+(/schema/.test(f)?'data-quality':'code defect')+'): another attempt gives the same failure.','Action: quarantine the bad data or fix the code, then rerun; escalate to the owner.');}
+    else if(/memory/.test(f)){L.push('Verdict: capacity failure. Retrying the same task unchanged will usually fail again; right-size the worker or partition the data, then rerun.');}
+    else if(/missing upstream/.test(f)){L.push('Verdict: dependency failure. Wait for the upstream data (sensor or event trigger) rather than retrying on a timer; alert if it is late.');}
+    else{var t=0,w=d;L.push('Verdict: TRANSIENT, so retry with exponential backoff (max '+n+' retries):');for(var i=1;i<=n;i++){L.push('  retry '+i+': wait '+fmt(w,1)+' s');t+=w;w*=m;}L.push('Total waiting ≈ '+fmt(t,1)+' s, then give up and escalate if it still fails.');}
+    o.textContent=L.join('\n');
+  }
+  ['rt-n','rt-d','rt-m','rt-f'].forEach(function(x){$(x).addEventListener('input',rt);$(x).addEventListener('change',rt);});rt();
+  function inc(){
+    var o1=+$('in-o').value,nw=+$('in-n').value,d=Math.max(1,+$('in-d').value||1),b=+$('in-b').value,o=$('in-out');o.style.whiteSpace='pre';$('in-dd').textContent=d;
+    var tot=o1+nw;
+    o.textContent='Full refresh: reprocess '+fmt(tot,0)+' rows every run\nIncremental: read only rows after the watermark = '+fmt(nw,0)+' rows ('+fmt(100*nw/tot,3)+'% of the work)\nCheckpoint: save the new watermark ONLY after the output is published successfully\n\nPartitioned by day: '+d+' partitions\nBackfill day '+(b>=1&&b<=d?b:'?')+' only: 1 of '+d+' partitions = '+fmt(100/d,1)+'% of the work; the other '+(d-1)+' stay untouched.';
+  }
+  ['in-o','in-n','in-d','in-b'].forEach(function(x){$(x).addEventListener('input',inc);});inc();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>

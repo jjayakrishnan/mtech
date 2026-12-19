@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG549 M2 — Cloud Native Applications Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG549 · API-driven Cloud Native Solutions · Mid-Sem · Module 2 — Cloud Native Applications (Sessions 2 and 3)</div>
+      <h1>Cloud Native, Microservices, Serverless, DevOps and Containers — the Exam Workbook</h1>
+      <div class="sub">Modern application requirements, cloud-enabled vs cloud-based vs cloud-native, CNCF, monolith vs microservices, CI/CD and GitOps, serverless (AWS Lambda), containers, Docker and Kubernetes. Built from Lectures 2 and 3 (72 slides), the Session 2 and 3 recordings, and the cloud-native questions in the EC-2 papers.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> → <strong>M2 Cloud native</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#req">1 · Modern application requirements</a>
+<a href="#types">2 · Cloud-enabled vs based vs native</a>
+<a href="#lab-type">&nbsp;&nbsp;Which type? lab</a>
+<a href="#cncf">3 · Cloud native, CNCF, examples</a>
+<a href="#micro">4 · Monolith vs microservices</a>
+<a href="#lab-scale">&nbsp;&nbsp;Scaling lab</a>
+<a href="#cicd">5 · DevOps, CI/CD and GitOps</a>
+<a href="#lab-cd">&nbsp;&nbsp;Delivery vs deployment lab</a>
+<a href="#serverless">6 · Serverless</a>
+<a href="#lab-cost">&nbsp;&nbsp;Serverless cost lab</a>
+<a href="#containers">7 · Containers, Docker, Kubernetes</a>
+<a href="#cases">8 · Case studies from class</a>
+<h4>Exam practice</h4>
+<a href="#pp1">EC-2 Set 1 · Q2 (challenge statements)</a>
+<a href="#pp2">EC-2 Set 2 · Q3 (cloud-based vs native; microservices)</a>
+<a href="#pp3">EC-2 Set 2 · Q5 (TechNova)</a>
+<a href="#pp4">Slide MCQs on serverless</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg549-m1-api-basics.html">← M1 API basics</a>
+<a href="zg549-m3-data-science-ml.html">M3 Data science and ML →</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 2 supplies <strong>one full question in each EC-2 paper</strong> (Set 1 Q2 "challenge the statements": 6 marks; Set 2 Q3 "cloud-based vs cloud-native plus microservices": 6 marks; Set 2 Q5 "TechNova monolith to microservices": 6 marks) and pieces of others. These are <strong>reasoning questions</strong>: no formulas, but you must give a clear <em>position</em> (agree / partially agree / disagree), a <em>justification</em> and an <em>example</em>. So the fastest way to score is to learn <strong>five comparison tables</strong> (cloud-based vs native, monolith vs microservices, monolith vs microservice pipeline, delivery vs deployment, VM vs container) and always attach a real example (Netflix, Flipkart sale, Swiggy, Uber).</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (Sessions 2, 3 and 8)</span></h4>
+  <ul>
+    <li>Mid-sem = <strong>Contact Sessions 1 to 8</strong>, closed book, scenario-based.</li>
+    <li>Cloud-native is "<strong>born in the cloud … cloud is about <em>where</em> we compute; cloud-native is about <em>how</em></strong>."</li>
+    <li>Cloud-native applications <strong>explicitly plan for failure</strong>: retries, <strong>circuit breakers</strong>, timeouts, redundant instances (because they are distributed). Cloud-native is <strong>not always cheaper</strong>; serverless is billed per request and resources used.</li>
+    <li>"<strong>Architecture should be selected based on application requirements</strong>": microservices suit many autonomous teams, independent releases and independent scaling; monoliths suit small teams and simple deployments with less distributed-system overhead.</li>
+    <li>Serverless is <strong>not suited to a job running continuously for hours</strong> in one Lambda call: use containers there. Lambda is triggered by an <strong>HTTP request through API Gateway</strong>, a file upload to <strong>S3</strong>, a <strong>schedule</strong>, or <strong>messages</strong> (SQS/SNS).</li>
+    <li>Continuous <strong>delivery</strong> keeps software in a deployable state (manual approval); continuous <strong>deployment</strong> releases validated changes to production <strong>without manual approval</strong>.</li>
+    <li>Kubernetes: the <strong>pod</strong> is the smallest deployable unit; the cluster has a control plane and worker nodes; it replaces failed replicas and handles scaling.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — A school canteen that became a food court</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>One big kitchen vs many small stalls</h4>
+  <ul>
+    <li><strong>Monolith = one giant kitchen that makes everything.</strong> Pizza, dosa, juice and desserts are all cooked by one team in one room. If the oven breaks, <em>everything</em> stops. To serve more people you must build a copy of the <em>whole</em> kitchen. A new cook must learn all the recipes.</li>
+    <li><strong>Microservices = a food court of small stalls.</strong> Each stall does one job (pizza stall, juice stall, billing counter) and has its own team. A broken juice machine doesn't stop pizza. If pizza is popular, you add <em>more pizza stalls</em> only. The stalls talk to each other through small windows (APIs), and a <strong>front desk (API gateway)</strong> directs customers to the right stall.</li>
+    <li><strong>Cloud-enabled = the old canteen with a phone number.</strong> Same old kitchen, but you can now order online. <strong>Cloud-based = the same canteen moved into a rented, bigger building:</strong> more space on demand, but the same one-kitchen design. <strong>Cloud-native = a food court designed from day one to flex:</strong> add stalls on busy days, close them on quiet days, pay only for what you use.</li>
+    <li><strong>Container = a lunchbox with everything inside.</strong> The food, the spoon, the napkin. It tastes the same at school, at the park or at home. A Docker container packs code, runtime, libraries and settings so it runs the same everywhere (the singer who carries his own mic and speakers so a bad hall can't spoil the show). <strong>Kubernetes = the canteen manager</strong> who decides how many lunchboxes to prepare, replaces a spoiled one, and moves them between tables.</li>
+    <li><strong>Serverless = ordering a taxi instead of owning a car.</strong> You don't maintain a server; you hand over a small function and the cloud runs it only when something happens (an image is uploaded) and bills you only for those minutes. The wait while the taxi arrives for the very first ride is a <strong>cold start</strong>.</li>
+    <li><strong>DevOps = the cooks and the waiters planning together</strong> instead of throwing work over a wall. <strong>CI</strong> = everyone adds their dish to the shared table several times a day and a robot tastes it immediately. <strong>CD (delivery)</strong> = the dish is ready on the serving counter and the manager says "go". <strong>CD (deployment)</strong> = it goes out to the customer automatically. <strong>GitOps</strong> = the recipe book (Git) is the only truth; the kitchen automatically matches whatever the book says.</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>A sale day</h4>
+  <p>On a sale day an e-commerce site gets 10× normal traffic, but only the <em>product</em> and <em>cart</em> services are slammed. <strong>Monolith:</strong> run 10 copies of the entire app, including the rarely used admin and reporting code (wasteful), and a bug in payments takes the whole site down. <strong>Microservices:</strong> scale only product and cart to 10 instances each; if payment fails the browsing still works and orders can be queued. That is exactly what slides 20–21 (the Flipkart sale) show going wrong without it.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>EC-2 Set 1 · Q2</td><td>Challenge the accuracy (agree / partially agree / disagree, with justification): (a) API gateways are used only for routing requests to microservices; (b) horizontal scaling improves capacity by adding more machines; (c) cloud-native apps are designed to leverage elasticity and scalability of cloud platforms</td><td>2 + 2 + 2</td></tr>
+<tr><td>EC-2 Set 2 · Q3</td><td>(a) Differentiate cloud-based and cloud-native applications. (b) Online travel platform with flights, hotels, payments, notifications: how do microservices and cloud-native principles improve scalability, fault tolerance and continuous deployment? Give examples</td><td>2 + 4</td></tr>
+<tr><td>EC-2 Set 2 · Q5</td><td>"TechNova": monolith → microservices + DevOps. (i) Do Data Scientist and ML Engineer roles stay unchanged? (ii) Compare monolithic vs microservices CI/CD on deployment complexity, automation, scalability; how team structure must adapt</td><td>3 + 3</td></tr>
+<tr><td>Class slides</td><td>5 serverless MCQs (answers below), Flipkart sale "what went wrong", Hotstar 25.3 M concurrent users</td><td>—</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p>For every "improve scalability / fault tolerance / continuous deployment" question, use <strong>three sentences of the form "mechanism → benefit → example"</strong>: <em>independent scaling</em> of the busy service (flight search) → no need to scale the whole app → Black-Friday travel sale; <em>isolation and resilience</em> (circuit breaker, retries, redundant instances) → payment failure does not stop search → show cached results; <em>one pipeline per service</em> → release the notification service ten times a day without touching payments. For "challenge the statement" questions, <strong>one-word verdict first</strong>, then why, then the missing half.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="req">1 · Modern application requirements (slides 4–7)</h2>
+<ul>
+  <li><strong>Where the pressure comes from:</strong> streaming/OTT (Netflix, Hotstar: high availability, <strong>low latency</strong>, scalable; buffering means weak delivery performance), social media (a celebrity post triggers a sudden surge), e-commerce (sale-day traffic; if payment fails users cannot buy), and the <strong>data deluge</strong>.</li>
+  <li><strong>General requirements:</strong> <strong>zero downtime</strong> (the goal; cannot be absolutely guaranteed; Amazon lost about $2 M in a 13-minute outage in 2013), <strong>shortened feedback cycles</strong> (release small and often, collect feedback), <strong>mobile and multi-device support</strong> (since 2015 mobile internet use has passed desktop), <strong>data-driven</strong> (Netflix recommendations from viewing behaviour).</li>
+  <li><strong>Software quality attributes:</strong> scalability (handle growing workload), performance, availability (accessible), reliability (operates correctly over time, orders processed consistently), interoperability, testability, usability, modifiability, security, portability, maintainability.</li>
+  <li><strong>Four shifts in the last 6–7 years:</strong> monolith → microservices; on-premises → cloud (AWS, Azure, GCP); virtual machines → containers; traditional CI/CD → cloud-native CI/CD (microservices, Docker/Kubernetes). Cloud native = <strong>Agile → DevOps → Microservices → Containers → Cloud</strong>.</li>
+</ul>
+
+<!-- ============ 2 ============ -->
+<h2 id="types">2 · Cloud-enabled vs cloud-based vs cloud-native (slides 9–16)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Cloud-enabled</th><th>Cloud-based</th><th>Cloud-native</th></tr></thead>
+<tbody>
+<tr><td><strong>What it is</strong></td><td><strong>Legacy</strong> monolith built traditionally, depends on local/on-premises resources and hardware; <em>integrates with</em> some cloud-hosted services</td><td>An existing application <strong>moved to the cloud</strong> (in-house web app moved to AWS/Azure) <strong>without redesign</strong></td><td><strong>Born in the cloud</strong>: designed and built to exploit the cloud model</td></tr>
+<tr><td><strong>Architecture</strong></td><td>Monolithic</td><td>Mostly monolithic; same design, new location</td><td>Microservices, containers, orchestrators, CI/CD</td></tr>
+<tr><td><strong>Scalability</strong></td><td>Cannot benefit; underlying architecture stays monolithic</td><td>Scale up/down, higher availability, pay for what is used</td><td>Fine-grained, <strong>per-service elastic</strong> scaling</td></tr>
+<tr><td><strong>Design for failure</strong></td><td>No</td><td>Designed for availability</td><td><strong>Must think about failure</strong>: retries, circuit breakers, redundancy</td></tr>
+<tr><td><strong>Deployment</strong></td><td>Slow</td><td>Slower: hardware provisioning or software setup (VMs)</td><td>Faster: no hardware/software to install; <strong>container images</strong></td></tr>
+<tr><td><strong>Pricing</strong></td><td>Own the stack</td><td>More expensive: you own the whole stack (EC2 compute, storage, monitoring, logging)</td><td><strong>Consumption-based</strong> (pay for what you use)</td></tr>
+<tr><td><strong>Examples</strong></td><td>Old bank core system calling a cloud payment API</td><td>In-house web app re-hosted on AWS</td><td>Netflix, Uber, Airbnb</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Definitions to quote: <strong>Red Hat</strong> — "a collection of small, independent and loosely coupled services"; <strong>VMware</strong> — "an approach to building and running applications that exploits the advantages of the cloud computing delivery model"; <strong>IBM</strong> — "refers less to where an application resides and more to how it is built and deployed".</li>
+  <li><strong>Cloud-native technologies:</strong> continuous integration, orchestrators, container engines. Characteristics: architected for public clouds (AWS, GCP, Azure), accessible and scalable, lets developers deliver new services quickly.</li>
+</ul>
+<div class="lab" id="lab-type">
+  <span class="k">Lab · cloud-enabled, cloud-based or cloud-native?</span>
+  <label>Scenario <select id="ty-s"></select></label>
+  <div class="out" id="ty-out"></div>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="cncf">3 · Cloud-native examples and the CNCF (slides 17–18)</h2>
+<ul>
+  <li><strong>Netflix</strong> went cloud-native in 2016 and moved to microservices. <strong>Uber</strong> runs over 4,000 independent microservices monitored with <strong>Prometheus</strong>, so it can scale or change one part quickly. <strong>Airbnb</strong> (65,000 cities) deployed about <strong>3,500 microservices per week</strong> by 2017.</li>
+  <li><strong>CNCF (Cloud Native Computing Foundation):</strong> open-source, vendor-neutral hub, part of the Linux Foundation. <strong>Graduated</strong> (stable in production): Kubernetes, Envoy (service proxy used in service meshes), Helm, Prometheus, Argo CD. <strong>Incubating</strong>: gRPC, Thanos (long-term storage for Prometheus), OpenTelemetry (tracing).</li>
+</ul>
+
+<!-- ============ 4 ============ -->
+<h2 id="micro">4 · Monolith vs microservices (slides 19–35)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Monolith</th><th>Microservices</th></tr></thead>
+<tbody>
+<tr><td>Structure</td><td>All functions (users, products, cart, orders, payments, notifications) in <strong>one</strong> deployable application; tightly coupled</td><td>Autonomous, <strong>loosely coupled, independently deployable</strong> services, each modelled on one business capability (Single Responsibility Principle)</td></tr>
+<tr><td>Scaling</td><td>Only the <strong>whole</strong> application</td><td><strong>Each service independently</strong> (scale only product search)</td></tr>
+<tr><td>Technology</td><td><strong>Technology barrier</strong>: a new technology means rewriting the application</td><td>Each service may use its own language/database</td></tr>
+<tr><td>Size and understanding</td><td>Grows complex, hard to understand; every new joiner must learn the whole system</td><td>Small codebases, small teams own a service</td></tr>
+<tr><td>Fault isolation</td><td>One bug can bring everything down</td><td>Failure contained (with timeouts, retries, circuit breakers)</td></tr>
+<tr><td>Releases</td><td>One build pipeline; a bug in one feature delays all releases</td><td>One service, <strong>one pipeline</strong>; high release velocity</td></tr>
+<tr><td>Costs / trade-offs</td><td>Simple, small teams, less distributed overhead</td><td>Distributed-system overhead: many calls, latency, tracing, data consistency; needs strong DevOps</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>API-first design</strong> and the <strong>API gateway</strong>: the client app calls the gateway, the common entry point, which routes each request to the right service; services talk via APIs or asynchronous messaging, each with its own data store (food-delivery example: customer, restaurant, order, payment, delivery services).</li>
+  <li><strong>Deployments per day (slide 28):</strong> Amazon 23,000/day, Google 5,500/day, Netflix 500/day, Twitter 3/week — microservices make this release speed possible.</li>
+  <li><strong>The counter-example (slide 35):</strong> Amazon <strong>Prime Video</strong> moved a microservices-plus-serverless monitoring workload <em>back to a monolith</em> (single process on EC2 and ECS) and cut operational cost by about <strong>90%</strong>. Lesson: <em>choose by requirements, not fashion</em>. A good one-line answer to "are microservices always better?" is "No".</li>
+</ul>
+<div class="lab" id="lab-scale">
+  <span class="k">Lab · scaling the whole app vs one service</span>
+  <label>Peak load (requests/sec) <input type="number" id="sc-l" value="12000" style="width:6rem"></label>
+  <label>Capacity per instance (req/s) <input type="number" id="sc-c" value="500" style="width:5rem"></label>
+  <label>Target utilisation <input type="number" id="sc-u" value="70" style="width:4rem"> %</label>
+  <label>Share of load on the busy service <input type="number" id="sc-b" value="60" style="width:4rem"> %</label>
+  <label>Monolith instance size vs a microservice instance <input type="number" id="sc-m" value="4" style="width:4rem"> ×</label>
+  <div class="out" id="sc-out"></div>
+  <p class="note">Illustrative numbers I chose to show why per-service scaling saves resources. Horizontal scaling means adding instances; vertical scaling means a bigger machine.</p>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="cicd">5 · DevOps, CI/CD and GitOps (slides 32–34, 46–64)</h2>
+<ul>
+  <li><strong>DevOps</strong> aligns development and operations with better communication; Microsoft's phrase: "<strong>the union of People, Process and Products</strong> to enable continuous delivery of value" (people → culture, process → methodology, products → tools). The infinity loop: <em>Plan → Code → Build → Test → Release → Deploy → Operate → Monitor</em>, with tools such as version control, infrastructure as code, containerisation, logging.</li>
+  <li><strong>CI/CD aims to</strong> reduce costs, save time and mitigate risk by delivering software in small pieces.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Practice</th><th>What happens</th><th>Manual approval?</th></tr></thead>
+<tbody>
+<tr><td><strong>Continuous Integration</strong></td><td>Developers commit and push to the shared repo (Git) several times a day; a CI service <strong>builds and runs unit tests automatically</strong>, and the developer is notified of failures (slide 54 loop)</td><td>No</td></tr>
+<tr><td><strong>Continuous Delivery</strong></td><td>After a build, the artifact is deployed to a <strong>staging</strong> instance for integration, acceptance, load and end-to-end tests; always kept deployable; goes to production <strong>after manual approval</strong></td><td><strong>Yes</strong></td></tr>
+<tr><td><strong>Continuous Deployment</strong></td><td>Extends delivery: validated changes go to <strong>production automatically</strong></td><td><strong>No</strong></td></tr>
+</tbody></table></div>
+<div class="lab" id="lab-cd">
+  <span class="k">Lab · delivery or deployment?</span>
+  <label><input type="checkbox" id="cd-t" checked> automated tests pass</label>
+  <label><input type="checkbox" id="cd-s" checked> deployed automatically to staging</label>
+  <label><input type="checkbox" id="cd-m"> a person approves before production</label>
+  <div class="out" id="cd-out"></div>
+</div>
+<h3>CI/CD pipeline: monolith vs microservices (slides 32–34)</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Aspect</th><th>Monolithic pipeline</th><th>Microservices pipeline</th></tr></thead>
+<tbody>
+<tr><td>Structure</td><td><strong>Single build pipeline</strong> for the whole app ("monolithic hell")</td><td><strong>One service, one pipeline</strong> (pipeline-per-service)</td></tr>
+<tr><td>Deployment complexity</td><td>Simple to understand but big-bang: one deployable; a bug in one feature delays every release; long builds</td><td>Many pipelines and deployables to manage; needs versioned APIs, dependency/contract management, container registry, orchestration</td></tr>
+<tr><td>Automation</td><td>Some automation; heavy manual coordination and long regression testing</td><td>Must be <strong>fully automated</strong> (build, test, containerise, deploy, rollback) or it cannot scale</td></tr>
+<tr><td>Scalability and release speed</td><td>Releases infrequent; scaling means replicating the whole app</td><td><strong>High release velocity</strong>, small independent changes, independent scaling per service</td></tr>
+<tr><td>Risk</td><td>A failed release affects everything</td><td>Failure confined to one service; easy rollback of that service</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>GitOps</strong> (term coined in 2017 by Alexis Richardson of Weaveworks; used in the Kubernetes community): <strong>Git is the single source of truth</strong> for <em>declarative</em> configuration of applications <em>and</em> infrastructure, with version control and fully automated pipelines. Atlassian: "code-based infrastructure and operational procedures that rely on Git as a source control system".</li>
+  <li><strong>GitOps toolchain (slide 64):</strong> Git code repo; management tools (GitHub, GitLab, Bitbucket); CI tools (Jenkins, <strong>GitHub Actions</strong>, CircleCI); CD tools (<strong>Argo CD</strong>, Flux CD, Spinnaker); container registry (Docker Hub, AWS ECR, GHCR); infrastructure provisioning (Terraform, CloudFormation, Pulumi, AWS SAM); configuration management (Ansible, Chef, Puppet, Helm); orchestration (Kubernetes, Nomad).</li>
+</ul>
+
+<!-- ============ 6 ============ -->
+<h2 id="serverless">6 · Serverless computing (slides 36–45)</h2>
+<ul>
+  <li><strong>Serverless:</strong> an application deployment paradigm where code runs <strong>on demand</strong>, consuming only the resources needed; you build and run applications <strong>without managing infrastructure</strong>, so developers focus on the core product. <strong>FaaS</strong> examples: <strong>AWS Lambda</strong>, Google Cloud Functions, Azure Functions.</li>
+  <li><strong>AWS Lambda flow:</strong> upload code (Python, Java, Go, C#…) → an <strong>event</strong> triggers it (S3 file upload, HTTP via API Gateway, DynamoDB change, stream data, schedule, notification) → Lambda runs it → <strong>you pay only while the code executes</strong>. The image-upload example: an uploaded photo triggers a function that creates a thumbnail; with no uploads, nothing runs and nothing is billed (a traditional server would sit idle but still cost money).</li>
+  <li><strong>The serverless stack needs three things:</strong> a <strong>compute</strong> service (Lambda), a <strong>database</strong> service (DynamoDB, Aurora Serverless, RDS) and an <strong>HTTP gateway</strong> (API Gateway). Others: S3 (object storage), SNS/SQS (messaging), Step Functions (multi-step workflows). The class demo: Lambda GET and POST functions + DynamoDB + API Gateway.</li>
+  <li><strong>Drawbacks:</strong> (1) <strong>not for long-running applications</strong> (limited control of the environment; use containers instead); (2) <strong>vendor lock-in</strong>; (3) <strong>cold start</strong>: Lambda keeps a container warm for roughly 30–45 minutes; a request that finds no warm container makes AWS create a new one, adding latency.</li>
+</ul>
+<div class="lab" id="lab-cost">
+  <span class="k">Lab · when is serverless cheaper than an always-on server?</span>
+  <label>Requests per month <input type="number" id="sv-r" value="500000" style="width:8rem"></label>
+  <label>Price per million requests ($) <input type="number" id="sv-p" value="3" step="0.5" style="width:5rem"></label>
+  <label>Always-on server per month ($) <input type="number" id="sv-s" value="60" style="width:5rem"></label>
+  <div class="out" id="sv-out"></div>
+  <p class="note">Prices are round numbers I made up to show the shape of the trade-off; real AWS pricing also bills by duration and memory. The idea: serverless is cheap for spiky/low traffic and can cost more at constant very high traffic ("cloud-native is not always cheaper").</p>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="containers">7 · Containers, Docker and Kubernetes (slides 65–71)</h2>
+<ul>
+  <li><strong>Container:</strong> a standardised software package containing the code, runtime, system tools, libraries and settings, so it runs the same anywhere (the singer-with-his-own-mic analogy). Container-based deployment is favoured for microservices. <strong>Docker</strong> is the popular container technology: lightweight, portable, self-sufficient.</li>
+  <li><strong>VM vs container:</strong> a VM carries a full guest operating system on top of a hypervisor, so it is heavy and slow to start; containers share the host OS kernel and package only the app and dependencies, so they are light, start in seconds and give higher density.</li>
+  <li><strong>Kubernetes (K8s):</strong> an <strong>open-source container-orchestration</strong> tool written in <strong>Go</strong>, developed at Google and donated to the CNCF. It manages <strong>deployment, scaling and operation</strong> of containers. Ma'am: a <strong>cluster</strong> has a control plane and <strong>worker nodes</strong>; the <strong>pod</strong> is the smallest deployable unit; K8s replaces failed instances and scales replicas. <strong>Docker packages; Kubernetes orchestrates.</strong></li>
+</ul>
+
+<!-- ============ 8 ============ -->
+<h2 id="cases">8 · Case studies from class</h2>
+<div class="card green">
+  <h4><span class="k">Flipkart Big Billion Day (6 Oct 2014)</span> — "what could have gone wrong from an architecture perspective?"</h4>
+  <p>Facts: opened at 8 am, 70+ categories, three lakh orders in six hours. Failures: the site <strong>crashed under traffic</strong>; products vanished from the cart or showed sold out; <strong>money was deducted but the order was not executed</strong>; no refund or cancellation. <strong>Architecture diagnosis:</strong> no elastic autoscaling (capacity planned for normal days); a tightly coupled monolith where one overloaded component (cart/inventory/payment) took everything down; weak inventory-order-payment consistency (no reliable transaction or saga/queue); no graceful degradation or circuit breakers. <strong>Fix:</strong> microservices with per-service autoscaling, queues between order and payment, idempotent payment handling, caching, load testing before the sale.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Hotstar: 25.3 million concurrent users</span></h4>
+  <p>Image-only slide: the question is what the architects did. Answer from the principles of this module: <strong>horizontal autoscaling</strong> of stateless services ahead of known peaks (cricket matches), <strong>CDN and caching</strong> for video, separating critical paths (playback) from non-critical ones, containers on Kubernetes, and load testing. State that you are applying these principles, because the slide itself carries only the picture.</p>
+</div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">EC-2 Set 1 · Q2 — challenge the statements [2 + 2 + 2]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Challenge the accuracy of each statement (agree / partially agree / disagree) with proper justification. (a) API Gateways are used only for routing requests to microservices. (b) Horizontal scaling improves system capacity by adding more machines. (c) Cloud-native applications are designed to leverage elasticity and scalability offered by cloud platforms.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; my answer from the slides and class</span></h4>
+<p><strong>(a) Partially agree.</strong> Routing is the gateway's <em>core</em> job: it is the single entry point that receives the client request and routes it to the right microservice. But "only" is wrong: a gateway also commonly handles <strong>authentication and authorisation, rate limiting/throttling, request and response transformation, aggregating results from several services, load balancing, caching, logging and monitoring, and protocol translation</strong>. Example: a food app gateway authenticates the token, throttles abusive clients, then routes <code>GET /orders/7</code> to the order service. In a serverless stack, API Gateway also exposes the HTTP API in front of Lambda.</p>
+<p><strong>(b) Agree.</strong> Horizontal scaling (scale <em>out</em>) adds more machines or instances behind a load balancer and increases capacity, throughput and fault tolerance; it contrasts with vertical scaling (scale <em>up</em>: a bigger machine, limited by hardware). Caveat that earns the second mark: the application should be <strong>stateless</strong> (or keep state in a shared store) so that any instance can serve any request. Example: add more product-search instances on a sale day.</p>
+<p><strong>(c) Agree.</strong> Cloud-native applications are architected for the cloud (microservices, containers, orchestrators, CI/CD) so they can <strong>scale out and in automatically (elasticity)</strong> with demand and be pay-per-use. Example: Netflix, Uber, Airbnb scale individual services. Add the nuance: "elasticity and scalability" only come if the application is designed for them; merely lifting a monolith into the cloud (cloud-based) doesn't deliver it.</p></div>
+
+<h2 id="pp2">EC-2 Set 2 · Q3 — cloud-based vs cloud-native; travel platform [2 + 4]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) Differentiate between cloud-based and cloud-native applications. (b) An online travel booking platform provides services for flights, hotels, payments and notifications. Explain how microservices and cloud-native principles can improve scalability, fault tolerance and continuous deployment. Provide suitable examples.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer</span></h4>
+<p><strong>(a)</strong> A <strong>cloud-based</strong> application is an existing (often monolithic) application <strong>moved to the cloud</strong> without redesign, so it gets hosting benefits (scale up/down, availability, pay-as-you-use) but keeps its architecture, deploys more slowly (VM provisioning) and costs more because you own the whole stack. A <strong>cloud-native</strong> application is <strong>designed and built for the cloud</strong> from the start: microservices, containers, orchestration, CI/CD, designed for failure, fast container-based deployment and consumption-based pricing. <em>Cloud-based is about where it runs; cloud-native is about how it is built.</em></p>
+<p><strong>(b) Split the platform</strong> into flight-search, hotel, payment and notification microservices behind an API gateway, each with its own datastore, packaged in containers and run on Kubernetes.</p>
+<ul>
+  <li><strong>Scalability:</strong> each service scales independently. During a holiday sale, flight-search and hotel-search scale to many replicas while notification stays small. Autoscaling on CPU or request rate adds instances automatically, and scales back when traffic falls (cost saved).</li>
+  <li><strong>Fault tolerance:</strong> failures are isolated. If the notification service crashes, bookings still complete and the messages are retried later from a queue; if payment is slow, a <strong>circuit breaker</strong> stops the flood of calls and shows "payment pending"; redundant replicas and Kubernetes restart failed pods; timeouts and retries guard transient errors.</li>
+  <li><strong>Continuous deployment:</strong> each service has its own CI/CD pipeline, so the hotel team can release five times a day (rolling or canary release) without redeploying flights or payments; a bad release is rolled back for that service only. Small changes mean lower risk and faster feedback.</li>
+  <li><strong>Trade-off to mention (shows depth):</strong> distributed systems add network latency, monitoring and data-consistency work, so they require DevOps maturity.</li>
+</ul></div>
+
+<h2 id="pp3">EC-2 Set 2 · Q5 — TechNova: monolith → microservices with DevOps [3 + 3]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p><strong>Role differentiation:</strong> the team is debating whether the roles of Data Scientists and Machine Learning Engineers remain unchanged in a microservices-based setup. Critically examine how responsibilities may need to evolve; give a brief justification (2–4 lines each) on how the roles differ in this context. <strong>CI/CD:</strong> compare a monolithic CI/CD pipeline with a microservices-based pipeline on deployment complexity, automation and scalability; explain how team structure and collaboration must adapt.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer, using the class's role pictures (data engineer / data scientist / ML engineer)</span></h4>
+<p><strong>Roles (3 marks).</strong> They do <em>not</em> stay unchanged. In class: the <strong>data engineer</strong> builds the pipelines (ETL); the <strong>data scientist</strong> experiments and builds models (e.g. a one-time forecast); the <strong>ML engineer</strong> takes the model to production and monitors it with ground-truth feedback.</p>
+<ul>
+  <li><strong>Data Scientist in microservices:</strong> still owns the problem framing, features and model quality, but must now deliver the model as a <strong>well-defined, versioned service contract</strong> (inputs, outputs, performance targets) that fits an API, not just a notebook; works in short iterations with the service team, uses shared experiment tracking and data contracts, and must respect that the model runs inside a service others depend on.</li>
+  <li><strong>ML Engineer in microservices:</strong> becomes the bridge to the platform: <strong>packages the model as a containerised microservice</strong> with its own REST/gRPC API, builds its CI/CD pipeline (tests, build, deploy, rollback), handles <strong>scaling, versioning, monitoring and drift</strong>, and integrates with the other services via the gateway and messaging. This role grows the most in a microservices set-up.</li>
+  <li>The data engineer's pipeline also becomes a service-like unit with data contracts. The boundary is therefore more collaborative: "you build it, you run it".</li>
+</ul>
+<p><strong>CI/CD comparison (3 marks)</strong> — use the table above: monolith = <em>one pipeline, simpler but big-bang, slower releases, scale the whole app</em>; microservices = <em>a pipeline per service, more to manage (versioning, contracts, registry, orchestration) but fully automated, independent frequent releases, scale per service</em>. <strong>Team and collaboration:</strong> move from layered functional teams (front-end, back-end, DBA, ops) to <strong>small cross-functional product teams</strong> that own a service end to end (develop, test, deploy, monitor); adopt DevOps culture, shared tooling and platform team support, API contracts and documentation between teams, automated testing and monitoring, and blameless incident reviews.</p></div>
+
+<h2 id="pp4">Slide MCQs on serverless (slides 37–38)</h2>
+<div class="card green"><h4><span class="k">Answers</span></h4>
+<ol>
+<li>Main advantage of serverless: <strong>A</strong> — reduced manual server management.</li>
+<li>NOT a component of the serverless stack: <strong>C</strong> — a virtual-machine service (the stack is compute + database + HTTP gateway).</li>
+<li>Role of AWS Lambda: <strong>B</strong> — the compute service.</li>
+<li>Drawback of serverless deployment: <strong>B</strong> — vendor lock-in.</li>
+<li>What happens in a cold start: <strong>B</strong> — a new container is created because no warm container exists.</li>
+</ol></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [6] Challenge: (a) "Containers and virtual machines are the same thing." (b) "Microservices always reduce cost." (c) "Continuous delivery and continuous deployment are identical."</summary>
+<div class="answer"><p>(a) <strong>Disagree.</strong> A VM includes a full guest OS on a hypervisor (heavy, slow start); a container shares the host kernel and packages only the app and its dependencies (light, fast, portable). (b) <strong>Disagree/partially.</strong> They enable independent scaling, but add operational overhead (many pipelines, monitoring, network calls); Amazon Prime Video cut cost ~90% by moving <em>back</em> to a monolith for one workload. (c) <strong>Disagree.</strong> Both automate up to a deployable artifact; delivery needs a <em>manual approval</em> before production, deployment releases to production automatically.</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] Classify as cloud-enabled, cloud-based or cloud-native: (a) a 2005 ERP calling a cloud SMS API; (b) a college portal re-hosted on AWS EC2 unchanged; (c) a ride-hailing app of containerised microservices with autoscaling.</summary>
+<div class="answer"><p>(a) cloud-enabled (legacy monolith integrating with a cloud service). (b) cloud-based (moved to the cloud, no redesign). (c) cloud-native.</p></div></details>
+
+<details class="collapsible"><summary>P3 [4] State two advantages and two disadvantages of serverless for an image-thumbnail feature.</summary>
+<div class="answer"><p>Advantages: no servers to manage; billed only when an upload triggers the function; scales automatically with uploads. Disadvantages: cold-start latency on the first request after idle; vendor lock-in (Lambda/S3-specific triggers); not suited to a long-running batch job.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] Draw (describe) the CI/CD flow of a microservice from a developer push to production using Git, CI, container registry and Kubernetes.</summary>
+<div class="answer"><p>Push/PR to Git → CI server (e.g. GitHub Actions) checks out code, installs dependencies, runs unit tests → builds a Docker image and pushes it to a registry (Docker Hub/ECR) → deploy to staging, run integration/acceptance tests → (manual approval for continuous <em>delivery</em>; none for continuous <em>deployment</em>) → Kubernetes rolls out the new image (rolling/canary) → monitoring and logging feed back to the team.</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] A bank's core system is a legacy monolith. Argue for and against moving it to microservices.</summary>
+<div class="answer"><p>For: independent scaling of hot services, faster releases, isolation of failures, technology freedom. Against: high migration cost and risk, distributed data consistency for transactions, strict compliance and testing, loss of simplicity, need for DevOps skills. Ma'am's rule: choose by application requirements; a staged approach (strangler pattern) is sensible.</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] Peak load is 9,000 requests/s; one instance handles 600 requests/s at 75% target utilisation. How many instances horizontally? If only the search service takes 60% of the load, how many search instances?</summary>
+<div class="answer"><p>Usable capacity per instance = 600 × 0.75 = 450 req/s. Whole app: 9,000 / 450 = <strong>20</strong> instances. Search only: 0.6 × 9,000 = 5,400 req/s → 5,400 / 450 = <strong>12</strong> search instances (the other services need far fewer), which is why per-service scaling saves resources.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] What is GitOps? How does it differ from DevOps?</summary>
+<div class="answer"><p>GitOps uses <strong>Git as the single source of truth</strong> for declarative application and infrastructure configuration; automated pipelines/operators (Argo CD, Flux) make the running system match what is in Git, with full version history and easy rollback by reverting a commit. DevOps is the broader culture and practice joining development and operations; GitOps is a way of implementing it that is Git-centred and declarative.</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] Name the three parts of a serverless stack on AWS and the AWS service for each.</summary>
+<div class="answer"><p>Compute: <strong>AWS Lambda</strong>; database: <strong>DynamoDB</strong> (or Aurora Serverless/RDS); HTTP gateway: <strong>Amazon API Gateway</strong>. Supporting: S3, SNS, SQS, Step Functions.</p></div></details>
+
+<details class="collapsible"><summary>P9 [5] A streaming platform must handle a live match with 20 million viewers. List five architecture decisions and the quality attribute each protects.</summary>
+<div class="answer"><ul><li>Autoscaling stateless services → <strong>scalability</strong>.</li><li>CDN and caching → <strong>latency/performance</strong>.</li><li>Redundant instances across zones, health checks → <strong>availability</strong>.</li><li>Circuit breakers, retries, graceful degradation → <strong>reliability</strong>.</li><li>Independent services and pipelines, canary releases → <strong>modifiability and zero-downtime releases</strong>.</li></ul></div></details>
+
+<details class="collapsible"><summary>P10 [5] True or false with a reason: (a) Kubernetes builds container images. (b) Lambda keeps a function warm forever. (c) The pod is the smallest deployable unit. (d) A monolith can never be deployed on the cloud. (e) In microservices, services share one big database by design.</summary>
+<div class="answer"><p>(a) False — Docker builds images; Kubernetes orchestrates containers. (b) False — containers stay warm for ~30–45 minutes; later calls see a cold start. (c) True. (d) False — that is exactly a cloud-based app. (e) False — each service owns its data to stay loosely coupled.</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Challenge / agree or disagree"</strong></td><td>Verdict in one word → the part that is true → the missing or wrong part ("only", "always") → one example.</td></tr>
+<tr><td><strong>"Cloud-based vs cloud-native"</strong></td><td>Where vs how; moved vs born; monolith vs microservices; slower VM deploy vs fast container deploy; own the stack vs pay-per-use; example each.</td></tr>
+<tr><td><strong>"How do microservices improve scalability / fault tolerance / continuous deployment?"</strong></td><td>Three sub-answers of mechanism → benefit → example; finish with one trade-off.</td></tr>
+<tr><td><strong>"Monolithic vs microservices CI/CD"</strong></td><td>Single pipeline vs pipeline per service; deployment complexity; automation; scalability and speed; team structure.</td></tr>
+<tr><td><strong>"Serverless"</strong></td><td>Definition (FaaS, no server management, pay per execution) → stack (compute + DB + gateway) → example → drawbacks (cold start, lock-in, long-running).</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">One page</span>
+  <p><strong>Cloud-enabled</strong> legacy + cloud services · <strong>cloud-based</strong> lifted to the cloud, no redesign · <strong>cloud-native</strong> built for the cloud (microservices, containers, CI/CD). <strong>Microservices</strong> autonomous, loosely coupled, independently deployable; scale per service; API gateway; one pipeline per service. <strong>CI</strong> build and test on every commit · <strong>Delivery</strong> manual approval · <strong>Deployment</strong> automatic. <strong>GitOps</strong> Git as the single source of truth. <strong>Serverless</strong> Lambda + DynamoDB + API Gateway; cold start; lock-in. <strong>Docker</strong> packages, <strong>Kubernetes</strong> orchestrates, <strong>pod</strong> smallest unit.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>VM</th><th>Container</th></tr></thead>
+<tbody>
+<tr><td>Full guest OS per VM, hypervisor</td><td>Shares the host kernel; app + dependencies only</td></tr>
+<tr><td>Heavy (GBs), minutes to start</td><td>Light (MBs), seconds to start</td></tr>
+<tr><td>Strong isolation</td><td>Process-level isolation</td></tr>
+<tr><td>Lower density</td><td>Higher density, ideal for microservices</td></tr>
+</tbody></table></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. Cloud-native in one sentence?</summary><div class="answer">Cloud is about where we compute; cloud-native is about how the application is built and run (microservices, containers, orchestration, CI/CD, designed for failure and elasticity).</div></details>
+<details class="collapsible"><summary>2. Name three drawbacks of serverless.</summary><div class="answer">Not for long-running jobs, vendor lock-in, cold start latency.</div></details>
+<details class="collapsible"><summary>3. Delivery vs deployment?</summary><div class="answer">Delivery needs a manual approval before production; deployment is fully automatic.</div></details>
+<details class="collapsible"><summary>4. What does an API gateway do besides routing?</summary><div class="answer">Authentication, rate limiting, aggregation, transformation, load balancing, caching, monitoring.</div></details>
+<details class="collapsible"><summary>5. Which is the smallest deployable unit in Kubernetes?</summary><div class="answer">The pod.</div></details>
+
+<p style="margin-top:2rem"><a href="zg549-m1-api-basics.html">← M1 API basics</a> · <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> · Next: <a href="zg549-m3-data-science-ml.html">Module 3 — Data science and the ML life cycle →</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG549 Module 2 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  var TY=[['A 2005 on-premises ERP monolith that calls a cloud SMS API','Cloud-ENABLED: legacy monolith depending on local resources that merely integrates with a cloud service.'],['An in-house college portal re-hosted unchanged on AWS EC2','Cloud-BASED: moved to the cloud without redesign; gains hosting benefits, keeps the monolithic architecture.'],['A ride-hailing app of containerised microservices with autoscaling on Kubernetes','Cloud-NATIVE: built for the cloud (microservices, containers, orchestration, CI/CD, designed for failure).'],['A Lambda + DynamoDB + API Gateway order system','Cloud-NATIVE (serverless style): designed around managed cloud services and pay-per-use.'],['An old web app on a VM that is scaled by buying a bigger VM','Cloud-BASED: same design, new location; vertical scaling only.']];
+  var ts=$('ty-s');TY.forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x[0];ts.appendChild(o);});
+  function ty(){$('ty-out').textContent=TY[+ts.value][1];}ts.addEventListener('change',ty);ty();
+  function sc(){
+    var L=+$('sc-l').value,c=+$('sc-c').value,u=(+$('sc-u').value)/100,b=(+$('sc-b').value)/100,m=+$('sc-m').value||1,o=$('sc-out');o.style.whiteSpace='pre';
+    var eff=c*u; if(!(eff>0)){o.textContent='Enter positive numbers.';return;}
+    var wholeUnits=Math.ceil(L/eff),searchLoad=L*b,searchUnits=Math.ceil(searchLoad/eff),restLoad=L-searchLoad,restUnits=Math.ceil(restLoad/eff);
+    o.textContent='Usable capacity per instance = '+fmt(c,0)+' × '+fmt(u*100,0)+'% = '+fmt(eff,1)+' req/s (assumed the same for a monolith copy and a service instance)\n\nMonolith, scaled horizontally as a whole: '+fmt(L,0)+' / '+fmt(eff,1)+' → '+wholeUnits+' copies. Each copy carries every module, so it is about '+m+'× the size of one service instance → '+wholeUnits*m+' resource units\nMicroservices: busy service '+fmt(searchLoad,0)+' req/s → '+searchUnits+' instances; the other services '+fmt(restLoad,0)+' req/s → '+restUnits+' instances; each instance carries one module → '+(searchUnits+restUnits)+' resource units\n\nSame number of requests served, but only the busy part is multiplied, and a bug in one service no longer takes down all the copies. Vertical scaling would instead buy ONE bigger machine: limited by hardware and a single point of failure.';
+  }
+  ['sc-l','sc-c','sc-u','sc-b','sc-m'].forEach(function(x){$(x).addEventListener('input',sc);});sc();
+  function cd(){var t=$('cd-t').checked,s=$('cd-s').checked,m=$('cd-m').checked,o=$('cd-out');o.style.whiteSpace='pre';
+    if(!t){o.textContent='Continuous INTEGRATION only (or the pipeline fails): the build is not trusted until tests pass.';return;}
+    if(!s){o.textContent='Continuous INTEGRATION: code is built and tested automatically, but it is not yet deployed anywhere.';return;}
+    o.textContent=m?'Continuous DELIVERY: always deployable, goes to production after a manual approval.':'Continuous DEPLOYMENT: validated changes reach production automatically, no manual approval.';}
+  ['cd-t','cd-s','cd-m'].forEach(function(x){$(x).addEventListener('change',cd);});cd();
+  function sv(){var r=+$('sv-r').value,p=+$('sv-p').value,s=+$('sv-s').value,o=$('sv-out');o.style.whiteSpace='pre';
+    var cost=r/1e6*p,be=p>0?s/p*1e6:Infinity;
+    o.textContent='Serverless cost = '+fmt(r,0)+' / 1,000,000 × $'+fmt(p,2)+' = $'+fmt(cost,2)+' per month\nAlways-on server = $'+fmt(s,2)+' per month\nBreak-even ≈ '+fmt(be,0)+' requests per month\nVerdict: '+(cost<s?'serverless is cheaper at this traffic (spiky or low volume suits it)':'the always-on server is cheaper at this steady high traffic');}
+  ['sv-r','sv-p','sv-s'].forEach(function(x){$(x).addEventListener('input',sv);});sv();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG549 M3 — Data Science and ML Life Cycle Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG549 · API-driven Cloud Native Solutions · Mid-Sem · Module 3 — Data Science and the ML Life Cycle (Sessions 4 and 7)</div>
+      <h1>Data Science and Machine Learning Life Cycle — the Exam Workbook</h1>
+      <div class="sub">Big data and the 5 Vs, what data science is, roles, the data science process (Big Data Analytics Life Cycle, CRISP-DM, SEMMA), the ML life cycle, bias and variance, the three generations of ML, transfer learning and evaluation metrics. Built from Lecture 4 (37 slides), the first half of Lecture 7, the Session 4 and 7 recordings and EC-2 Set 1 Q3.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> → <strong>M3 Data science and ML</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#bigdata">1 · Big data and the 5 Vs</a>
+<a href="#ds">2 · Data science, roles, hierarchy of needs</a>
+<a href="#process">3 · The data science process</a>
+<a href="#ml">4 · Machine learning: types, complexity, workflow</a>
+<a href="#lifecycle">5 · The ML life cycle</a>
+<a href="#biasvar">6 · Bias and variance</a>
+<a href="#gens">7 · Three generations; transfer learning</a>
+<a href="#metrics">8 · Evaluation metrics</a>
+<a href="#lab-metrics">&nbsp;&nbsp;Confusion-matrix lab</a>
+<a href="#semma">9 · SEMMA</a>
+<h4>Exam practice</h4>
+<a href="#pp1">EC-2 Set 1 · Q3 (lung-cancer dataset)</a>
+<a href="#lab-lung">&nbsp;&nbsp;Dataset explorer lab</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg549-m2-cloud-native.html">← M2 Cloud native</a>
+<a href="zg549-m4-dataops-prefect.html">M4 DataOps and Prefect →</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 3 gives you <strong>EC-2 Set 1 Q3 (6 marks): "draw and explain the generic machine learning life cycle, then apply it to this dataset"</strong>. That is a pattern question: learn the life-cycle stages <em>once</em>, then for any dataset walk through the same stages and say something specific about the data in each (size, columns, target, class balance, encoding, metrics). The dataset explorer lab below does the specific counting for the lung-cancer table. The rest of the module is background that feeds other questions (roles for the TechNova question, bias/variance, evaluation metrics, and the data science process).</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (Sessions 4, 7 and 8)</span></h4>
+  <ul>
+    <li>Mid-sem = <strong>Contact Sessions 1 to 8</strong>, closed book; questions are <strong>scenario-based</strong>.</li>
+    <li>She repeatedly used a <strong>hospital example</strong>: predict whether a patient survives surgery (KPIs: lower post-operative mortality, better patient management). Use it as your default example.</li>
+    <li>"<strong>Storing</strong> data is not <strong>analytics</strong>": analytics means the results are interpreted to support a business decision (a retailer raising inventory before an expected seasonal demand).</li>
+    <li>Univariate (one variable, e.g. age), bivariate (two, e.g. age and income) and multivariate analysis are the three kinds of <strong>EDA (exploratory data analysis)</strong>; "EDA will come again in later stages".</li>
+    <li>Bias and variance: the <strong>student who memorises answers and scores 100% but fails a differently worded question</strong> = high variance (overfitting). The model that guesses "recovered" for everyone is high bias.</li>
+    <li>The three generations: Gen 1 basic ML (manual feature engineering), Gen 2 deep learning (features learned automatically from lots of data), Gen 3 transfer learning/transformers (reuse pre-trained models: little training, pay-per-use APIs).</li>
+    <li>Metrics: precision and recall are <strong>both needed</strong>; ML lifecycle = collect data, label, extract features, train, evaluate.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — Teaching a robot to be a doctor's helper</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>Big data, models and exams</h4>
+  <ul>
+    <li><strong>Big data = a river you can't drink from a cup.</strong> The 5 Vs say why: so much water (<strong>Volume</strong>), flowing so fast (<strong>Velocity</strong>), in so many kinds of containers (<strong>Variety</strong>: tables, photos, audio, sensor readings), some muddy (<strong>Veracity</strong>: accuracy and noise), and only worth something if you can use it (<strong>Value</strong>).</li>
+    <li><strong>Data science = detective work.</strong> You collect clues (data), tidy them, look for patterns, make a prediction, draw a picture, and tell the story so someone can decide what to do.</li>
+    <li><strong>The team:</strong> the <em>data engineer</em> is the plumber who builds pipes so clean data arrives (ETL: Extract, Transform, Load). The <em>data scientist</em> is the chef who experiments with recipes (models). The <em>ML engineer</em> is the restaurant manager who takes the winning recipe, serves it every day to real customers, and checks it still tastes right.</li>
+    <li><strong>The ML life cycle = studying for an exam.</strong> <strong>Manage data</strong> = gather and tidy your notes. <strong>Train</strong> = practise problems (pick the type of problem, make useful features, choose a method). <strong>Evaluate</strong> = a mock test on questions you haven't seen. <strong>Deploy</strong> = the real exam, then <strong>monitor</strong> your marks and go back to study when results fall. It is a loop, not a line.</li>
+    <li><strong>High variance = memorising the answer key.</strong> You score 100% on the practice sheet but fail when the question is worded differently. <strong>High bias = being lazy:</strong> you always answer "recovered" because most patients recovered, so you never learn who is at risk. You want <em>low bias and low variance</em>: you understood the idea.</li>
+    <li><strong>Transfer learning = a student who already knows English learning medicine.</strong> You don't teach the language again; you only teach the new subject. Pre-trained models (BERT, GPT) already "know the language"; you fine-tune them for your small task.</li>
+    <li><strong>Accuracy can fool you.</strong> If 95 of 100 patients recover, a robot that says "everyone recovers" is 95% accurate and useless. <strong>Recall</strong> asks "of the patients who really were sick, how many did we catch?"; <strong>precision</strong> asks "of those we flagged, how many really were sick?"</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>Does the patient survive surgery?</h4>
+  <p>Hospital stakeholders (surgeons, administrators) set a business goal and KPIs (lower mortality). Data architects find the sources (health records); data engineers collect and filter; analysts clean it (fill missing values, fix outliers); a data scientist builds features (a risk score) and trains classifiers; a visualisation engineer builds dashboards; the ML engineer and IT team deploy the model into the clinic's decision-support system. That is slides 27–36 in one paragraph.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>EC-2 Set 1 · Q3</td><td>Given a lung-cancer table (Gender, Age, Smoking, Anxiety, Coughing, Chest_Pain → Lung_Cancer, 9 rows): (a) <strong>draw and briefly explain the generic ML life cycle</strong>; (b) <strong>apply the ML life cycle to this dataset</strong> and discuss each phase</td><td>3 + 3</td></tr>
+<tr><td>EC-2 Set 2 · Q5 (see M2)</td><td>Roles of Data Scientist vs ML Engineer in a microservices setup</td><td>3</td></tr>
+<tr><td>Possible variants (my forecast)</td><td>Bias vs variance with examples; confusion-matrix metrics from numbers; Big Data Analytics Life Cycle applied to a case; three generations of ML</td><td>—</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p>Life cycle in four boxes (Ma'am's slide 20): <strong>Manage data</strong> (collect, explore, cleanse, prepare, split) → <strong>Train models</strong> (pick the learning task, engineer features, select algorithms) → <strong>Evaluate models</strong> (score, assess, compare alternatives) → <strong>Deploy model</strong> (apply to fresh data, monitor outcomes, improve) → arrow back to <em>update with new data</em>. For the dataset, in each box say one concrete thing: <em>9 records, 6 features, binary target, supervised classification; encode Gender, scale Age; logistic regression, decision tree, naïve Bayes; accuracy, precision, recall (recall most important for cancer); deploy as an API; monitor drift and retrain</em>.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="bigdata">1 · Big data and its characteristics (slides 6–11)</h2>
+<ul>
+  <li><strong>Big data analytics</strong> deals with the collection, storage, processing and analysis of data at massive scale. Sources: social media, photos and videos, IoT sensors and smart devices, online shopping transactions, banking, hospitals (IoT comes at the end of the course).</li>
+  <li><strong>The 5 Vs:</strong>
+    <ol>
+      <li><strong>Volume</strong> — too large to store, process and analyse on a single machine; growing exponentially; made affordable by cloud storage and computing.</li>
+      <li><strong>Velocity</strong> — how fast data is generated; high velocity makes volume pile up quickly.</li>
+      <li><strong>Variety</strong> — structured, semi-structured and unstructured (text, image, audio, video, sensor).</li>
+      <li><strong>Veracity</strong> — accuracy and trustworthiness; data provenance; clean to remove noise.</li>
+      <li><strong>Value</strong> — usefulness for the intended purpose; linked to veracity; sometimes depends on how fast it is processed (IoT air-pollution sensors).</li>
+    </ol>
+  </li>
+</ul>
+
+<!-- ============ 2 ============ -->
+<h2 id="ds">2 · Data science, roles and the hierarchy of needs (slides 12–23)</h2>
+<ul>
+  <li><strong>Definitions:</strong> the "study of data"; the art of uncovering insights and trends hiding in data; translating data into a <em>story</em> that supports decisions. It covers <strong>collection, pre-processing, analysis, prediction, visualisation and insight</strong>. It is an <strong>interdisciplinary</strong> field (statistics, computing, domain knowledge) and converges with AI and ML.</li>
+  <li><strong>Supporting technologies:</strong> powerful algorithms (transformers such as BERT, GPT-4), open-source tools (Python), cloud compute (AWS, Azure, GCP) for speed and cost, and cheap storage.</li>
+  <li><strong>Roles in a data science project</strong> (slides 17–22 and the case study): <strong>data architect</strong> (identifies sources, designs the structure), <strong>data engineer</strong> (builds ETL pipelines: extract, transform, load into a warehouse for BI), <strong>data analyst</strong> (cleans, validates, reports), <strong>data scientist</strong> (EDA, features, models, a one-time forecast), <strong>ML engineer</strong> (deploys the model, monitors predictions against ground truth, retrains), <strong>visualisation engineer</strong>, plus business, clinical and IT teams.</li>
+  <li><strong>Hidden technical debt in ML systems</strong> (NeurIPS 2015, slide 21): only a <strong>small fraction of a real ML system is ML code</strong>; around it sit configuration, data collection, data verification, feature extraction, resource management, analysis tools, process tools, serving infrastructure and <strong>monitoring</strong>. This is the reason ML needs MLOps.</li>
+  <li><strong>Data science hierarchy of needs</strong> (slide 23, a pyramid): <strong>Collect</strong> (instrumentation, logging, sensors; data infrastructure engineer) → <strong>Move/Store</strong> (pipelines, ETL; data engineer) → <strong>Explore/Transform</strong> (cleaning, anomaly detection) → <strong>Aggregate/Label</strong> (metrics, features, training data; data scientist or analyst) → <strong>Learn/Optimise</strong> (A/B tests, simple ML) → <strong>AI/deep learning</strong> (ML engineer). You cannot skip the lower layers.</li>
+  <li><strong>Why it is hard (Ma'am):</strong> data science is exploratory; even correct code can fail because of data issues; it needs scalable infrastructure and the right algorithm (a prediction that takes hours is useless in a hospital) and operational maintenance.</li>
+</ul>
+
+<!-- ============ 3 ============ -->
+<h2 id="process">3 · The data science process (slides 24–36)</h2>
+<p>A structured, iterative approach to extract insight. Popular methodologies: <strong>CRISP-DM</strong> (Cross Industry Standard Process for Data Mining), <strong>DASC-PM</strong> (Data Science Process Model), the <strong>Big Data Analytics Life Cycle</strong> (nine stages), and <strong>SEMMA</strong> (Sample, Explore, Modify, Model, Assess) for ML projects.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>#</th><th>Stage (Big Data Analytics Life Cycle)</th><th>What happens (cardiac-surgery survival case)</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Business case evaluation</strong></td><td>Define the goal: predict 30-day survival after cardiac surgery; stakeholders (cardiologists, surgeons, administrators); KPIs: lower post-operative mortality, improved patient management</td><td>Business</td></tr>
+<tr><td>2</td><td><strong>Data identification</strong></td><td>Find the sources: EHRs, pre-, intra- and post-operative data, history, lifestyle</td><td>Data architect</td></tr>
+<tr><td>3</td><td><strong>Data acquisition and filtering</strong></td><td>Collect from EHR and databases; remove incomplete records, standardise dates</td><td>Data engineer</td></tr>
+<tr><td>4</td><td><strong>Data extraction</strong></td><td>Pull out the needed fields (age, gender, comorbidities, surgery details)</td><td>Data engineer</td></tr>
+<tr><td>5</td><td><strong>Data validation and cleansing</strong></td><td>Impute missing values, treat outliers, standardise types, normalise numbers, encode categories</td><td>Data analyst</td></tr>
+<tr><td>6</td><td><strong>Data aggregation and representation</strong></td><td>Combine sources into one record per patient; engineer features (a risk score)</td><td>Data architect, data scientist</td></tr>
+<tr><td>7</td><td><strong>Data analysis</strong></td><td>EDA (uni-, bi-, multivariate); train SVM, Random Forest, ANN; evaluate accuracy, precision, recall</td><td>Data scientist</td></tr>
+<tr><td>8</td><td><strong>Data visualisation</strong></td><td>Charts, dashboards (Python, Tableau, Power BI)</td><td>Data scientist, visualisation engineer</td></tr>
+<tr><td>9</td><td><strong>Utilisation of analysis results</strong></td><td>Deploy into the clinical decision-support system; real-time predictions for patients scheduled for surgery</td><td>ML engineer, clinical and IT teams</td></tr>
+</tbody></table></div>
+<ul>
+  <li>The loop between stages 7 and 8 and back is <strong>iterative</strong>: results may send you back to earlier stages.</li>
+</ul>
+
+<!-- ============ 4 ============ -->
+<h2 id="ml">4 · Machine learning: what, types, complexity, workflow (Lecture 7 slides 4–10)</h2>
+<ul>
+  <li><strong>Machine learning</strong> is a branch of AI that uses data and algorithms to imitate how humans learn, gradually improving accuracy. A <strong>model</strong> is the trained algorithm used to make predictions or decisions.</li>
+  <li><strong>Types (class):</strong> <strong>supervised</strong> (labelled data: classification predicts a category such as spam or not spam, <em>regression</em> predicts a continuous value such as house price from area), <strong>unsupervised</strong> (find structure without labels), <strong>reinforcement</strong>. Self-supervised learning (BERT predicts masked words, GPT the next token) powers generation 3.</li>
+  <li><strong>ML is more complex than software:</strong> three things change — <strong>Data, Model and Code</strong> — whereas in pure software only the code changes. This is the core reason for MLOps.</li>
+  <li><strong>Model workflow (slide 8):</strong> development (choose algorithm, tune hyper-parameters, evaluate) → <strong>versioning</strong> → <strong>deployment</strong> to production → <strong>monitoring</strong> (data drift, model degradation, bias) → <strong>retraining</strong> with new data.</li>
+</ul>
+
+<!-- ============ 5 ============ -->
+<h2 id="lifecycle">5 · The machine learning life cycle (slide 20 and class)</h2>
+<div class="diagram">  MANAGE DATA ──►  TRAIN MODELS ──►  EVALUATE MODELS ──►  DEPLOY MODEL
+  collect          pick learning     score models         apply model to
+  explore          task              assess performance   fresh data
+  cleanse          engineer          compare              monitor outcomes
+  prepare          features          alternatives         improve model
+  split            select
+                   algorithms
+        ▲                                                       │
+        └──────────────── update with new data ◄────────────────┘</div>
+<ul>
+  <li><strong>Manage data:</strong> collect from sources; explore (EDA); cleanse (missing values, outliers, duplicates); prepare (encode categories, scale numbers); <strong>split</strong> into training and test sets.</li>
+  <li><strong>Train models:</strong> pick the learning task (classification, regression…); <strong>feature engineering</strong> (create and select inputs); select algorithms and tune hyper-parameters.</li>
+  <li><strong>Evaluate models:</strong> score on held-out test data; use metrics suited to the problem; compare alternatives and choose the best.</li>
+  <li><strong>Deploy model:</strong> expose as an API/service, apply it to fresh data, monitor for drift and errors, improve, and <strong>loop back</strong> with new data.</li>
+  <li>Ma'am's spam example: collect 10,000 previously classified emails, with independent variables (words, sender) and a dependent variable (spam or not) → extract features → train a classifier → evaluate accuracy.</li>
+</ul>
+
+<!-- ============ 6 ============ -->
+<h2 id="biasvar">6 · Bias and variance (slides 9–10)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>High bias (underfitting)</th><th>High variance (overfitting)</th></tr></thead>
+<tbody>
+<tr><td>Meaning</td><td>Error between the average prediction and the true value; the model is <strong>too simple</strong> and pays too little attention to the training data</td><td>Over-sensitivity to fluctuations in the training data; learns the noise as well as the pattern</td></tr>
+<tr><td>Symptoms</td><td>High error on <strong>both training and test</strong> data</td><td>Very low training error but <strong>high test error</strong></td></tr>
+<tr><td>Slide examples</td><td>Animal model trained only on "pointed ears" calls a cat a fox. In a COVID dataset trained mostly on "Recovered", it fails to predict "Expired" (class imbalance, too much of one Y)</td><td>COVID dataset with 5 outcomes and only 10 rows each memorises them; too little data (or too many classes for the data)</td></tr>
+<tr><td>Remedies</td><td>Better feature engineering, a more suitable (more complex) model, handle class imbalance</td><td>More data, simpler model, regularisation, cross-validation</td></tr>
+</tbody></table></div>
+<p>The goal is <strong>low bias and low variance</strong>. Memorising a student who scores 100% in practice and fails a reworded question = variance.</p>
+
+<!-- ============ 7 ============ -->
+<h2 id="gens">7 · Three generations of ML and transfer learning (Lecture 7 slides 11–19)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Generation</th><th>What</th><th>Algorithms</th><th>Effort</th></tr></thead>
+<tbody>
+<tr><td><strong>Gen 1 — basic ML</strong></td><td>Manually engineered features and mathematical models; good on structured and smaller data</td><td>Naïve Bayes (e.g. spam: probability of words like "lottery winner"), Decision Tree, Random Forest, SVM (maximum-margin boundary), KNN, Logistic Regression</td><td>Create labelled datasets, train, measure performance</td></tr>
+<tr><td><strong>Gen 2 — deep learning</strong></td><td>Many-layer artificial neural networks learn features automatically; need big data; handle images, text, audio</td><td>CNN (images/video), RNN and LSTM (NLP, speech, time series)</td><td>Retrain with DL algorithms and measure</td></tr>
+<tr><td><strong>Gen 3 — transfer learning and transformers</strong></td><td>Pre-trained on huge datasets, then fine-tuned for the task; less data, less training time</td><td>BERT (Google; encoder; base 12 layers/768 hidden, large 24/1024), GPT (OpenAI; generation), T5 (text-to-text), RoBERTa (Facebook)</td><td>Use APIs on a pay-per-use basis; <strong>no model training required</strong></td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Transfer learning:</strong> a model developed for task 1 is <strong>reused</strong> for task 2: pre-train on a data-rich task, then <strong>fine-tune</strong> on the downstream task; the first layers (basic edges, shapes) transfer. Benefits: reuse of weights, less task-specific training time, lower compute.</li>
+  <li><strong>Kaggle vs Hugging Face:</strong> Kaggle is the dataset store for Gen 1 and Gen 2; Hugging Face is the dataset and model store for Gen 3.</li>
+</ul>
+
+<!-- ============ 8 ============ -->
+<h2 id="metrics">8 · Evaluation metrics (Lecture 7 slide 21)</h2>
+<ul>
+  <li><strong>Regression:</strong> MAE (mean absolute error), RMSE (root mean squared error), R² or adjusted R².</li>
+  <li><strong>Classification:</strong> the <strong>confusion matrix</strong> (TP, FP, FN, TN), accuracy, precision, recall, F1-score.</li>
+</ul>
+<div class="eqbox">
+$$ \text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\qquad \text{Precision}=\frac{TP}{TP+FP},\qquad \text{Recall}=\frac{TP}{TP+FN},\qquad F_1=\frac{2\,P\,R}{P+R} $$
+</div>
+<p>Medical rule of thumb: when <strong>missing a sick patient is costly</strong> (cancer), prioritise <strong>recall</strong>; when false alarms are costly (spam filter deleting real mail), prioritise <strong>precision</strong>. Accuracy misleads on imbalanced data.</p>
+<div class="lab" id="lab-metrics">
+  <span class="k">Lab · confusion matrix to metrics</span>
+  <label>TP <input type="number" id="mt-tp" value="40" style="width:4.5rem"></label>
+  <label>FP <input type="number" id="mt-fp" value="10" style="width:4.5rem"></label>
+  <label>FN <input type="number" id="mt-fn" value="5" style="width:4.5rem"></label>
+  <label>TN <input type="number" id="mt-tn" value="45" style="width:4.5rem"></label>
+  <div><button id="mt-e1">Balanced example</button><button id="mt-e2">"Everyone recovers" robot (95% accuracy)</button></div>
+  <div class="out" id="mt-out"></div>
+</div>
+
+<!-- ============ 9 ============ -->
+<h2 id="semma">9 · SEMMA (Lecture 7 slides 22–26)</h2>
+<p><strong>SEMMA = Sample, Explore, Modify, Model, Assess</strong>, focused on model development, suited to data analysts and scientists. <strong>Sample:</strong> take a portion big enough to hold the information but small enough to handle; partition into training and test; identify dependent and independent variables. <strong>Explore:</strong> search for trends and anomalies; univariate and multivariate analysis. <strong>Modify:</strong> create, select and transform variables. <strong>Model:</strong> apply ML techniques (basic, deep, transfer). <strong>Assess:</strong> evaluate usefulness and reliability, estimate performance, deploy the best model. <strong>Class case:</strong> COVID patient discharge prediction — sample 1,233 patients; explore (nulls, mean, Pearson and chi-square correlation); modify (PCA); model (SVM, Naïve Bayes, logistic regression, decision tree, KNN, ANN, random forest); assess (highest accuracy wins). Inputs: age, gender, co-morbidity, admit/discharge dates, days of stay, severity; output: recovered or expired.</p>
+
+<!-- ============ PAST PAPER ============ -->
+<h2 id="pp1">EC-2 Set 1 · Q3 — the lung-cancer dataset [3 + 3]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A snapshot of a "lung cancer" dataset has inputs Gender, Age, Smoking, Anxiety, Coughing, Chest_Pain (1 = yes, 0 = no) and output Lung_Cancer (Yes/No). (a) Draw and briefly explain the generic machine learning life cycle. (b) Apply the ML life cycle on this dataset and discuss each phase.</p></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Gender</th><th>Age</th><th>Smoking</th><th>Anxiety</th><th>Coughing</th><th>Chest_Pain</th><th>Lung_Cancer</th></tr></thead>
+<tbody>
+<tr><td>M</td><td>65</td><td>1</td><td>1</td><td>0</td><td>1</td><td>NO</td></tr>
+<tr><td>F</td><td>55</td><td>1</td><td>0</td><td>1</td><td>0</td><td>NO</td></tr>
+<tr><td>F</td><td>78</td><td>0</td><td>1</td><td>1</td><td>1</td><td>YES</td></tr>
+<tr><td>M</td><td>60</td><td>0</td><td>1</td><td>0</td><td>0</td><td>YES</td></tr>
+<tr><td>F</td><td>80</td><td>1</td><td>0</td><td>1</td><td>0</td><td>NO</td></tr>
+<tr><td>F</td><td>58</td><td>1</td><td>1</td><td>0</td><td>0</td><td>YES</td></tr>
+<tr><td>F</td><td>70</td><td>1</td><td>1</td><td>0</td><td>1</td><td>YES</td></tr>
+<tr><td>F</td><td>74</td><td>0</td><td>1</td><td>1</td><td>1</td><td>NO</td></tr>
+<tr><td>M</td><td>77</td><td>1</td><td>1</td><td>1</td><td>0</td><td>NO</td></tr>
+</tbody></table></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; my answer from the slides</span></h4>
+<p><strong>(a) Generic ML life cycle (3 marks)</strong> — draw the four boxes with the loop (see section 5): <strong>Manage data</strong> (collect, explore, cleanse, prepare, split) → <strong>Train models</strong> (pick learning task, engineer features, select algorithms) → <strong>Evaluate models</strong> (score, assess performance, compare alternatives) → <strong>Deploy model</strong> (apply to fresh data, monitor outcomes, improve) → back to Manage data with new data. One line per box as above.</p>
+<p><strong>(b) Applied to this dataset (3 marks)</strong></p>
+<ol>
+  <li><strong>Problem definition:</strong> predict whether a patient has lung cancer from six attributes: a <strong>supervised binary classification</strong> problem (target Lung_Cancer = YES/NO).</li>
+  <li><strong>Manage data:</strong> collect (this snapshot: <strong>9 records</strong>, 6 inputs, 1 target; real use would need far more, ideally thousands). Explore: class balance is 4 YES : 5 NO (almost balanced); no missing values in the snapshot; Age ranges 55–80 (mean ≈ 68.6). Cleanse: check duplicates, impossible ages, missing values (impute if any). Prepare: <strong>encode Gender</strong> (M/F → 0/1), scale Age, keep the 0/1 symptom columns, encode the target (YES = 1). Split: train/test (e.g. 70/30) or, because the data are so few, <strong>cross-validation</strong> or leave-one-out.</li>
+  <li><strong>Train models:</strong> learning task = classification. Feature engineering: maybe combine symptoms into a count; select the most informative features (in this snapshot Anxiety is 1 for all four YES patients; Coughing is mostly 0 for YES — to be validated on more data). Algorithms: <strong>logistic regression, decision tree, naïve Bayes, KNN, SVM, random forest</strong>; tune hyper-parameters.</li>
+  <li><strong>Evaluate models:</strong> confusion matrix on the test set; <strong>accuracy, precision, recall, F1</strong>. Because missing a cancer case (false negative) is the costly error, <strong>prefer high recall</strong>. Watch for <strong>high variance</strong>: with 9 rows a model will memorise, so report cross-validated scores and don't trust 100% accuracy. Compare the models and pick the best.</li>
+  <li><strong>Deploy and monitor:</strong> expose the chosen model as a REST/gRPC <strong>API</strong> (screening tool for clinicians), containerise it, serve predictions on fresh patient records; <strong>monitor</strong> accuracy/recall when outcomes are confirmed, data drift (a different age mix), and bias; <strong>retrain</strong> periodically with new data (the loop).</li>
+</ol>
+<p><strong>Honest caution to write in the exam:</strong> with only 9 records the observed patterns (for instance, more smokers among the NO patients than the YES patients) are probably noise or sample bias, not medical truth, so more data is required before using the model.</p></div>
+<div class="lab" id="lab-lung">
+  <span class="k">Lab · explore the lung-cancer snapshot (what "Explore" looks like)</span>
+  <div class="out" id="lg-out"></div>
+</div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [6] A hospital wants to predict diabetes from age, BMI, glucose, blood pressure. Apply the ML life cycle.</summary>
+<div class="answer"><p><strong>Manage data:</strong> collect patient records, explore distributions, impute missing glucose values with the median, scale numeric features, split train/test with stratification. <strong>Train:</strong> classification; features such as BMI category; try logistic regression, random forest. <strong>Evaluate:</strong> confusion matrix, recall (do not miss diabetics), precision, F1; compare models. <strong>Deploy:</strong> API in the hospital system; monitor recall and drift; retrain on new records.</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] TP = 30, FP = 10, FN = 20, TN = 140. Compute accuracy, precision, recall and F1.</summary>
+<div class="answer"><p>Total 200. Accuracy = (30+140)/200 = <strong>0.85</strong>. Precision = 30/40 = <strong>0.75</strong>. Recall = 30/50 = <strong>0.60</strong>. F1 = 2×0.75×0.60/(0.75+0.60) = 0.90/1.35 = <strong>0.667</strong>.</p></div></details>
+
+<details class="collapsible"><summary>P3 [4] Differentiate bias and variance with the COVID example from class.</summary>
+<div class="answer"><p>High bias: the model trained mainly on the "Recovered" class predicts recovery for almost everyone and fails on "Expired" (too simple, high error on train and test). High variance: with 5 outcome classes and only about 10 rows each, the model memorises the rows (near-perfect training, poor test). Aim for low bias and low variance.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] Name the nine stages of the Big Data Analytics Life Cycle.</summary>
+<div class="answer"><p>Business case evaluation, data identification, data acquisition and filtering, data extraction, data validation and cleansing, data aggregation and representation, data analysis, data visualisation, utilisation of analysis results.</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] Why is accuracy a poor metric for a rare-disease detector? Give numbers.</summary>
+<div class="answer"><p>If 2 in 100 patients have the disease, a model that always says "healthy" is 98% accurate yet has recall 0 (misses every patient). Use recall, precision and F1 on the positive class.</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] What does an ML engineer do that a data scientist usually does not?</summary>
+<div class="answer"><p>Productionises the model: packages it as a service/API, builds the deployment pipeline, scales it, monitors predictions against ground truth, detects drift and triggers retraining.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] Explain transfer learning with a numerical-free example and name two benefits.</summary>
+<div class="answer"><p>A BERT model pre-trained on books and Wikipedia is fine-tuned on a small set of banking complaints to classify them. Benefits: needs far less labelled data and training time; lower compute cost; better performance than training from scratch.</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] Classify: (a) predict house price from area; (b) detect spam; (c) group customers with no labels. Name an algorithm for each.</summary>
+<div class="answer"><p>(a) Regression (linear regression). (b) Classification (naïve Bayes, logistic regression). (c) Clustering, unsupervised (k-means).</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] Why does ML need more than DevOps? (three changing things)</summary>
+<div class="answer"><p>In software only code changes; in ML <strong>data, model and code</strong> all change, and data can drift after deployment, so you need data versioning, experiment tracking, model registry, monitoring and retraining on top of CI/CD: that is MLOps.</p></div></details>
+
+<details class="collapsible"><summary>P10 [5] Match the role to the task: data engineer, data scientist, ML engineer, data analyst, data architect. (a) design data sources; (b) build ETL; (c) cleanse and validate; (d) build the model; (e) deploy and monitor.</summary>
+<div class="answer"><p>(a) data architect; (b) data engineer; (c) data analyst; (d) data scientist; (e) ML engineer.</p></div></details>
+
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Draw and explain the ML life cycle"</strong></td><td>Four boxes with arrows and the loop; one line for each stage's activities.</td></tr>
+<tr><td><strong>"Apply it to this dataset"</strong></td><td>Problem type and size; per stage one dataset-specific action (encode, scale, split, algorithms, metrics with the reason, deploy as API, monitor, retrain); finish with the small-data caution.</td></tr>
+<tr><td><strong>"Bias vs variance"</strong></td><td>Definition, symptom (train vs test error), example, remedy.</td></tr>
+<tr><td><strong>"Metrics"</strong></td><td>Confusion matrix → four formulas → which metric matters for the scenario.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise"><span class="k">One page</span>
+<p><strong>5 Vs</strong> volume, velocity, variety, veracity, value. <strong>Life cycle</strong> manage data → train → evaluate → deploy (loop). <strong>Big Data Analytics Life Cycle</strong> 9 stages. <strong>SEMMA</strong> sample, explore, modify, model, assess. <strong>Bias</strong> too simple, errors everywhere; <strong>variance</strong> memorises, train good test bad. <strong>Gen 1/2/3</strong> basic ML, deep learning, transfer learning and transformers. <strong>ML changes data + model + code.</strong> $$ P=\tfrac{TP}{TP+FP},\quad R=\tfrac{TP}{TP+FN},\quad F_1=\tfrac{2PR}{P+R} $$</p></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. Which two metrics beat accuracy on imbalanced data?</summary><div class="answer">Precision and recall (and F1).</div></details>
+<details class="collapsible"><summary>2. What is "update with new data" in the life cycle?</summary><div class="answer">The loop from monitoring/deployment back to data management for retraining.</div></details>
+<details class="collapsible"><summary>3. Which generation needs no training by you?</summary><div class="answer">Generation 3: use pre-trained models via APIs, pay per use.</div></details>
+<details class="collapsible"><summary>4. Who builds ETL pipelines?</summary><div class="answer">The data engineer.</div></details>
+<details class="collapsible"><summary>5. Three things that change in ML?</summary><div class="answer">Data, model, code.</div></details>
+
+<p style="margin-top:2rem"><a href="zg549-m2-cloud-native.html">← M2 Cloud native</a> · <a href="zg549-midsem-plan.html">ZG549 mid-sem plan</a> · Next: <a href="zg549-m4-dataops-prefect.html">Module 4 — DataOps and Prefect pipelines →</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG549 Module 3 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function f3(x){return isFinite(x)?x.toFixed(3):'undefined (division by zero)';}
+  function mt(){
+    var tp=+$('mt-tp').value,fp=+$('mt-fp').value,fn=+$('mt-fn').value,tn=+$('mt-tn').value,o=$('mt-out');o.style.whiteSpace='pre';
+    var n=tp+fp+fn+tn,acc=(tp+tn)/n,p=tp/(tp+fp),r=tp/(tp+fn),f=2*p*r/(p+r);
+    o.textContent='Total = '+n+'\nAccuracy  = (TP+TN)/total = ('+tp+'+'+tn+')/'+n+' = '+f3(acc)+'\nPrecision = TP/(TP+FP) = '+tp+'/'+(tp+fp)+' = '+f3(p)+'\nRecall    = TP/(TP+FN) = '+tp+'/'+(tp+fn)+' = '+f3(r)+'\nF1        = 2PR/(P+R) = '+f3(f)+'\n'+(acc>0.9&&(r<0.5||!isFinite(r))?'⚠ High accuracy but weak recall: the model misses most positives (the accuracy trap).':'');
+  }
+  ['mt-tp','mt-fp','mt-fn','mt-tn'].forEach(function(x){$(x).addEventListener('input',mt);});
+  function mset(a,b,c,d){$('mt-tp').value=a;$('mt-fp').value=b;$('mt-fn').value=c;$('mt-tn').value=d;mt();}
+  $('mt-e1').onclick=function(){mset(40,10,5,45);};$('mt-e2').onclick=function(){mset(0,0,5,95);};mt();
+  /* lung-cancer snapshot */
+  var D=[['M',65,1,1,0,1,'NO'],['F',55,1,0,1,0,'NO'],['F',78,0,1,1,1,'YES'],['M',60,0,1,0,0,'YES'],['F',80,1,0,1,0,'NO'],['F',58,1,1,0,0,'YES'],['F',70,1,1,0,1,'YES'],['F',74,0,1,1,1,'NO'],['M',77,1,1,1,0,'NO']];
+  var cols=['Smoking','Anxiety','Coughing','Chest_Pain'];
+  var Y=D.filter(function(r){return r[6]==='YES';}),N=D.filter(function(r){return r[6]==='NO';});
+  function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
+  var L=['Records: '+D.length+'   features: 6   target: Lung_Cancer','Class balance: YES '+Y.length+' ('+(100*Y.length/D.length).toFixed(0)+'%), NO '+N.length+' ('+(100*N.length/D.length).toFixed(0)+'%)  → nearly balanced','Missing values: '+D.reduce(function(s,r){return s+r.filter(function(v){return v===''||v===null;}).length;},0),'Age: mean '+mean(D.map(function(r){return r[1];})).toFixed(1)+' (YES '+mean(Y.map(function(r){return r[1];})).toFixed(1)+', NO '+mean(N.map(function(r){return r[1];})).toFixed(1)+'), range '+Math.min.apply(null,D.map(function(r){return r[1];}))+'–'+Math.max.apply(null,D.map(function(r){return r[1];})),'Gender: M '+D.filter(function(r){return r[0]==='M';}).length+', F '+D.filter(function(r){return r[0]==='F';}).length+' (categorical → encode 0/1)','','Share with the symptom = 1, by class:'];
+  cols.forEach(function(c,i){var yy=mean(Y.map(function(r){return r[i+2];})),nn=mean(N.map(function(r){return r[i+2];}));L.push('  '+c+': YES '+(100*yy).toFixed(0)+'%   NO '+(100*nn).toFixed(0)+'%');});
+  L.push('','Reading: Anxiety is 1 for every YES patient; Smoking is MORE common among the NO patients (80% vs 50%).','With only 9 rows these are likely noise or sampling bias, not medical truth → collect more data, use cross-validation, expect high variance.');
+  var o=$('lg-out');o.style.whiteSpace='pre';o.textContent=L.join('\n');
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
