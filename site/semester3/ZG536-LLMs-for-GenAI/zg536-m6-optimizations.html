@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG536 M6 — LLM Inference Optimizations Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG536 · LLMs for GenAI · Mid-Sem · Module 6 — Inference Optimizations (Sessions 6, 7 and 8)</div>
+      <h1>LLM Inference Optimizations — the Exam Workbook</h1>
+      <div class="sub">Two-phase inference, the memory-bandwidth bottleneck and weight streaming, the KV cache, speculative decoding, PagedAttention, FlashAttention, and MQA / GQA / MLA. Built from CS-6 (54 slides), CS-7 (up to the compression slides), the KV-cache numerical deck, the KV-cache notebook, the recordings, Ma'am's CS-8 sample Q&amp;A and the Q4 and Q6 of all three EC-2 papers.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> → <strong>M6 Optimizations</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#phases">1 · Two phases and weight streaming</a>
+<a href="#lab-stream">&nbsp;&nbsp;Weight-streaming lab</a>
+<a href="#kv">2 · The KV cache</a>
+<a href="#lab-kv">&nbsp;&nbsp;Cache-vs-recompute lab</a>
+<a href="#lab-kvsize">&nbsp;&nbsp;KV-cache size lab</a>
+<a href="#map">3 · The optimization map</a>
+<a href="#spec">4 · Speculative decoding</a>
+<a href="#lab-spec">&nbsp;&nbsp;Accept/reject lab</a>
+<a href="#paged">5 · PagedAttention</a>
+<a href="#lab-page">&nbsp;&nbsp;Fragmentation lab</a>
+<a href="#flash">6 · FlashAttention</a>
+<a href="#gqa">7 · MQA, GQA and MLA</a>
+<h4>Exam practice</h4>
+<a href="#pp1">Regular Set 1 · Q4</a>
+<a href="#pp2">Regular Set 2 · Q4</a>
+<a href="#pp3">Makeup · Q4</a>
+<a href="#pp4">Regular 1 · Q6 and Regular 2 · Q6</a>
+<a href="#pp5">KV deck and CS-8 Q4, Q5</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg536-m5-inference.html">← M5 Inference</a>
+<a href="zg536-midsem-plan.html">Mid-sem plan</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 6 is the <strong>"Q4" (6 marks, the biggest question) and the "Q6"</strong> of the paper. Every EC-2 paper had a 6-mark Q4 on <strong>two-phase inference or memory fragmentation</strong>, and a 4-mark Q6 on <strong>FlashAttention</strong> or <strong>GQA / MLA</strong> (the Makeup used RoPE, Module 4). The marks come from understanding <em>why</em> decode is memory-bound and <em>what each technique saves</em>, plus one small numerical (weights in GB × number of tokens, or fragmentation gaps). <strong>Quantization and distillation are not in the mid-sem</strong>; where the papers mention quantization, it is only as "makes weights smaller so less is streamed".</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (sessions 6 to 8)</span></h4>
+  <ul>
+    <li>"<strong>Concepts matter more than rote learning</strong> … we'll not ask you to remember very difficult formulas. The basic formulas you learned in machine learning and deep learning are okay, but not beyond that. <strong>Very big formulas like the KV cache calculator</strong> — although they are very intuitive — <strong>I'm not expecting you to remember for the closed-book exam. That's a hint I can give you.</strong>" (So: know <em>what</em> adds up in the KV cache and be able to compute a number given the formula in the question.)</li>
+    <li>"<strong>Combine reasoning and numerical</strong> … case-study, situation-based … <em>not simple theory</em>. If you understood the concept, you will be able to answer."</li>
+    <li>"<strong>KV cache numerical, I've already uploaded</strong>, and the self-attention problem — go through those problems; I've also uploaded the sample paper (with the answer key)." (The KV-cache numerical deck is solved below.)</li>
+    <li>Equal weightage per module — "every module will have equal weightage."</li>
+    <li>On the fragmentation sample question: "<strong>if such a question comes theoretically, use the correct technical jargon</strong>" — <em>internal fragmentation</em> and <em>external fragmentation</em>.</li>
+    <li>The mid-sem syllabus is "<strong>whatever we complete till session 7</strong>"; session 8 is revision. <strong>Distillation was left for after the mid-sem</strong>; quantization only as context.</li>
+    <li>On the MLA mathematics: slides 48–54 of CS-7 are titled "<strong>Extra slides not for exam — MLA math</strong>". Know MLA as "cache a small latent and rebuild K and V on demand", nothing more.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — A very busy restaurant kitchen</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>The chef, the warehouse and the order slips</h4>
+  <ul>
+    <li><strong>The chef is the GPU; the warehouse is the memory (VRAM).</strong> The chef is incredibly fast at cooking (arithmetic), but all the ingredients (the model's billions of weights) live in a warehouse across the road. Every trip across the road takes time.</li>
+    <li><strong>Phase 1 — Prefill = reading the whole order slip at once.</strong> The customer hands in a long order (the prompt). The chef reads <em>every line together</em> and prepares everything in parallel. One trip to the warehouse feeds a <em>lot</em> of cooking, so the chef is busy all the time: <strong>compute-bound</strong>.</li>
+    <li><strong>Phase 2 — Decode = cooking one dish at a time.</strong> Each next word needs the <em>whole</em> set of ingredients again, but only for <em>one</em> small dish. The chef finishes cooking almost instantly, then <strong>stands waiting for the next delivery from the warehouse</strong>. Most of the time is spent on the road, not at the stove: <strong>memory-bandwidth-bound</strong>. A 70-billion-weight model at 4 bytes each is a 280 GB delivery; a 500-word answer means <strong>500 deliveries</strong>.</li>
+    <li><strong>KV cache = the chef's notebook.</strong> When "dog" is added to "The", the chef writes down what the earlier words offered (their <em>keys</em> and <em>values</em>). Next word: just read the notebook, add one line, and carry on — instead of re-reading and re-doing the notes of <em>all</em> the earlier words every time. The price: the notebook grows with every word, and it takes up kitchen shelf space (GPU memory).</li>
+    <li><strong>Speculative decoding = a quick intern and a careful boss.</strong> The intern (a small draft model) blurts out the next five words fast. The boss (the big model) checks all five <em>in one go</em> — one delivery instead of five. Words the boss agrees with are kept; at the first one the boss disagrees with, the boss fixes it and the intern starts again from there.</li>
+    <li><strong>PagedAttention = a parking lot with small numbered bays and a map.</strong> The old way reserved a giant 2,048-space block for every car even if it was a tiny scooter (<em>internal fragmentation</em>: wasted space inside the reservation) and left scattered gaps too small for the next big truck (<em>external fragmentation</em>: free space that is not in one piece). Paging hands out small fixed bays anywhere, and each car keeps a <em>block table</em> that says which bays are its own.</li>
+    <li><strong>FlashAttention = doing sums on a small desk, not hauling huge scratch-paper to the warehouse and back.</strong> Standard attention writes two giant scratch sheets (S and A, each N × N) out to the warehouse and fetches them back. FlashAttention cuts the work into small tiles that fit on the desk (the fast on-chip SRAM), keeps running totals, and never writes the giant sheets out. <em>Same answer, less carrying.</em></li>
+    <li><strong>GQA and MLA = smaller notebooks.</strong> Many "question heads" can <em>share</em> a few notebooks (GQA/MQA), or you can write a very short <em>summary</em> of each word and rebuild the full notes only when needed (MLA).</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>How many deliveries?</h4>
+  <p>A 13B-parameter model in FP16 weighs 13 × 2 = <strong>26 GB</strong>. Generating 250 tokens means the weights are streamed <strong>250 times</strong> (once per token) = 6,500 GB moved for one answer. If the same model is shrunk to 4-bit (INT4), the weights are 6.5 GB: four times less to carry on every trip.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>Regular Set 1 · Q4</td><td>Name the two inference phases; for each: what is computed, compute- or memory-bound, parallel or serial. 70B model, FP32, 500-token response: how many times are the weights streamed, and connect it to quantization, KV caching and speculative decoding</td><td>3 + 3 = 6</td></tr>
+<tr><td>Regular Set 2 · Q4</td><td>For each phase: KV-cache state at the start, number of (K,V) sets computed (N prompt tokens, M generated), compute- or memory-bound with a reason. 13B FP16, 250 tokens: weights in GB and number of streaming passes; how quantization (FP16 → INT4) and GQA/MQA reduce the cost</td><td>3 + 3 = 6</td></tr>
+<tr><td>Makeup · Q4</td><td>Static contiguous KV allocation of 2,048 tokens: type of waste for a 200-token request; admit a 1,000-token request into gaps of 600 + 400 + 300?; how PagedAttention fixes it (blocks + block table); why decode is memory-bandwidth-bound</td><td>1 + 1.5 + 1.5 + 2 = 6</td></tr>
+<tr><td>Regular Set 1 · Q6</td><td>FlashAttention: main bottleneck of standard attention; exact or approximate; reduces FLOPs or memory access</td><td>2 + 2 = 4</td></tr>
+<tr><td>Regular Set 2 · Q6</td><td>GQA and MLA target the same bottleneck: name it; how each addresses it; one architecture using MLA</td><td>1 + 2 + 1 = 4</td></tr>
+<tr><td>Ma'am's sample · Q4, Q5</td><td>Prefill vs decode in 2–3 lines; internal vs external fragmentation under static allocation (OOM despite free memory)</td><td>—</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p><strong>Prefill:</strong> whole prompt at once, parallel, <em>compute-bound</em>. <strong>Decode:</strong> one token per step, serial, <em>memory-bandwidth-bound</em> because the <em>full weights</em> are streamed from VRAM for every token (passes = tokens generated; size = params × bytes). <strong>KV cache</strong> removes recomputation (compute \( n^2\to n \)) at the cost of memory that grows linearly. <strong>Speculative decoding</strong> cuts the number of big-model passes; <strong>PagedAttention</strong> (blocks + block table) removes internal and external fragmentation; <strong>FlashAttention</strong> is <em>exact</em> and saves HBM traffic, not FLOPs; <strong>GQA / MLA</strong> shrink the KV cache.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="phases">1 · Two-phase inference and weight streaming (CS-6 slides 4–5, 16–23)</h2>
+<ul>
+  <li><strong>Why efficiency matters:</strong> training is a one-time cost, inference is repeated many times. In training (supervised) you see all tokens and parallelise over the sequence; in inference you must generate <strong>sequentially</strong> and cannot parallelise over the generation, so it is harder to keep the compute units busy.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Phase</th><th>What happens</th><th>Bound by</th><th>Parallel?</th><th>KV cache</th></tr></thead>
+<tbody>
+<tr><td><strong>Prefill</strong></td><td>The <strong>entire prompt</strong> (N tokens) is processed <strong>in one forward pass</strong> (matmuls over all prompt tokens); the first output token comes out</td><td><strong>Compute-bound</strong>: the weights are streamed from VRAM <em>once</em>, and the arithmetic scales with the number of tokens, so the compute units stay busy</td><td>Yes — parallel across tokens</td><td>Starts <strong>empty</strong>; N sets of (K, V) are computed (per layer) and stored</td></tr>
+<tr><td><strong>Decode</strong></td><td><strong>One new token per step</strong>, using the keys and values of all previous tokens; M tokens → M forward passes</td><td><strong>Memory-bandwidth-bound</strong>: <em>all</em> the weights are streamed from VRAM <em>for every single token</em>, the arithmetic for one token finishes quickly, and the compute units wait for the next delivery</td><td>No — <strong>serial per request</strong> (each token depends on the previous one)</td><td>Starts <strong>fully built</strong> (holds the prompt); one new (K, V) set is computed and appended per step: M sets</td></tr>
+</tbody></table></div>
+<div class="card red">
+  <h4><span class="k">The quantitative core (slide 21)</span></h4>
+  <p>Weights size = <strong>parameters × bytes per parameter</strong> (FP32 = 4, FP16/BF16 = 2, INT8 = 1, INT4 = 0.5). A 70B model in FP32 = <strong>280 GB</strong>. A 500-token response means <strong>500 forward passes</strong>, i.e. streaming 70B parameters through the compute units <strong>500 times</strong>. "Fundamentally, inference is memory-bandwidth-bound; techniques like <strong>quantization, KV caching and speculative decoding</strong> exist" — quantization makes each pass lighter (smaller weights), KV caching avoids recomputing earlier tokens, speculative decoding needs fewer big-model passes.</p>
+</div>
+<ul>
+  <li><strong>GPU picture (slide 17):</strong> a small, <em>very fast</em> on-chip memory next to the compute units (SRAM, a few tens of MB) and a large, <em>slower</em> VRAM / HBM (e.g. 80 GB on an A100). Data moved between them is the cost.</li>
+  <li><strong>Inference memory = weights + KV cache</strong> (slide 20). Llama 2 7B: weights 14.0 GB + KV cache 2.0 GB ≈ 16 GB (fits 1× A100 40 GB); Qwen3-8B ≈ 16.4 + 4.5 = 20.9 GB; GPT-3 175B ≈ 350 + 9 = 359 GB (5× A100 80 GB minimum).</li>
+  <li><strong>Training needs more memory than inference</strong> (slide 18): Adam stores first and second moments in full precision (FP32) even if the forward pass runs in FP16 (mixed precision), plus gradients; inference drops all that.</li>
+</ul>
+<div class="lab" id="lab-stream">
+  <span class="k">Calculator · weights size and streaming passes</span>
+  <label>Parameters (billions) <input type="number" id="ws-p" value="70" style="width:5rem"></label>
+  <label>Precision <select id="ws-b"><option value="4">FP32 (4 bytes)</option><option value="2">FP16 / BF16 (2)</option><option value="1">INT8 (1)</option><option value="0.5">INT4 / NF4 (0.5)</option></select></label>
+  <label>Tokens generated <input type="number" id="ws-t" value="500" style="width:5rem"></label>
+  <label>GPU memory bandwidth (GB/s) <input type="number" id="ws-bw" value="2000" style="width:6rem"></label>
+  <div><button id="ws-e1">Regular 1: 70B FP32, 500</button><button id="ws-e2">Regular 2: 13B FP16, 250</button><button id="ws-e3">13B INT4, 250</button></div>
+  <div class="out" id="ws-out"></div>
+  <p class="note">The time line is my rough lower bound (size ÷ bandwidth per token, ignoring everything else) to make "memory-bound" concrete; it is not from the slides.</p>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="kv">2 · The KV cache (slides 6–15, 19–20; numerical deck; notebook)</h2>
+<ul>
+  <li><strong>Why it works:</strong> because of the causal mask, the key \( k_i \) and value \( v_i \) of a past token never change when later tokens arrive. To predict token 4 you need only the <strong>newest query</strong> \( q_3 \) but <strong>every key and value</strong>: \( \text{softmax}(q_3[k_1\,k_2\,k_3]^T/\sqrt{d_k})[v_1\,v_2\,v_3] \). So <strong>cache K and V</strong> for every past token; <strong>Q is not cached</strong> ("q₁ and q₂ are never used again").</li>
+  <li><strong>Without a cache:</strong> each step re-runs \( W_K \) and \( W_V \) over the <em>whole</em> sequence in every layer: for n generated tokens that is \( 1+2+\dots+n\approx n^2/2 \) K,V projections; and step t rebuilds a \( t\times t \) score matrix. <strong>With a cache:</strong> n projections (one per token, done once) and a single \( 1\times t \) score row per step. Computation per step becomes linear/constant instead of growing.</li>
+  <li><strong>How it builds (slides 10–13):</strong> <em>Prefill</em> computes and stores the KV of every prompt token ("The dog bit the…"); <em>decode</em> appends one token's KV per step (man, twice, today…). <strong>One KV cache per attention layer</strong> (slide 15).</li>
+  <li><strong>Trade-off:</strong> the KV cache turns a <em>quadratic compute</em> problem into a <em>linear memory</em> problem. Memory usage grows <strong>linearly</strong> with sequence length and with batch size, and decode then reads the whole cache from VRAM every step. For long sequences and large models the cache can take tens of GB — hence GQA, MLA and PagedAttention.</li>
+  <li><strong>Training does not use a KV cache:</strong> everything is computed in parallel over the whole sequence in one iteration, so there is nothing to reuse. It exists only for inference.</li>
+  <li><strong>Size (intuition — Ma'am: do not memorise the calculator):</strong> per token, per layer, you store a K and a V vector for each KV head, so
+    \( \text{bytes per token}=2\times\text{layers}\times n_{kv}\times d_h\times\text{bytes per number} \), and total \( =\) that \( \times \) sequence length \( \times \) batch size.</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Worked example — the KV-cache numerical deck ("The cat sat on")</span></h4>
+  <p>Tiny single-head model, \( d=2 \), (the deck omits the \( \sqrt{d_k} \) scaling). \( W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix},\ W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix} \).</p>
+  <p><strong>Prefill</strong> ("The" = (1,0), "cat" = (0,1)): \( q_1=(1,0),k_1=(1,1),v_1=(2,0) \); \( q_2=(0,1),k_2=(0,1),v_2=(1,1) \). Store \( K\text{-cache}=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ V\text{-cache}=\begin{pmatrix}2&0\\1&1\end{pmatrix} \). Use \( q_2 \) against both cached keys to predict "sat".</p>
+  <p><strong>Decode step 1</strong> ("sat" = (1,1)). Without a cache: push all 3 tokens (3×2) through \( W_Q,W_K,W_V \), recomputing \( k_1,v_1,k_2,v_2 \). <strong>With the cache:</strong> pass only the new token (1×2): \( q_3=(1,1),\ k_3=(1,2),\ v_3=(3,1) \). Append: \( K=\begin{pmatrix}1&1\\0&1\\1&2\end{pmatrix},\ V=\begin{pmatrix}2&0\\1&1\\3&1\end{pmatrix} \). Scores \( q_3K^T=(1,1)\cdot\begin{pmatrix}1&0&1\\1&1&2\end{pmatrix}=(2,1,3) \); softmax ≈ (0.24, 0.09, 0.67); output \( 0.24(2,0)+0.09(1,1)+0.67(3,1)=\mathbf{(2.58,\,0.76)} \) → FFN → logits → predicts "on".</p>
+  <p><strong>Summary table (slide 5):</strong> <em>compute per generated token</em>: without cache grows linearly with sequence length (N×d), with cache constant (1×d projection + dot products); <em>GPU VRAM</em>: minimal without, grows linearly with sequence length and batch size with the cache; <em>bottleneck</em>: compute-bound (FLOPs) without, memory-bandwidth-bound (reading the cache from VRAM) with.</p>
+</div>
+<div class="lab" id="lab-kv">
+  <span class="k">Lab · decode with a cache gives the same answer as recomputing everything</span>
+  <p class="note">Defaults are the deck's example (no √d scaling, as in the deck). Edit X, W_Q, W_K, W_V (rows on new lines).</p>
+  <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+    <label>X (the, cat, sat)<br><textarea id="kc-x" rows="3" cols="10">1 0
+0 1
+1 1</textarea></label>
+    <label>W_Q<br><textarea id="kc-q" rows="2" cols="10">1 0
+0 1</textarea></label>
+    <label>W_K<br><textarea id="kc-k" rows="2" cols="10">1 1
+0 1</textarea></label>
+    <label>W_V<br><textarea id="kc-v" rows="2" cols="10">2 0
+1 1</textarea></label>
+  </div>
+  <label><input type="checkbox" id="kc-sc"> divide scores by √d_k</label>
+  <div class="out" id="kc-out"></div>
+</div>
+<div class="lab" id="lab-kvsize">
+  <span class="k">Calculator · KV-cache size</span>
+  <label>Layers <input type="number" id="kz-l" value="32" style="width:4rem"></label>
+  <label>KV heads <input type="number" id="kz-h" value="32" style="width:4rem"></label>
+  <label>Head dim <input type="number" id="kz-d" value="128" style="width:4rem"></label>
+  <label>Bytes/number <input type="number" id="kz-b" value="2" style="width:3rem"></label>
+  <label>Sequence <input type="number" id="kz-s" value="4096" style="width:5rem"></label>
+  <label>Batch <input type="number" id="kz-n" value="1" style="width:4rem"></label>
+  <div><button id="kz-e1">Llama-2-7B style (MHA)</button><button id="kz-e2">Same with GQA (8 KV heads)</button><button id="kz-e3">GPT-3 175B style</button></div>
+  <div class="out" id="kz-out"></div>
+  <p class="note">Presets use public model configurations (Llama-2-7B: 32 layers, 32 heads × 128; GPT-3: 96 layers, d = 12,288). They reproduce the slide's 2.0 GB and 9.0 GB figures at 4,096 and 2,048 tokens (in GiB). Use the formula given in the question if it differs.</p>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="map">3 · The optimization map (slides 22–23)</h2>
+<p>Three root causes make inference expensive: <strong>VRAM capacity</strong> (weights and KV cache must fit), <strong>memory bandwidth</strong> (streaming them every token) and <strong>compute</strong> (attention is \( O(n^2) \)). Each has a family of fixes:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Category</th><th>Key techniques</th><th>Saves</th><th>Phase</th></tr></thead>
+<tbody>
+<tr><td>Model-level</td><td>Quantization, pruning, distillation, weight sharing <em>(quantization/distillation: not in the mid-sem)</em></td><td>VRAM, bandwidth, compute</td><td>Train, prefill, decode</td></tr>
+<tr><td>Attention</td><td><strong>FlashAttention</strong>, sliding window, sparse attention</td><td>VRAM, bandwidth, compute</td><td>Train, prefill, decode</td></tr>
+<tr><td>KV cache</td><td><strong>GQA / MQA</strong>, <strong>PagedAttention</strong>, quantized KV</td><td>VRAM, bandwidth</td><td>Prefill, decode</td></tr>
+<tr><td>Generation</td><td><strong>Speculative decoding</strong>, multi-token prediction</td><td>Bandwidth (trades compute)</td><td>Decode</td></tr>
+<tr><td>Serving</td><td>Continuous batching, parallelism, operator fusion</td><td>Per-GPU VRAM, throughput</td><td>All phases, runtime</td></tr>
+<tr><td>Redundancy</td><td>Prefix caching, KV reuse, shared prompt cache</td><td>VRAM, bandwidth, compute</td><td>Prefill</td></tr>
+</tbody></table></div>
+<p>"Best real-world stack: <strong>quantization + PagedAttention + continuous batching</strong> — the core of the vLLM and TGI inference engines." Quantization attacks all three costs at once (smaller weights use less VRAM, transfer faster, need fewer FLOPs).</p>
+
+<!-- ============ 4 ============ -->
+<h2 id="spec">4 · Speculative decoding (slides 24–46)</h2>
+<ul>
+  <li><strong>The waste:</strong> for every token the GPU moves billions of parameters from VRAM, computes, produces one token, then moves them again — even when the next token is obvious ("Actions speak louder than…" costs the same as a hard reasoning step). Compute is fast; the constant movement of data is the bottleneck.</li>
+  <li><strong>The idea:</strong> a small, cheap <strong>draft model</strong> guesses the next K tokens; the large <strong>target model</strong> verifies <strong>all K guesses in a single forward pass</strong> (one pass produces next-token probabilities at <em>every</em> position); keep the guesses the target agrees with and <strong>fix the first one it doesn't</strong>. K verified positions cost roughly the memory traffic of one pass — typically ~50–67% fewer big-model passes (500 → fewer).</li>
+  <li><strong>Accept / reject (rejection sampling):</strong> let \( p(x) \) = target probability and \( q(x) \) = draft probability of the drafted token \( x \).
+    <ul>
+      <li>If \( q(x)\le p(x) \): <strong>accept</strong> (no coin needed).</li>
+      <li>If \( q(x)>p(x) \): accept with probability \( p(x)/q(x) \), i.e. <strong>reject with probability \( 1-p(x)/q(x) \)</strong> (draw u ∈ [0,1]; reject if u &lt; that).</li>
+      <li>On a rejection, <strong>resample one replacement</strong> from the adjusted distribution \( p'(x)=\dfrac{\max(0,\,p(x)-q(x))}{\sum_y\max(0,\,p(y)-q(y))} \) and <strong>discard all later draft tokens</strong>. The replacement can only be a token the target wanted more of than the draft offered. (If all K drafts are accepted, the target's pass also yields one extra token.)</li>
+    </ul>
+  </li>
+  <li><strong>Output quality:</strong> the accept/reject rule keeps the output distribution identical to the target model's own — speculation changes speed, not the distribution. A good draft model (high acceptance) matters: rejected tokens waste draft work.</li>
+  <li>Gemma-4 style drafters include a multi-token prediction (MTP) head (slide 46). <em>(Ma'am in session 6: speculative decoding comes later; in session 7 she completed it.)</em></li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Worked example (slides 41–45)</span> "The cat sat on …", K = 3</h4>
+  <p><strong>Position 1:</strong> draft sampled "the": p = 0.60, q = 0.50. q ≤ p → keep, no coin. <strong>Position 2:</strong> draft sampled "mat": p = 0.30, q = 0.50. q &gt; p → reject probability \( 1-0.30/0.50=0.40 \). Draw u = 0.25 &lt; 0.40 → <strong>reject</strong>. Resample from \( p'=\text{norm}(\max(0,p-q)) \) over the vocabulary {floor, mat, rug, lawn}:</p>
+  <div class="table-scroll"><table><thead><tr><th>token</th><th>p</th><th>q</th><th>max(0, p − q)</th><th>p′</th></tr></thead><tbody>
+  <tr><td>floor</td><td>0.50</td><td>0.20</td><td>0.30</td><td>0.30/0.35 = <strong>0.857</strong></td></tr>
+  <tr><td>mat</td><td>0.30</td><td>0.50</td><td>0</td><td>0</td></tr>
+  <tr><td>rug</td><td>0.15</td><td>0.30</td><td>0</td><td>0</td></tr>
+  <tr><td>lawn</td><td>0.05</td><td>0.00</td><td>0.05</td><td>0.05/0.35 = <strong>0.143</strong></td></tr></tbody></table></div>
+  <p>Normaliser \( Z=0.30+0+0+0.05=0.35 \). Emit "floor" and <strong>stop</strong>; position 3 is discarded. Result: "The cat sat on" + [the, floor] — <strong>2 tokens from one target pass</strong> plus three cheap draft passes. The next iteration starts from "…on the floor".</p>
+</div>
+<div class="lab" id="lab-spec">
+  <span class="k">Lab · verify a drafted token</span>
+  <label>Tokens <input type="text" id="sp-t" value="floor, mat, rug, lawn" size="26"></label>
+  <label>Target p <input type="text" id="sp-p" value="0.50, 0.30, 0.15, 0.05" size="26"></label>
+  <label>Draft q <input type="text" id="sp-q" value="0.20, 0.50, 0.30, 0.00" size="26"></label>
+  <label>Drafted token <input type="text" id="sp-x" value="mat" size="8"></label>
+  <label>Random u <input type="number" id="sp-u" value="0.25" step="0.05" style="width:5rem"></label>
+  <div class="out" id="sp-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="paged">5 · PagedAttention (slides 47–53)</h2>
+<div class="card red">
+  <h4><span class="k">The problem: static KV allocation wastes memory</span></h4>
+  <ul>
+    <li>A serving system runs many requests at once, each holding its own KV cache. Output length is <strong>unknown in advance</strong> (greeting ≈ 80 tokens, essay ≈ 1,900), so the naive system <strong>reserves a contiguous block for the maximum length</strong> (say 2,048 tokens) per request.</li>
+    <li><strong>Internal fragmentation</strong> = memory <em>reserved</em> for a request but <em>not used</em>, inside its own block (a request that uses 200 of 2,048 wastes 1,848 reserved slots that no one else can use).</li>
+    <li><strong>External fragmentation</strong> = free memory scattered in <em>non-contiguous gaps</em>, each too small for a new request, even though the <em>total</em> free memory is enough (gaps 600 + 400 + 300 = 1,300 tokens free, but a request needing 2,048 — or 1,000 — contiguous tokens cannot be placed). Result: <strong>OOM rejections although aggregate free memory is sufficient</strong>, low batch size and low throughput.</li>
+  </ul>
+</div>
+<ul>
+  <li><strong>PagedAttention</strong> (vLLM, UC Berkeley) borrows <strong>operating-system paging</strong>: store the KV cache in <strong>fixed-size, non-contiguous blocks</strong> drawn from a <strong>shared pool</strong> of GPU memory instead of one big contiguous buffer per request.</li>
+  <li>A <strong>per-request block table</strong> maps <strong>logical token positions → physical KV blocks</strong>, so the cache grows dynamically a block at a time; attention still works over the full context because the model <strong>gathers all needed KV blocks</strong> while decoding.</li>
+  <li><strong>Result:</strong> allocation at block granularity ⇒ almost no internal fragmentation (only the last block of a request is partly filled); blocks need not be contiguous ⇒ <strong>external fragmentation essentially eliminated</strong>; more concurrent requests and higher throughput.</li>
+  <li><strong>Under memory pressure</strong> requests may be <strong>pre-empted</strong>; in modern vLLM <strong>recomputation is usually favoured over CPU swapping</strong>, because moving data is often the more expensive path.</li>
+</ul>
+<div class="lab" id="lab-page">
+  <span class="k">Lab · fragmentation and paging</span>
+  <label>Reserved max per request <input type="number" id="pg-m" value="2048" style="width:6rem"></label>
+  <label>Tokens actually used <input type="number" id="pg-u" value="200" style="width:6rem"></label>
+  <label>Free gaps (comma separated, tokens) <input type="text" id="pg-g" value="600, 400, 300" size="16"></label>
+  <label>New request needs <input type="number" id="pg-n" value="1000" style="width:6rem"></label>
+  <label>Block size <input type="number" id="pg-b" value="16" style="width:4rem"></label>
+  <div class="out" id="pg-out"></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="flash">6 · FlashAttention (CS-7 slides 4–29)</h2>
+<ul>
+  <li><strong>Standard softmax attention:</strong> direct global context, fast parallel training, top accuracy; but <strong>quadratic \( O(L^2) \)</strong> cost (doubling the length quadruples the attention math <em>and</em> the score-matrix memory), a growing KV cache, a long-context wall past 4K–8K tokens, and memory-bound decode.</li>
+  <li><strong>The naive data flow (slides 7–19):</strong> the compute units load Q and K, compute the scores \( S=QK^T \) and <strong>write S (N × N) back to VRAM</strong>; load S again, apply softmax and <strong>write A (N × N) back</strong>; load A and V, compute \( O=AV \) and write O. "<strong>S and A are huge (sequence length squared)</strong>": the cost is the <em>memory traffic</em> of reloading them, wasting bandwidth.</li>
+  <li><strong>FlashAttention (IO-aware):</strong> split Q, K, V into <strong>blocks that fit in fast on-chip SRAM</strong>; compute the attention of each block there; <strong>never write the full N × N S and A to HBM</strong>. Softmax needs complete score rows, so it uses <strong>online softmax</strong>, keeping three running quantities per query: the <strong>running maximum</strong> score (numerical stability), the <strong>running sum</strong> of exponentials (the softmax denominator) and the <strong>output so far</strong> (partial weighted sum of V, rescaled whenever a larger maximum appears); at the end it divides by the running sum.</li>
+  <li><strong>What you get:</strong> <strong>exact output — mathematically identical to standard attention</strong>, no approximation; <strong>large memory-traffic savings</strong> → faster; fits long contexts (100K+ tokens) — attention memory goes from \( O(N^2) \) to \( O(N) \). <strong>Same FLOPs, far less HBM traffic.</strong></li>
+  <li><strong>What it does NOT do:</strong> remove the quadratic <em>compute</em> of exact attention; shrink KV-cache growth during decode; run without hardware-specific kernels; touch the weights (it is a backend/kernel choice). Needs NVIDIA Ampere or newer (A100, RTX 40, H100 — FA-3, B200 — FA-4); on older cards (V100, T4) the framework falls back to standard attention; PyTorch's <code>scaled_dot_product_attention</code> selects it automatically, or HF <code>attn_implementation="flash_attention_2"</code>; vLLM/TensorRT-LLM bundle it.</li>
+  <li><strong>Approximate alternatives</strong> (sparse, sliding-window, linear attention) drop or avoid parts of the N × N matrix — <em>not</em> exact.</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Ma'am's two sample questions (slides 28–29)</span></h4>
+  <p><strong>Accuracy is non-negotiable</strong> (2,000-token patient history, every symptom relationship matters, hardware cost irrelevant): <em>exact attention</em> — standard softmax or FlashAttention, which give the identical result; avoid approximate variants (sparse, sliding-window, linear) that can miss long-range correlations; at N = 2,000 the full matrix (~4M scores) is tiny, so there is no trade worth making. <strong>OOM on a 12k-token prompt</strong> on one A100, not from the KV cache, weights fixed, output must not change: <em>FlashAttention</em> — the culprit is the intermediate 12k × 12k score matrix materialised in HBM, growing quadratically; FlashAttention streams Q, K, V through SRAM in blocks with running softmax statistics so the full matrix is never stored — same FLOPs, same output, a kernel change not a model change (KV-cache growth is a separate problem).</p>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="gqa">7 · MQA, GQA and MLA — shrinking the KV cache (CS-7 slides 30–35)</h2>
+<p>All three attack the <strong>same bottleneck</strong>: during autoregressive decoding every past token's K and V sit in the KV cache; with standard MHA that is \( n_h\times d_h \) numbers per token per layer (times two), which dominates GPU memory and the bandwidth spent reading it at long context.</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>MHA (standard)</th><th>MQA</th><th>GQA</th><th>MLA</th></tr></thead>
+<tbody>
+<tr><td>Idea</td><td>Every query head has its own K and V</td><td><strong>One</strong> shared K,V for all query heads</td><td>Query heads divided into <strong>G groups</strong>; each group shares one K,V (fewer distinct K/V heads)</td><td><strong>Compress</strong> the hidden state into a small <strong>latent</strong> \( c_{KV} \); cache only that; rebuild K and V on demand with learned up-projections</td></tr>
+<tr><td>KV cache</td><td>Largest</td><td>Smallest of the three (n_h× smaller)</td><td>Smaller: e.g. 8 heads → 2 KV groups = <strong>4× smaller</strong></td><td>Much smaller (~10× vs MHA)</td></tr>
+<tr><td>Attention</td><td>Exact</td><td>Exact computation</td><td>Exact computation</td><td>Exact-style (compression inside attention)</td></tr>
+<tr><td>Used by</td><td>Original Transformer, GPT-3</td><td>PaLM-style models</td><td><strong>Llama 3</strong> and most open models; Sarvam-30B</td><td><strong>DeepSeek-V2/V3</strong>, Kimi K2, GLM-5, Ling 2.5, Mistral Large 3, Sarvam-105B</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>MQA/GQA stay exact</strong>: they reduce the number of K,V <em>projections</em> but each query head still computes full softmax over the whole sequence; the "loss" versus MHA is representational capacity baked in at training — a GQA model and an MHA model are simply different models. Benefit: smaller KV cache and <strong>lower memory-bandwidth pressure</strong> during inference.</li>
+  <li><strong>MLA's trick:</strong> factorise \( M=U\times V \) with a thin bottleneck \( r\ll n,m \): the full K/V projection is replaced by a <strong>down-projection</strong> \( h\to c_{KV} \) (compress) and <strong>up-projections</strong> \( c_{KV}\to K,V \) (reconstruct). <strong>Cache only \( c_{KV} \)</strong>; the up-projection weights are fixed learned weights — extra compute, <strong>zero extra cache per token</strong>. MLA is "a KV-cache compression strategy embedded inside attention".</li>
+  <li><strong>Trend (Ma'am):</strong> today's architectures are often <em>hybrids</em> — some layers MHA, some GQA, some MLA. At smaller scale GQA is enough (Sarvam-30B); at larger scale MLA pays off (Sarvam-105B).</li>
+  <li><em>Not for the exam:</em> the MLA mathematics (slides 48–54: cache 576 vs 32,768 numbers per token per layer in DeepSeek-V2, folding the up-projection into the query and output matrices). Know only that MLA caches a small latent and reconstructs K, V.</li>
+</ul>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">EC-2 Regular Set 1 · Q4 — two-phase inference and weight streaming [3 + 3 = 6]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) Name the two phases of LLM inference and for each state (i) what computation happens, (ii) compute-bound or memory-bandwidth-bound, (iii) parallelisable across tokens or serial. (b) A 70B-parameter model in FP32 generates a 500-token response. State the number of times the weights are streamed through compute, and connect this to why quantization, KV caching and speculative decoding exist.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) Prefill:</strong> (i) the entire input prompt is processed at once (matmul over all prompt tokens in parallel); (ii) compute-bound; (iii) parallelisable across tokens. <strong>Decode:</strong> (i) one new token per step, using the attention keys and values of all previous tokens; (ii) memory-bandwidth-bound; (iii) serial per request — each token depends on the previous one. <strong>(b)</strong> The weights are streamed <strong>500 times</strong> — once per generated token. A 70B FP32 model is 70 × 4 ≈ <strong>280 GB</strong>, so one response moves 500 × 280 GB = 140,000 GB (140 TB) through the compute units, which is why inference is expensive. <strong>Quantization</strong> makes the weights smaller, so less must be transferred per pass; <strong>KV caching</strong> reuses previously computed K and V so they are not recomputed; <strong>speculative decoding</strong> verifies several drafted tokens per target forward pass, reducing the number of expensive weight-streaming passes.</p></div>
+
+<h2 id="pp2">EC-2 Regular Set 2 · Q4 — per-phase accounting [3 + 3 = 6]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) For each phase state (i) the KV-cache state at the <em>start</em> (empty / partially built / fully built), (ii) the number of (K,V) sets computed during the phase (N input prompt tokens, M generated tokens), (iii) compute- or memory-bandwidth-bound with a one-line reason. (b) A 13B-parameter LLM in FP16 generating 250 tokens: (i) weights in GB and number of weight-streaming passes during decode; (ii) how quantization (FP16 → INT4) and GQA / MQA each reduce the inference cost of this workload.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
+<p><strong>(a) Prefill:</strong> (i) KV cache <strong>empty</strong>; (ii) <strong>N</strong> sets of (K,V) computed (one per prompt token, in parallel, per layer); (iii) <strong>compute-bound</strong> — all N tokens go through the weights in one pass, so the arithmetic per byte of weights streamed is high. <strong>Decode:</strong> (i) KV cache <strong>fully built</strong> from the prompt at the start (then it grows); (ii) <strong>M</strong> sets, one new (K,V) per generated token appended each step; (iii) <strong>memory-bandwidth-bound</strong> — every step streams all the weights (and reads the whole KV cache) from VRAM for a single token's worth of arithmetic, so the compute units wait for data.</p>
+<p><strong>(b)(i)</strong> Weights = 13B × 2 bytes = <strong>26 GB</strong>; <strong>250</strong> streaming passes (one per generated token) ≈ 6,500 GB moved. <strong>(ii) Quantization FP16 → INT4:</strong> each weight shrinks from 2 bytes to 0.5 byte, so the weights are ≈ <strong>6.5 GB</strong> (4× smaller): less VRAM, 4× less data streamed on each of the 250 passes (decode is bandwidth-bound, so it is faster), and cheaper arithmetic. <strong>GQA / MQA:</strong> fewer distinct K,V heads are shared across the query heads, so the <strong>KV cache is smaller</strong> (e.g. 32 → 8 KV heads = 4× smaller): less VRAM per request and less cache read from VRAM per decode step, so more concurrent requests and faster decode, while each query head still computes exact attention.</p></div>
+
+<h2 id="pp3">EC-2 Makeup · Q4 — fragmentation and PagedAttention [1 + 1.5 + 1.5 + 2 = 6]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A naive system reserves a contiguous KV region of 2,048 tokens per request. (a) A greeting uses 200 of 2,048: name and define the waste. (b) Three completed requests leave gaps of 600, 400 and 300 tokens (1,300 free in aggregate); a new request needs 1,000 contiguous tokens: can it be admitted, which fragmentation, justify. (c) How PagedAttention solves these problems: (i) the block storage scheme, (ii) the mapping data structure. (d) Why is decode memory-bandwidth-bound? What is moved and what do the compute units do?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) Internal fragmentation</strong> — memory reserved for a request but not actually used (1,848 of the 2,048 reserved tokens are wasted on a request that needs 200). <strong>(b) No</strong> — it cannot be admitted although 1,300 tokens are free in aggregate: no single contiguous gap is large enough (the largest is 600 &lt; 1,000). This is <strong>external fragmentation</strong>: free memory exists but is scattered in non-contiguous pieces each too small. <strong>(c)(i)</strong> PagedAttention stores the KV cache as <strong>fixed-size, non-contiguous blocks</strong> drawn from a shared GPU memory pool rather than one large contiguous region per request; block-granular allocation drastically reduces internal fragmentation and, because blocks need not be contiguous, essentially eliminates external fragmentation. <strong>(ii)</strong> A <strong>per-request block table</strong> maps logical token positions to physical KV blocks; the model gathers all needed blocks during decoding, so attention still works over the full context. <strong>(d)</strong> To produce each new token the GPU must move <strong>billions of model parameters from VRAM into the compute units</strong>; the matmul for one token finishes quickly and the compute units sit under-used waiting for the next weights to arrive. Inference is dominated by data movement (memory bandwidth), not arithmetic.</p></div>
+
+<h2 id="pp4">EC-2 Regular Set 1 · Q6 (FlashAttention) and Regular Set 2 · Q6 (GQA and MLA) [4 marks each]</h2>
+<div class="card"><h4><span class="k">Regular 1 · Q6 — [2 + 2]</span></h4>
+<p>What main bottleneck in standard softmax attention does FlashAttention solve (1–2 lines)? Is it exact or approximate, and does it primarily reduce FLOPs or memory access?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p>The bottleneck is <strong>memory traffic between HBM (slow VRAM) and SRAM (fast on-chip memory)</strong>. Standard attention computes the full N × N score matrix S and weight matrix A and writes both to VRAM, then reloads them; they are huge (N²), so the back-and-forth wastes memory bandwidth. FlashAttention tiles the computation and never materialises the full N × N matrix in HBM, fusing the operations in SRAM with running softmax statistics. It is <strong>EXACT</strong> (identical output, no approximation) and primarily reduces <strong>memory access</strong> (IO between HBM and SRAM), <strong>not FLOPs</strong> — the total floating-point operations are the same.</p></div>
+<div class="card"><h4><span class="k">Regular 2 · Q6 — [1 + 2 + 1]</span></h4>
+<p>GQA and MLA both target the same bottleneck. (a) Name it. (b) One line each on how each addresses it. (c) One architecture that uses MLA.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
+<p><strong>(a)</strong> The <strong>KV-cache memory (and the bandwidth needed to read it) during autoregressive decoding</strong> — the cache grows with sequence length, batch size and number of heads. <strong>(b) GQA:</strong> query heads are grouped and each group shares one set of K,V heads, so fewer K,V vectors are stored and read (e.g. 8 heads → 2 KV groups = 4× smaller). <strong>MLA:</strong> the hidden state is compressed into a small latent vector \( c_{KV} \) per token; only the latent is cached and K and V are reconstructed on demand with learned up-projections (≈ 10× smaller than MHA). <strong>(c)</strong> <strong>DeepSeek-V2 / V3</strong> (also Kimi K2, GLM-5, Sarvam-105B).</p></div>
+
+<h2 id="pp5">The KV-cache numerical deck, and Ma'am's sample Q4 and Q5</h2>
+<div class="card green"><h4><span class="k">The numerical deck</span></h4>
+<p>Fully worked in section 2: prefill stores \( k_1=(1,1),v_1=(2,0),k_2=(0,1),v_2=(1,1) \); decode step computes only \( q_3=(1,1),k_3=(1,2),v_3=(3,1) \); scores (2,1,3) → weights (0.24, 0.09, 0.67) → output (2.58, 0.76). The comparison table (compute grows linearly without cache vs constant with it; VRAM grows linearly with the cache; bottleneck compute vs memory bandwidth) is the exam-style conclusion.</p></div>
+<div class="card green"><h4><span class="k">Her model answers (CS-8 Q4 and Q5)</span></h4>
+<p><strong>Q4 — why prefill is compute-bound and decode memory-bandwidth-bound on the same model and GPU:</strong> <em>Prefill</em> processes the entire input prompt (many tokens) in one forward pass via parallel matmul; the weights are streamed from VRAM once, but the arithmetic done with them scales with the number of tokens, so compute is high relative to weight movement and arithmetic is the bottleneck. <em>Decode</em> processes only <strong>one</strong> new token per forward pass, yet the <strong>same full weights</strong> must be streamed from VRAM at every step; the arithmetic for one token finishes quickly and the compute units idle waiting for the next stream, so data movement dominates. <strong>Q5 — static allocation causing OOM despite free memory:</strong> <em>internal fragmentation</em> (a block pre-allocated for 4,096 tokens, a request using 500, the remaining 3,596 reserved but unusable by others) and <em>external fragmentation</em> (requests of varied lengths finish at different times and leave small scattered free pockets; the total may suffice but no single contiguous block fits a new maximum-length allocation, so it is rejected with OOM). Use the exact jargon.</p></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [4] A 70B model in FP16 generates 300 tokens. (a) Weights in GB. (b) Streaming passes. (c) Total data moved. (d) The same in INT4.</summary>
+<div class="answer"><p>(a) 70 × 2 = 140 GB. (b) 300. (c) 300 × 140 = 42,000 GB = 42 TB. (d) INT4: 70 × 0.5 = 35 GB; 300 × 35 = 10,500 GB (4× less).</p></div></details>
+
+<details class="collapsible"><summary>P2 [5] KV cache. A model has 32 layers, 32 KV heads of dimension 128, FP16 (2 bytes). (a) Bytes per token. (b) Cache for one request of 4,096 tokens. (c) For 8 concurrent requests. (d) The same model with GQA using 8 KV heads.</summary>
+<div class="answer"><p>(a) \( 2\times32\times32\times128\times2=524{,}288 \) B = 0.5 MiB per token. (b) \( 4096\times0.5\ \text{MiB}=2{,}048 \) MiB = <strong>2.0 GiB</strong>. (c) 8 × 2 = <strong>16 GiB</strong> (the weights, ≈ 13 GiB for 7B FP16, are extra). (d) 8/32 = ¼ → 0.5 GiB per request, 4 GiB for 8 requests.</p></div></details>
+
+<details class="collapsible"><summary>P3 [4] Without a KV cache, how many K,V projections are computed for n = 100 generated tokens? With a cache? Which resource does the cache cost?</summary>
+<div class="answer"><p>Without: \( 1+2+\dots+100=5{,}050 \) (≈ n²/2). With: 100. The cache costs <strong>GPU memory</strong> (grows linearly with sequence length and batch size) and means decode reads the cache from VRAM each step.</p></div></details>
+
+<details class="collapsible"><summary>P4 [5] Speculative decoding, K = 4 drafts. (a) The target accepts the first 3 drafts and rejects the 4th. How many tokens come out of that single target pass? (b) All 4 are accepted. (c) Drafted token with p = 0.30, q = 0.60: reject probability? (d) With p = 0.5, q = 0.2?</summary>
+<div class="answer"><p>(a) 3 accepted + 1 resampled replacement = <strong>4</strong> tokens. (b) 4 accepted + 1 extra token from the target's pass = <strong>5</strong>. (c) \( 1-0.30/0.60=0.50 \). (d) q ≤ p → accepted for certain (reject probability 0).</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] p over {A, B, C} = (0.5, 0.3, 0.2); draft q = (0.2, 0.6, 0.2). The draft sampled B and it was rejected. Compute the replacement distribution \( p' \).</summary>
+<div class="answer"><p>\( \max(0,p-q)=(0.3,\,0,\,0) \); sum 0.3 → \( p'=(1,0,0) \): the replacement is certainly A (the only token the target wanted more than the draft offered).</p></div></details>
+
+<details class="collapsible"><summary>P6 [5] Fragmentation. A request using 350 tokens reserved 2,048. (a) Internal waste. (b) With 16-token blocks, blocks used and waste. (c) Free gaps are 500, 300, 400; a request needs 1,000: static vs paged?</summary>
+<div class="answer"><p>(a) 2,048 − 350 = 1,698 wasted (82.9%). (b) ⌈350/16⌉ = 22 blocks = 352 slots; waste = 2 tokens. (c) Static contiguous: total free 1,200 ≥ 1,000 but the largest gap is 500 → rejected (external fragmentation). Paged: 1,000 tokens need ⌈1000/16⌉ = 63 blocks, which can come from any free blocks, so it fits if 63 blocks are free in total (1,200 tokens ≈ 75 blocks).</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] FlashAttention. N = 16,384, FP16. (a) Entries in one N × N score matrix. (b) Its size per head per layer. (c) Which part does FlashAttention avoid writing? (d) Does it change FLOPs?</summary>
+<div class="answer"><p>(a) 16,384² = 268,435,456. (b) × 2 bytes = 536,870,912 B = 512 MiB (and A is another 512 MiB). (c) Both S and A (the N × N matrices) in HBM; they stay in SRAM as blocks. (d) No — same FLOPs, exact output, less memory traffic.</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] A chatbot has many users, short answers, and sudden OOMs although "free memory looks fine". Diagnose and fix.</summary>
+<div class="answer"><p>Static contiguous KV allocation sized for the maximum context → internal fragmentation (reserved but unused) and external fragmentation (scattered gaps). Fix: <strong>PagedAttention</strong> (fixed-size blocks from a shared pool + block table; vLLM), and optionally GQA/MLA to shrink the per-token cache, and a sensible max length.</p></div></details>
+
+<details class="collapsible"><summary>P9 [5] Choose the technique and say what it saves: (a) 12k-token prompt OOMs from the attention score matrix; (b) decode is slow because of billions of weights per token; (c) too many concurrent users run out of KV memory; (d) a long-context model's KV cache is huge per token; (e) you need exact output at 2,000 tokens.</summary>
+<div class="answer"><ul><li>(a) <strong>FlashAttention</strong> — attention memory \( O(N^2)\to O(N) \), exact.</li><li>(b) <strong>Speculative decoding</strong> (fewer big-model passes) and weight quantization (smaller weights to stream; not examined in detail).</li><li>(c) <strong>PagedAttention</strong> — block allocation, less fragmentation, more concurrent requests.</li><li>(d) <strong>GQA / MLA</strong> — fewer or compressed K,V per token.</li><li>(e) <strong>Exact attention</strong> (standard softmax or FlashAttention); avoid sparse/sliding-window/linear.</li></ul></div></details>
+
+<details class="collapsible"><summary>P10 [5] True or false, with a one-line reason: (a) Q is cached. (b) FlashAttention approximates attention. (c) GQA reduces the number of query heads. (d) Prefill is memory-bandwidth-bound. (e) Speculative decoding changes the target model's output distribution.</summary>
+<div class="answer"><p>(a) False — only K and V are reused; past queries are never needed again. (b) False — exact; it only reorders the computation in tiles. (c) False — it reduces the number of K,V heads, query heads stay. (d) False — prefill is compute-bound; decode is memory-bandwidth-bound. (e) False — the accept/reject and resampling rule preserves the target distribution; it only saves target passes.</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Two phases"</strong></td><td>Prefill: whole prompt, one pass, parallel, compute-bound, KV cache empty → N sets. Decode: one token/step, serial, memory-bandwidth-bound, cache fully built → +1 set per step (M sets).</td></tr>
+<tr><td><strong>"Why decode is memory-bound"</strong></td><td>All weights streamed from VRAM for every token; one token's arithmetic is tiny; compute units idle waiting for data (passes = tokens; size = params × bytes).</td></tr>
+<tr><td><strong>"Weights streamed N times — so what?"</strong></td><td>Quantization: lighter weights per pass; KV cache: no recomputation; speculative decoding: fewer big-model passes.</td></tr>
+<tr><td><strong>"KV cache"</strong></td><td>Cache K,V (not Q) per layer; compute n², with cache n; memory grows linearly with length and batch; training has none; reduced by GQA/MLA/PagedAttention.</td></tr>
+<tr><td><strong>"Fragmentation"</strong></td><td>Internal (reserved but unused inside a block) and external (free memory scattered in non-contiguous gaps); PagedAttention: fixed blocks + per-request block table.</td></tr>
+<tr><td><strong>"FlashAttention"</strong></td><td>IO-aware tiling in SRAM with online softmax; never writes N×N S and A to HBM; exact; saves memory traffic (not FLOPs); O(N²)→O(N) memory; doesn't shrink KV cache.</td></tr>
+<tr><td><strong>"GQA / MLA"</strong></td><td>Same bottleneck (KV cache in decode); GQA shares K,V across query-head groups; MLA caches a compressed latent and rebuilds K,V; MLA example: DeepSeek-V3.</td></tr>
+<tr><td><strong>"Speculative decoding"</strong></td><td>Draft proposes K, target verifies all K in one pass; accept if q ≤ p, else with prob p/q; on reject resample from norm(max(0, p − q)) and discard the rest.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">One page</span>
+  $$ \text{weights}=N_{\text{params}}\times\text{bytes},\quad \text{passes}=\text{tokens generated},\quad \text{KV per token}=2\cdot L\cdot n_{kv}\cdot d_h\cdot\text{bytes},\quad P(\text{reject})=1-\tfrac{p(x)}{q(x)}\ (q>p),\quad p'=\tfrac{\max(0,p-q)}{Z} $$
+  <p>Prefill compute-bound · decode memory-bound · cache K,V not Q · FlashAttention exact, saves HBM traffic · PagedAttention blocks + block table · GQA/MLA shrink the cache.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Technique</th><th>Attacks</th><th>Exact?</th><th>Key phrase</th></tr></thead>
+<tbody>
+<tr><td>KV cache</td><td>Recomputation (compute)</td><td>Yes</td><td>cache K,V; quadratic compute → linear memory</td></tr>
+<tr><td>Speculative decoding</td><td>Number of big-model passes (bandwidth)</td><td>Same distribution</td><td>draft K, verify in one pass, p/q rule</td></tr>
+<tr><td>PagedAttention</td><td>Fragmentation of KV memory</td><td>Yes</td><td>blocks + block table (OS paging)</td></tr>
+<tr><td>FlashAttention</td><td>HBM traffic of S and A</td><td>Yes</td><td>tiles in SRAM, online softmax</td></tr>
+<tr><td>GQA / MQA</td><td>KV-cache size</td><td>Exact per model</td><td>share K,V heads across groups</td></tr>
+<tr><td>MLA</td><td>KV-cache size</td><td>—</td><td>cache latent c_KV, rebuild K,V</td></tr>
+<tr><td>Not examined</td><td colspan="3">Quantization and distillation details; MLA algebra (slides 48–54); the KV-cache calculator formula to memorise</td></tr>
+</tbody></table></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. How many times are the weights streamed to generate 500 tokens?</summary><div class="answer">500 — once per generated token.</div></details>
+<details class="collapsible"><summary>2. Why is Q not cached?</summary><div class="answer">Only the newest query is needed at each step; past queries are never used again.</div></details>
+<details class="collapsible"><summary>3. Internal vs external fragmentation in one line each?</summary><div class="answer">Internal: reserved but unused space inside an allocation. External: free memory split into non-contiguous gaps too small to use.</div></details>
+<details class="collapsible"><summary>4. Does FlashAttention reduce FLOPs?</summary><div class="answer">No — same FLOPs, exact output; it reduces HBM memory traffic.</div></details>
+<details class="collapsible"><summary>5. Which bottleneck do GQA and MLA share?</summary><div class="answer">The KV-cache memory (and bandwidth) in decode.</div></details>
+
+<p style="margin-top:2rem"><a href="zg536-m5-inference.html">← M5 Inference</a> · <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> · That completes the six module workbooks. Next: revise with the sample Q&amp;A and a timed past paper.</p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG536 Module 6 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  function parse(id){return $(id).value.trim().split(/\n+/).map(function(l){return l.trim().split(/[\s,]+/).map(Number);});}
+  function ok(M){return M.length>0&&M.every(function(r){return r.length===M[0].length&&r.every(isFinite);});}
+  function mm(A,B){return A.map(function(r){return B[0].map(function(_,j){return r.reduce(function(s,v,k){return s+v*B[k][j];},0);});});}
+  function T(A){return A[0].map(function(_,j){return A.map(function(r){return r[j];});});}
+  function smx(r){var m=Math.max.apply(null,r),e=r.map(function(v){return Math.exp(v-m);}),s=e.reduce(function(a,b){return a+b;},0);return e.map(function(v){return v/s;});}
+  function show(v,d){return '['+v.map(function(x){return x.toFixed(d===undefined?2:d);}).join(', ')+']';}
+  /* weight streaming */
+  function ws(){
+    var P=+$('ws-p').value,b=+$('ws-b').value,t=+$('ws-t').value,bw=+$('ws-bw').value,o=$('ws-out');o.style.whiteSpace='pre';
+    var gb=P*b,tot=gb*t;
+    o.textContent='Weights = '+fmt(P,0)+'B × '+b+' bytes = '+fmt(gb,1)+' GB\nStreaming passes during decode = tokens generated = '+fmt(t,0)+'\nData moved = '+fmt(t,0)+' × '+fmt(gb,1)+' GB = '+fmt(tot,0)+' GB ('+fmt(tot/1000,1)+' TB)\nRough lower bound on time per token = '+fmt(gb,1)+' GB ÷ '+fmt(bw,0)+' GB/s = '+fmt(1000*gb/bw,1)+' ms  → '+fmt(1000*gb/bw*t/1000,1)+' s for the whole answer\nVs FP16 weights: '+fmt(gb/(P*2),2)+'× the size';
+  }
+  ['ws-p','ws-b','ws-t','ws-bw'].forEach(function(x){$(x).addEventListener('input',ws);});
+  function wset(p,b,t){$('ws-p').value=p;$('ws-b').value=b;$('ws-t').value=t;ws();}
+  $('ws-e1').onclick=function(){wset(70,4,500);};$('ws-e2').onclick=function(){wset(13,2,250);};$('ws-e3').onclick=function(){wset(13,0.5,250);};
+  ws();
+  /* kv cache vs recompute */
+  function kc(){
+    var o=$('kc-out');o.style.whiteSpace='pre';
+    var X=parse('kc-x'),WQ=parse('kc-q'),WK=parse('kc-k'),WV=parse('kc-v');
+    if(!ok(X)||!ok(WQ)||!ok(WK)||!ok(WV)||X[0].length!==WQ.length||X[0].length!==WK.length||X[0].length!==WV.length){o.textContent='Check shapes: X is n×d and each W is d×d_k.';return;}
+    var sc=$('kc-sc').checked,dk=WQ[0].length,div=sc?Math.sqrt(dk):1,n=X.length;
+    var L=['Prefill: tokens 1..'+(n-1)+' → compute and store K,V'];
+    var Kc=[],Vc=[];
+    for(var i=0;i<n-1;i++){var x=[X[i]];Kc.push(mm(x,WK)[0]);Vc.push(mm(x,WV)[0]);L.push('  token '+(i+1)+': k = '+show(Kc[i],2)+', v = '+show(Vc[i],2));}
+    L.push('\nDecode step for token '+n+': pass ONLY the new token');
+    var x=[X[n-1]],q=mm(x,WQ)[0],k=mm(x,WK)[0],v=mm(x,WV)[0];
+    Kc.push(k);Vc.push(v);
+    L.push('  q = '+show(q,2)+', k = '+show(k,2)+', v = '+show(v,2)+'  (appended to the cache)');
+    var s=Kc.map(function(kk){return (q[0]*kk[0]+q.slice(1).reduce(function(a,qv,j){return a+qv*kk[j+1];},0))/div;});
+    var w=smx(s),out=Vc[0].map(function(_,j){return w.reduce(function(a,wi,i){return a+wi*Vc[i][j];},0);});
+    L.push('  scores q·Kᵀ'+(sc?' ÷√d_k':'')+' = '+show(s,2)+'\n  softmax = '+show(w,3)+'\n  output (with cache) = '+show(out,3));
+    var Q=mm(X,WQ),K=mm(X,WK),V=mm(X,WV),S=mm(Q,T(K)).map(function(r){return r.map(function(z){return z/div;});});
+    var last=smx(S[n-1]),full=V[0].map(function(_,j){return last.reduce(function(a,wi,i){return a+wi*V[i][j];},0);});
+    L.push('\nRecomputing everything for all '+n+' tokens, last row: '+show(full,3));
+    var same=full.every(function(z,j){return Math.abs(z-out[j])<1e-9;});
+    L.push(same?'→ identical. The cache saves work, not accuracy.':'→ differs (check inputs).');
+    L.push('K,V projections over '+n+' steps: with a cache '+n+' (one per token); without a cache 1+2+…+'+n+' = '+(n*(n+1)/2));
+    o.textContent=L.join('\n');
+  }
+  ['kc-x','kc-q','kc-k','kc-v','kc-sc'].forEach(function(x){$(x).addEventListener('input',kc);});kc();
+  /* kv size */
+  function kz(){
+    var l=+$('kz-l').value,h=+$('kz-h').value,d=+$('kz-d').value,b=+$('kz-b').value,s=+$('kz-s').value,n=+$('kz-n').value,o=$('kz-out');o.style.whiteSpace='pre';
+    var pt=2*l*h*d*b,req=pt*s,tot=req*n,G=1073741824;
+    o.textContent='Bytes per token = 2 × '+l+' layers × '+h+' KV heads × '+d+' × '+b+' bytes = '+fmt(pt,0)+' B ('+fmt(pt/1048576,3)+' MiB)\nPer request of '+fmt(s,0)+' tokens = '+fmt(req/G,2)+' GiB\nFor batch '+n+' = '+fmt(tot/G,2)+' GiB\n(Grows linearly with sequence length AND batch size; GQA/MLA reduce the KV-head term)';
+  }
+  ['kz-l','kz-h','kz-d','kz-b','kz-s','kz-n'].forEach(function(x){$(x).addEventListener('input',kz);});
+  function kset(l,h,d,b,s,n){$('kz-l').value=l;$('kz-h').value=h;$('kz-d').value=d;$('kz-b').value=b;$('kz-s').value=s;$('kz-n').value=n;kz();}
+  $('kz-e1').onclick=function(){kset(32,32,128,2,4096,1);};$('kz-e2').onclick=function(){kset(32,8,128,2,4096,1);};$('kz-e3').onclick=function(){kset(96,96,128,2,2048,1);};
+  kz();
+  /* speculative */
+  function sp(){
+    var T0=$('sp-t').value.split(',').map(function(s){return s.trim();}),P=$('sp-p').value.split(',').map(Number),Q=$('sp-q').value.split(',').map(Number),x=$('sp-x').value.trim(),u=+$('sp-u').value,o=$('sp-out');o.style.whiteSpace='pre';
+    if(T0.length!==P.length||T0.length!==Q.length){o.textContent='Give the same number of tokens, p and q.';return;}
+    var i=T0.indexOf(x);if(i<0){o.textContent='Drafted token must be in the list.';return;}
+    var L=['Drafted token "'+x+'": p (target) = '+P[i]+', q (draft) = '+Q[i]];
+    if(Q[i]<=P[i]){L.push('q ≤ p → ACCEPT, no coin needed.');}
+    else{var r=1-P[i]/Q[i];L.push('q > p → reject probability = 1 − p/q = 1 − '+P[i]+'/'+Q[i]+' = '+r.toFixed(3));L.push('u = '+u+(u<r?' < ':' ≥ ')+r.toFixed(3)+' → '+(u<r?'REJECT':'ACCEPT'));
+      if(u<r){var d=P.map(function(p,j){return Math.max(0,p-Q[j]);}),Z=d.reduce(function(a,b){return a+b;},0);L.push('\nResample from p′ = max(0, p − q) / Z, Z = '+Z.toFixed(3));T0.forEach(function(t,j){L.push('  '+t+': max(0, '+P[j]+' − '+Q[j]+') = '+d[j].toFixed(3)+' → p′ = '+(Z>0?(d[j]/Z).toFixed(3):'n/a'));});L.push('Then discard all later draft tokens.');}}
+    o.textContent=L.join('\n');
+  }
+  ['sp-t','sp-p','sp-q','sp-x','sp-u'].forEach(function(x){$(x).addEventListener('input',sp);});sp();
+  /* paging */
+  function pg(){
+    var m=+$('pg-m').value,u=+$('pg-u').value,gaps=$('pg-g').value.split(',').map(Number).filter(isFinite),need=+$('pg-n').value,b=+$('pg-b').value,o=$('pg-out');o.style.whiteSpace='pre';
+    var tot=gaps.reduce(function(a,c){return a+c;},0),mx=Math.max.apply(null,gaps),blocks=Math.ceil(need/b),usedB=Math.ceil(u/b);
+    o.textContent='Internal fragmentation (static): reserved '+fmt(m,0)+', used '+fmt(u,0)+' → wasted '+fmt(m-u,0)+' tokens ('+fmt(100*(m-u)/m,1)+'%)\n\nFree gaps: '+gaps.join(' + ')+' = '+fmt(tot,0)+' tokens free in total; largest contiguous gap = '+fmt(mx,0)+'\nNew request needs '+fmt(need,0)+' contiguous tokens → '+(mx>=need?'fits (a single gap is large enough)':(tot>=need?'REJECTED — external fragmentation: enough free in total but no single gap is large enough':'REJECTED — not enough free memory at all'))+'\n\nPagedAttention with block size '+b+':\n  the used '+fmt(u,0)+' tokens take ceil('+fmt(u,0)+'/'+b+') = '+usedB+' blocks = '+fmt(usedB*b,0)+' slots → waste '+fmt(usedB*b-u,0)+' tokens (only the last block)\n  the new request needs ceil('+fmt(need,0)+'/'+b+') = '+blocks+' blocks, taken from ANY free blocks via the block table → '+(tot>=need?'fits (total free '+fmt(tot,0)+' ≥ '+fmt(need,0)+', no contiguity needed)':'does not fit (total free too small)');
+  }
+  ['pg-m','pg-u','pg-g','pg-n','pg-b'].forEach(function(x){$(x).addEventListener('input',pg);});pg();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
