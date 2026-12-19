@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG536 M2 — LLM Pre-training Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG536 · LLMs for GenAI · Mid-Sem · Module 2 — Pre-training (Session 2)</div>
+      <h1>LLM Pre-training — the Exam Workbook</h1>
+      <div class="sub">Self-supervised objectives, the data pipeline, scaling laws (Kaplan vs Chinchilla), domain adaptation and continued pre-training, catastrophic forgetting, and the base model. Built from CS-2 (28 slides), the Session-2 recording, Webinar-1 notebooks 2–5, Ma'am's CS-8 sample Q&amp;A and the three EC-2 papers.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> → <strong>M2 Pre-training</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#obj">1 · Self-supervised objectives</a>
+<a href="#lab-ppl">&nbsp;&nbsp;Loss and perplexity lab</a>
+<a href="#data">2 · The data pipeline</a>
+<a href="#lab-pack">&nbsp;&nbsp;Packing lab</a>
+<a href="#mix">3 · Mixture, curriculum, annealing</a>
+<a href="#scale">4 · Scaling laws</a>
+<a href="#lab-scale">&nbsp;&nbsp;Scaling lab</a>
+<a href="#dom">5 · Domain adaptation and CPT</a>
+<a href="#forget">6 · Catastrophic forgetting</a>
+<a href="#lab-lr">&nbsp;&nbsp;LR schedule lab</a>
+<a href="#recipes">7 · Recipes, cost, emergence, base model</a>
+<a href="#nb">8 · Webinar notebooks</a>
+<h4>Exam practice</h4>
+<a href="#pp1">Regular Set 1 · Q2</a>
+<a href="#pp2">Regular Set 2 · Q2</a>
+<a href="#pp3">Makeup · Q2</a>
+<a href="#pp4">Ma'am's sample · Q3</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flash">Self-check</a>
+<h4>Related</h4>
+<a href="zg536-m1-foundations.html">← M1 Foundations</a>
+<a href="zg536-midsem-plan.html">Mid-sem plan</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 2 is the <strong>"Q2" of your paper</strong>. In all three EC-2 papers it was a <strong>5-mark question on pre-training</strong>: continued pre-training vs training from scratch, why you mix in general data, catastrophic forgetting and how to reduce it (Regular sets), or the data pipeline — de-duplication, filtering, packing, model-as-judge, annealing (Makeup). Ma'am's own sample deck adds a numerical on <strong>Kaplan vs Chinchilla</strong>. Read the kids section, then the theory, play with the labs, then cover the answers and redo the four past-paper questions.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said in Session 2</span></h4>
+  <ul>
+    <li>On the frontier-model recipes (Llama 3 stages, Qwen3 stages): "<strong>From exam point of view, no, no, it's not needed. It's for your own knowledge</strong> — a very high level to understand how modern pre-training works: in a staged way."</li>
+    <li>"<strong>Generally, the questions will come from the slides and the discussions that we do</strong>" and "<strong>I will not ask something from those research papers in detail.</strong>"</li>
+    <li>Teacher forcing, cross-entropy and perplexity: "<em>this is just a recap for you what you have already done</em>" — know the formulas.</li>
+    <li>On catastrophic forgetting: "<em>this phenomenon is important during fine-tuning and during continued pre-training</em>" — it is exam-grade (Q2 in both Regular sets).</li>
+    <li>Why mix general data in CPT? "<em>It will mug up all the finance tokens … and forget simple general questions. That is catastrophic forgetting</em>" — this is the model answer to Regular Q2(b).</li>
+    <li>Sample papers and sample questions were uploaded — the CS-8 deck (Kaplan vs Chinchilla, Q3) is the one for this module.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — Sending a robot to library school</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>A robot reads every book and plays "guess the missing word"</h4>
+  <ul>
+    <li><strong>Pre-training = the robot reads a giant library.</strong> Nobody has to tell it the right answers, because the book <em>contains</em> the answers: hide the next word, let the robot guess, then peek and compare. That is <strong>self-supervised learning</strong>: the text labels itself. The guessing game is called a <em>pretext task</em>; it isn't the goal, but to win it the robot has to learn grammar, facts and meaning. Every word in every book is a free practice question, so you can have <em>trillions</em> of them.</li>
+    <li><strong>Two games.</strong> <em>Fill-in-the-blank</em> (hide ~15% of words, look both ways to guess them) = <strong>MLM</strong>, used by encoder models like BERT. <em>Finish-the-sentence</em> (read left to right, guess the next word) = <strong>CLM</strong>, used by GPT/Llama. Modern chatbots use finish-the-sentence because that directly teaches writing.</li>
+    <li><strong>Teacher forcing = the teacher keeps you on track while you practise.</strong> During practice the robot is always shown the <em>true</em> previous words, not its own guesses — and all the guesses for a whole page are checked in one go.</li>
+    <li><strong>Loss and perplexity = the score card.</strong> Loss is how surprised the robot is by the true next word (lower is better). Perplexity is the same idea in friendlier units: "<em>I was about as unsure as choosing between 8 equally likely words</em>".</li>
+    <li><strong>Cleaning the library = the data pipeline.</strong> Raw internet text is messy: <em>filter</em> out junk and spam, <em>de-duplicate</em> (the same paragraph on 50 websites would be memorised, not learned), <em>remove personal details</em>, then cut into tokens and <em>pack</em> them like a suitcase with no empty space.</li>
+    <li><strong>Mixture and curriculum = a timetable.</strong> How many maths books vs story books (the <em>mixture</em>), and which come first (the <em>curriculum</em>: easy general books first, harder special ones later). <strong>Annealing</strong> = in the last days you revise only the very best notes while slowing your learning speed to zero, so those notes stick.</li>
+    <li><strong>Scaling laws = how big a brain and how many books?</strong> With a fixed budget you can buy a bigger brain or more books. Old advice (Kaplan): put most money into the brain. Better advice (Chinchilla): <em>grow brain and books equally</em> — about <strong>20 books' worth of words for every brain cell</strong> (20 tokens per parameter).</li>
+    <li><strong>Continued pre-training (CPT) = a good student takes a finance course.</strong> Instead of raising a new robot from baby, take one that has already read the library and let it read finance books too — far cheaper. <strong>Catastrophic forgetting = cramming for one exam makes you forget the other subjects.</strong> The fix: keep revising a little of the old material (<em>replay / data mixing</em>), take smaller steps (<em>lower learning rate</em>), start slow and speed up again (<em>re-warm up and decay</em>), or only add a few new "sticky notes" and leave the old brain frozen (<em>LoRA</em>).</li>
+    <li><strong>Base model vs instruct model.</strong> After pre-training you have a <em>base model</em>: a brilliant sentence-finisher. Ask "What is the capital of France?" and it may continue with "What is the capital of Germany? What is the capital of Italy?…" like a quiz list. The <em>instruct</em> model, after extra training, answers "Paris." That extra training is fine-tuning (Module 3).</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>Packing a suitcase</h4>
+  <p>The context window is 2,048 tokens. Four documents have 300, 700, 1,200 and 100 tokens — <strong>2,300 real tokens</strong> in total. <em>Without packing</em> each document is padded to 2,048 → 4 × 2,048 = 8,192 slots, of which only 2,300 are real: <strong>28% useful</strong>, 72% wasted on padding. <em>With packing</em> the documents are glued one after another with an end-of-document token (<code>doc1 &lt;eos&gt; doc2 &lt;eos&gt; …</code>) and cut into 2,048-token blocks: 2,300 tokens fill one full block and 252 tokens of a second, so only about 4,096 slots are used — <strong>56% useful</strong> here, and close to 100% on a real corpus with millions of documents. Same data, half the compute.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Paper</th><th>Question (5 marks)</th><th>Skill</th></tr></thead>
+<tbody>
+<tr><td>Regular Set 1 · Q2 (1.5+2+1.5)</td><td>Finance LLM: 8B from scratch on 52B tokens vs CPT from Llama 3 8B on 52B finance + 18B general tokens. Define CPT and contrast with retraining on \( D_1\cup D_2 \), one advantage; why add 18B general tokens (failure mode); three <em>other</em> forgetting mitigations</td><td>CPT, forgetting, mitigations</td></tr>
+<tr><td>Regular Set 2 · Q2 (1.5+2+1.5)</td><td>Legal LLM: Gemma 2 9B + CPT on 40B legal + 10B general tokens. Define regular pre-training / CPT / retraining on \( D_1\cup D_2 \); two <em>learning-rate</em> mitigations; define self-supervised learning and why labels are not needed</td><td>Definitions, LR techniques, self-supervision</td></tr>
+<tr><td>Makeup · Q2 (3+1+1)</td><td>5 TB web crawl for a 7B model: describe de-duplication, data filtering/selection, data packing; Llama 3 "model-as-a-judge" curation; data annealing</td><td>Data pipeline</td></tr>
+<tr><td>Ma'am's sample · Q3</td><td>Kaplan vs Chinchilla: what 10× compute means for model vs data; Chinchilla's revised recommendation; compute-optimal tokens for 8B (20 tokens/param); Llama 3 8B ratio to Chinchilla and why modern practice over-trains; test-time compute</td><td>Scaling-law numerics</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p><strong>CPT</strong> = start from existing pre-trained weights, keep pre-training on new-domain data (cheaper); <strong>from scratch on \( D_1\cup D_2 \)</strong> = random weights, all data together (very expensive). <strong>Why mix general data</strong> → prevents <strong>catastrophic forgetting</strong>. <strong>Mitigations:</strong> replay/data mixing, lower LR, LR warm-up (re-warm + decay), EWC, LoRA/PEFT. <strong>Scaling laws:</strong> \( C\approx 6ND \); Kaplan 10× compute → ≈5× model, ≈2× data; Chinchilla → ≈3.1× each, ≈20 tokens per parameter.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="obj">1 · Self-supervised pre-training objectives (slides 4–7)</h2>
+<ul>
+  <li><strong>Self-supervised learning:</strong> the model learns by reading vast text and predicting hidden parts of it; <strong>no human labels</strong> — the label is taken from the text itself (GPT: the next token; BERT: a masked token). These made-up tasks are <strong>pretext tasks</strong>: not the goal, but they force the model to learn grammar, facts and meaning. Every token is a free training example, so it scales to trillions of tokens.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Family</th><th>Model</th><th>Objective</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Encoder-only</td><td>BERT (2018)</td><td><strong>Masked LM (MLM)</strong></td><td>Hide ~15% of tokens; predict them using context on <em>both</em> sides</td></tr>
+<tr><td>Encoder-decoder</td><td>T5 (2019)</td><td><strong>Span corruption</strong> (denoising)</td><td>Replace spans with sentinels <code>&lt;X&gt;, &lt;Y&gt;</code>; the decoder generates the missing spans</td></tr>
+<tr><td>Decoder-only</td><td>GPT-2/3, Llama 3, Qwen3, DeepSeek-V3</td><td><strong>Causal LM (CLM)</strong></td><td>Predict the next token from previous ones only (left to right)</td></tr>
+</tbody></table></div>
+<p><strong>Modern LLMs use CLM</strong> because next-token prediction trains <em>generation</em> directly, which MLM does not.</p>
+<h3>How training works (slide 7)</h3>
+<ul>
+  <li><strong>Teacher forcing:</strong> at each position the input is the <em>true</em> previous token, not the model's own guess (unlike generation).</li>
+  <li><strong>All positions in parallel:</strong> one forward pass computes every position's loss; the causal mask stops each token seeing the future.</li>
+  <li><strong>Updates everything:</strong> the loss is back-propagated through all weights, including the embeddings.</li>
+</ul>
+<p>$$ L=-\frac1T\sum_{t}\log P(w_{t+1}\mid w_{\le t}),\qquad \text{Perplexity}=e^{L} $$
+Lower perplexity = better next-token prediction. <strong>Scale:</strong> Llama 3 was pre-trained on ~15T tokens.</p>
+<div class="card green">
+  <h4><span class="k">Worked example</span> <span class="pill">my addition</span></h4>
+  <p>(1) A model whose average loss is \( L=2.0 \) nats has perplexity \( e^{2}=7.39 \). (2) A <em>randomly initialised</em> model over a 49,152-token vocabulary assigns \( 1/49152 \) to everything, so its starting loss is \( \ln 49152=10.80 \) and its perplexity equals the vocabulary size, 49,152. That is why a training curve starts near 10.8 and falls. (3) Probability the model gave the true next token: 0.25 → loss for that token \( -\ln0.25=1.386 \).</p>
+</div>
+<div class="lab" id="lab-ppl">
+  <span class="k">Calculator · loss ↔ perplexity</span>
+  <label>Average loss L (nats) <input type="number" id="pp-l" value="2.0" step="0.1" style="width:5rem"></label>
+  <label>Vocabulary size <input type="number" id="pp-v" value="49152" style="width:7rem"></label>
+  <label>Probability given to the true token <input type="number" id="pp-p" value="0.25" step="0.01" style="width:5rem"></label>
+  <div class="out" id="pp-out"></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="data">2 · Pre-training data and the data pipeline (slides 9–11)</h2>
+<p><strong>Corpora (slide 10):</strong> web crawl (Common Crawl), code (GitHub; The Stack v2), books, papers (arXiv), Wikipedia. Open corpora today: <strong>FineWeb</strong> (15T tokens), <strong>RedPajama-V2</strong> (30T), <strong>Dolma</strong> (3T, OLMo), <strong>The Stack v2</strong> (code). <em>Raw web text is mostly noise — each stage removes something before the model sees it.</em></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Stage</th><th>What it does</th><th>How</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · Filter / select</strong></td><td>Drop low-quality, spam, gibberish, boilerplate, wrong-language text; keep high-quality content</td><td><strong>Heuristics</strong> (cheap): language ID, length, block lists, repetition rules. <strong>Classifier:</strong> train a small model on high-quality text and keep what scores well</td><td>Quality in → quality out; saves compute</td></tr>
+<tr><td><strong>2 · De-duplicate</strong></td><td>Drop repeated sentences, repeated paragraphs and near-copy documents</td><td>n-gram / <strong>MinHash</strong> overlap between documents; also removes intra-document repetition</td><td>Repeated text is <strong>memorised</strong>; wastes compute on the same tokens (no new learning); prevents <strong>test-set contamination</strong> (benchmark text in training inflates scores)</td></tr>
+<tr><td><strong>3 · Remove PII</strong></td><td>Mask names, emails, phone numbers, IDs</td><td>Pattern/NER-based masking (Alice → [Somebody]; abc@x.com → [EMAIL])</td><td>Privacy and safety</td></tr>
+<tr><td><strong>4 · Tokenize + pack</strong></td><td>Byte-level BPE, then pack documents into full context windows</td><td><code>doc1 &lt;eos&gt; doc2 &lt;eos&gt; doc3 …</code> cut into fixed-length blocks</td><td>No wasted padding → maximum GPU throughput</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Data packing</strong> (Ma'am): documents have different lengths (100 vs 1,000 tokens) but the model processes a fixed window; padding wastes compute, so different documents are packed together separated by end-of-document tokens. <em>In the webinar notebook the tokenised documents are wrapped in BOS/EOS markers and concatenated into fixed-length blocks; datasets are also <strong>sharded</strong> for parallel workers.</em></li>
+  <li><strong>Model-as-a-judge data curation (Llama 3, slide 22):</strong> web data → clean, de-duplicate, safety-filter (heuristics) → <strong>Llama 2 labels a sample</strong> of documents as high or low quality → train <strong>cheap classifiers</strong> on those labels (<strong>fastText</strong> = fast; <strong>DistilRoBERTa</strong> = better) → the classifiers score the <em>entire</em> web corpus → keep the high-quality data. <em>Why a judge model:</em> running Llama 2 over trillions of tokens is far too costly, so it labels a sample and small classifiers do the bulk scoring.</li>
+</ul>
+<div class="lab" id="lab-pack">
+  <span class="k">Calculator · padding vs packing</span>
+  <label>Context window <input type="number" id="pk-w" value="2048" style="width:6rem"></label>
+  <label>Document lengths (comma separated) <input type="text" id="pk-d" value="300, 700, 1200, 100" size="30"></label>
+  <div class="out" id="pk-out"></div>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="mix">3 · Data mixture, curriculum and annealing (slide 12, 22)</h2>
+<ul>
+  <li><strong>Data mixture:</strong> what <em>proportion</em> of each source (web, code, math, books…) to use — e.g. more code to improve coding.</li>
+  <li><strong>Data curriculum:</strong> how the mixture <em>changes</em> over stages — start with easy, general data, then add harder or specialised data (math, code, long documents). Modern pre-training is <strong>staged</strong>, not one random pool.</li>
+  <li><strong>Data annealing:</strong> in the <strong>final stage</strong>, <em>train on a small ultra-high-quality subset (math, code, upsampled) while decaying the learning rate to near zero.</em> The last data seen at low LR shapes the final weights. <strong>Llama 3 result:</strong> 8B improved notably on GSM8K and MATH; gains on 405B were negligible (bigger models already learn well from the general mix). <em>Upsampling</em> = repeating or synthesising more examples of scarce high-quality data.</li>
+  <li><strong>Long context as a curriculum:</strong> Llama 3 raised context from 8K to 128K in six steps using ~800B tokens.</li>
+</ul>
+<div class="card">
+  <h4><span class="k">Llama 3 in three stages (high level — not examined in detail)</span></h4>
+  <p><strong>1 · Initial pre-training:</strong> ~15.6T tokens at 8K context; batch size grows 4M → 8M → 16M tokens (small batches early for stability, large later for efficiency). <strong>2 · Long-context:</strong> 8K → 128K in six steps. <strong>3 · Annealing:</strong> final 40M tokens, LR → 0, upsampled math and code. <em>Qwen3:</em> S1 general (30T+ tokens, 4K context, 119 languages) → S2 reasoning (~5T more, STEM/code/synthetic) → S3 long context (up to 32K); 36T tokens in total, with every document tagged by domain, educational value and safety to tune the mix.</p>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="scale">4 · Scaling laws (slides 13–16)</h2>
+<p><strong>The problem:</strong> a large run costs millions and happens once. You must choose <strong>N</strong> (parameters) and <strong>D</strong> (training tokens) beforehand. Both cost compute:</p>
+<p>$$ C\approx 6\,N\,D\ \text{FLOPs (dense Transformer, rough estimate)} $$
+A fixed budget means a bigger model gets less data and vice versa. <strong>Scaling law:</strong> loss falls <em>smoothly and predictably</em> as N, D or C grows (a straight line on a log scale). Train cheap small models, fit the curve, extrapolate, then lock the recipe. <em>Predictions are estimates, not guarantees.</em> (Meta used small-model scaling laws to choose Llama 3's data mixture.)</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Kaplan et al. (2020)</th><th>Chinchilla (Hoffmann et al., 2022)</th></tr></thead>
+<tbody>
+<tr><td>Conclusion</td><td><strong>Model size matters most</strong>; depth vs width barely matters</td><td>Scale <strong>model and data equally</strong></td></tr>
+<tr><td>10× compute</td><td>≈ <strong>5×</strong> bigger model, only ≈ <strong>2×</strong> more data</td><td>≈ <strong>3.2×</strong> model and ≈ <strong>3.2×</strong> data (3.16 × 3.16 ≈ 10)</td></tr>
+<tr><td>Rule of thumb</td><td>—</td><td><strong>≈ 20 tokens per parameter</strong> is compute-optimal (cheapest route to a given loss)</td></tr>
+<tr><td>Consequence</td><td>Huge models on little data: GPT-3 = 175B params on 300B tokens ≈ 1.7 tokens/param</td><td>Existing large models were <strong>undertrained</strong>: Chinchilla 70B (same compute as Gopher 280B) beat Gopher, GPT-3 and MT-NLG. Tokens/param: GPT-3 ≈ 1.7, Gopher ≈ 1.1, MT-NLG ≈ 0.5, Chinchilla = 20</td></tr>
+</tbody></table></div>
+<p><strong>Counting parameters (Kaplan slide):</strong> each layer has about \( 12d^2 \) weights (attention \( 4d^2 \) + FFN \( 8d^2 \)), so \( N\approx12\,L\,d^2 \). GPT-3: \( 12\times96\times12288^2\approx174\text{–}175\text{B} \). In Kaplan's laws the loss follows power laws \( L\propto N^{-\alpha} \) with small \( \alpha\approx0.05\text{–}0.1 \) → <em>returns diminish but are predictable</em>.</p>
+<div class="card">
+  <h4><span class="k">Scaling laws today (slide 16)</span></h4>
+  <ul>
+    <li><strong>Over-training:</strong> modern practice trains <em>well beyond</em> 20 tokens/param — <strong>Llama 3 8B saw ~15T tokens ≈ 1,900 tokens per parameter</strong> (≈ 94× the Chinchilla-optimal 160B). Why: a smaller model trained longer is <strong>cheaper to serve</strong> (less memory, lower latency), so extra training compute is traded for inference savings at scale.</li>
+    <li><strong>Test-time compute:</strong> spending more compute at inference (thinking tokens, repeated attempts, chain-of-thought, search) raises accuracy roughly with log(compute) — o1, DeepSeek-R1.</li>
+    <li><strong>RL training compute</strong> (emerging): more RL steps on verifiable tasks (math, code) improve reasoning; DeepSeek-R1-Zero's response length grew during RL.</li>
+  </ul>
+</div>
+<div class="lab" id="lab-scale">
+  <span class="k">Calculator · scaling laws</span>
+  <label>Parameters N (billions) <input type="number" id="sc-n" value="8" step="1" style="width:6rem"></label>
+  <label>Actual training tokens D (billions) <input type="number" id="sc-d" value="15000" style="width:8rem"></label>
+  <label>Compute multiplier (×) <input type="number" id="sc-k" value="10" style="width:5rem"></label>
+  <div><button id="sc-ex1">Llama 3 8B</button><button id="sc-ex2">GPT-3 175B / 300B</button><button id="sc-ex3">Llama 3.1 405B</button></div>
+  <div class="out" id="sc-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="dom">5 · Domain adaptation: three ways to get a domain LLM (slides 17–18)</h2>
+<p>Let \( D_1 \) = general pre-training data and \( D_2 \) = domain data (finance, medicine, law, code…).</p>
+<div class="table-scroll"><table>
+<thead><tr><th>#</th><th>Route</th><th>Weights</th><th>Data</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Regular pre-training</strong></td><td>Random</td><td>\( D_1 \) only → a general model with no domain depth</td><td>High (but general)</td></tr>
+<tr><td>2</td><td><strong>Continued pre-training (CPT)</strong></td><td><strong>From an existing pre-trained checkpoint</strong></td><td>Keep pre-training on \( D_2 \) <em>mixed with some</em> \( D_1 \)</td><td><strong>Low; most common choice</strong></td></tr>
+<tr><td>3</td><td><strong>Domain pre-training from scratch</strong> (retraining on \( D_1\cup D_2 \))</td><td>Random</td><td>\( D_1 \) and \( D_2 \) together from the start</td><td><strong>Very expensive</strong>; needs a huge domain corpus</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>BloombergGPT (2023, from scratch)</th><th>FinLLaMA / Open-FinLLMs (2024, CPT)</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>none — random weights</td><td>Llama 3 8B (inherits general knowledge and reasoning)</td></tr>
+<tr><td>Size</td><td>50B parameters (chosen with Chinchilla laws to fit the available finance data)</td><td>8B</td></tr>
+<tr><td>Data</td><td>363B finance + 345B general tokens</td><td>52B finance + 18B general tokens (≈ 3 : 1)</td></tr>
+<tr><td>Note</td><td>Needs a large proprietary corpus and a big budget</td><td>Far fewer tokens than training from scratch; general data mixed in to prevent catastrophic forgetting</td></tr>
+</tbody></table></div>
+<p><strong>Takeaway:</strong> both mix general data with domain data so general skills are not lost. <strong>CPT is the practical default;</strong> from scratch only pays off with a huge domain corpus and budget. Webinar notebook 4 shows both initialisations in code: random init (gibberish before training) vs continued pre-training (load pre-trained weights — e.g. Code Llama = Llama 2 + code), plus <em>depth pruning</em> (removing middle layers of a pre-trained model to make a smaller starting model).</p>
+<div class="card green">
+  <h4><span class="k">Worked example</span>The data mix</h4>
+  <p>FinLLaMA: 52B finance + 18B general = 70B tokens. Shares: \( 52/70=74.3\% \) finance, \( 18/70=25.7\% \) general; ratio \( 52:18\approx2.9:1\approx3:1 \). The general share is the <em>replay</em> that protects old skills (slides suggest ~5% is often enough; FinLLaMA used ≈ 25%).</p>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="forget">6 · Catastrophic forgetting and how to reduce it (slides 19–20)</h2>
+<div class="card red">
+  <h4><span class="k">Definition</span></h4>
+  <p>When a trained network learns new data, the weight updates can <strong>overwrite what it learned before</strong>. The risk is highest when training continues on a <em>different distribution</em> (new domain, new task). <strong>LLM example:</strong> continue pre-training Llama 3 only on finance text → finance improves but general knowledge, coding and instruction-following drop. (It is the same family of problem as <em>overfitting</em> to the recent data — "it mugs up the finance tokens and forgets who the Prime Minister of India is".)</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Mitigation</th><th>How it helps (one line)</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><strong>Replay / data mixing</strong></td><td>Mix a share of the original general data into the new data so old skills keep being rehearsed</td><td>Most effective and standard; ~5% often enough; FinLLaMA used ≈ 25%</td></tr>
+<tr><td><strong>Lower learning rate</strong></td><td>Smaller weight updates per step, so weights important to old tasks change less</td><td>Higher LR learns the new domain faster but forgets more</td></tr>
+<tr><td><strong>LR warm-up (re-warm) and decay</strong></td><td>Ramp the LR up gradually at the start of CPT so the first updates (with fresh optimizer statistics) don't violently overwrite weights; then decay (cosine) to settle</td><td>"Recipe: repeat the original schedule — re-warm to the peak, re-decay — and add replay"</td></tr>
+<tr><td><strong>EWC</strong> (Elastic Weight Consolidation)</td><td>Adds a quadratic penalty to the loss that slows learning on weights identified as important for old tasks</td><td>From the mark scheme</td></tr>
+<tr><td><strong>LoRA / PEFT</strong></td><td>Freeze the base weights and train only small adapter matrices, so the original knowledge is preserved exactly</td><td>Forgets less but also learns less new knowledge; best for fine-tuning</td></tr>
+</tbody></table></div>
+<div class="card">
+  <h4><span class="k">The learning-rate schedule for CPT (slide 20)</span></h4>
+  <ul>
+    <li><strong>Classic pre-training schedule:</strong> <em>warm-up</em> (start small, ramp to the peak) → <em>cosine decay</em> (lower gradually so the model settles). At the <em>end</em> of pre-training the LR is ≈ 0.</li>
+    <li><strong>Why re-warm for CPT?</strong> With LR ≈ 0 the model can barely learn the new domain, so raise it again to a peak and re-decay.</li>
+    <li><strong>Trade-off:</strong> a higher peak LR learns the new domain faster but forgets more; <strong>replay offsets the forgetting</strong>. Re-warm + re-decay + replay together can match retraining from scratch at a fraction of the cost.</li>
+  </ul>
+</div>
+<div class="lab" id="lab-lr">
+  <span class="k">Picture · pre-training schedule, then CPT re-warm and re-decay</span>
+  <label>Peak LR for pre-training (relative) <input type="number" id="lr-p1" value="1" step="0.1" style="width:4rem"></label>
+  <label>Peak LR for CPT (relative) <input type="number" id="lr-p2" value="0.5" step="0.1" style="width:4rem"></label>
+  <div id="lr-svg" style="margin-top:0.4rem"></div>
+  <div class="out" id="lr-out"></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="recipes">7 · Recipes, cost, emergent abilities and the base model (slides 21–27)</h2>
+<p><em>Ma'am: the frontier-model details are "not needed for the exam; for your own knowledge". Know the ideas, not the numbers.</em></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Technique</th><th>Llama 3.1</th><th>Qwen3</th><th>Gemma 2</th><th>DeepSeek-V3</th></tr></thead>
+<tbody>
+<tr><td>Filtering (heuristics + model-based quality scoring)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Synthetic data</td><td>✓</td><td>✓</td><td>✗</td><td>in post-training</td></tr>
+<tr><td>Data mixing</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Long-context stage</td><td>✓</td><td>✓</td><td>✗</td><td>✓</td></tr>
+<tr><td>High-quality final stage (annealing)</td><td>✓</td><td>✓</td><td>✗</td><td>—</td></tr>
+<tr><td>Knowledge distillation</td><td>✗</td><td>post-training</td><td>✓ (2B/9B learn from a larger teacher)</td><td>post-training</td></tr>
+<tr><td>Training efficiency</td><td>—</td><td>—</td><td>—</td><td>MoE 671B (37B active), multi-token prediction, FP8</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Cost (slide 24):</strong> \( C\approx6ND \) with N = <em>active</em> parameters. Llama 3.1 405B: \( 6\times405\text{B}\times15.6\text{T}\approx3.8\times10^{25} \) FLOPs on up to 16K H100s (~30.8M GPU-hours, BF16). DeepSeek-V3: 37B active × 14.8T tokens ≈ \( 3.3\times10^{24} \) FLOPs, ~2.8M H800-hours, FP8 mixed precision — cheaper because only ~37B of 671B parameters are active per token (MoE).</li>
+  <li><strong>Splitting work across GPUs:</strong> <em>data parallel</em> (different batches per GPU group), <em>tensor parallel</em> (split each matrix multiply), <em>pipeline parallel</em> (split layers), <em>context parallel</em> (split one long sequence), <em>expert parallel</em> (MoE experts on different GPUs).</li>
+  <li><strong>Emergent abilities (slides 25–26):</strong> "an ability is emergent if it is not present in smaller models but is present in larger models" — random performance until a certain scale, then well above random (<em>sharpness</em>, <em>unpredictability</em>). <strong>But</strong> Schaeffer et al. (2023) showed that apparently emergent abilities can <em>evaporate</em> with different metrics or better statistics. Examples: <strong>in-context learning</strong> (GPT-3; no gradient update at inference), <strong>instruction following</strong> (instruction tuning; depends on data/post-training, not size alone), <strong>step-by-step reasoning</strong> (chain-of-thought; gains around 60–100B early on, but small reasoning models like Qwen3-4B/8B show targeted training can achieve it).</li>
+  <li><strong>The base model (slide 27):</strong> what pre-training produces. It learns language, facts and patterns; its default behaviour is to <strong>continue text</strong>, not to act as a reliable assistant. On Hugging Face, base and instruct versions are released separately (Llama-3.1-8B vs -8B-Instruct; Qwen3-8B-Base vs Qwen3-8B).</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Prompt: "What is the capital of France?"</th><th>Typical output</th></tr></thead>
+<tbody>
+<tr><td><strong>Base model</strong></td><td>"What is the capital of Germany? What is the capital of Italy? …" (continues a quiz list)</td></tr>
+<tr><td><strong>Instruct model</strong> (after post-training)</td><td>"The capital of France is Paris."</td></tr>
+</tbody></table></div>
+
+<!-- ============ 8 ============ -->
+<h2 id="nb">8 · The Webinar-1 notebooks (Lab 1 in the handout)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Notebook</th><th>What it does</th><th>Exam relevance</th></tr></thead>
+<tbody>
+<tr><td>1 · Tokenizer comparison</td><td>Compares tiktoken (r50k 50,000; cl100k 100,277; o200k), Hugging Face and SentencePiece tokenizers on tricky text ("Café 🚀"); newer tokenizers with bigger vocabularies need fewer tokens; multilingual text costs more tokens</td><td>Module 1: tokenization is model-specific; token count drives context use and cost</td></tr>
+<tr><td>2 · Data preparation</td><td>Sources WikiText-103 and GitHub code; <strong>length filter</strong> (&lt;50 chars), <strong>repetition filter</strong> (&gt;30% duplicate paragraphs / &gt;20% duplicate characters), <strong>exact-match de-duplication</strong>, <strong>language filter</strong>; pre-training data = raw text with no labels vs fine-tuning data = instruction–response pairs</td><td>The pipeline in section 2</td></tr>
+<tr><td>3 · Data packing</td><td>Tokenise with SmolLM2-360M's BPE tokenizer (49,152 vocab), wrap in BOS/EOS, <strong>shard</strong>, <strong>pack</strong> into fixed-length blocks</td><td>Packing (Makeup Q2)</td></tr>
+<tr><td>4 · Model design</td><td>LlamaConfig (architecture blueprint ≠ weights); <strong>random init</strong>, <strong>continued pre-training</strong> (reuse weights), <strong>downscaling</strong> by depth pruning</td><td>CPT vs scratch</td></tr>
+<tr><td>5 · Pre-training loop</td><td>HF <code>Trainer</code>, 30 steps; <strong>input_ids = labels</strong> (the Trainer shifts them internally); loss = −log P(correct next token); a random model starts at ln(49,152) ≈ 10.8; gradient checkpointing requires <code>use_cache=False</code></td><td>Loss, CLM objective</td></tr>
+</tbody></table></div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">EC-2 Regular Set 1 · Q2 — financial LLM [1.5 + 2 + 1.5 = 5]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A finance startup considers (i) training an 8B model from scratch on 52B financial tokens or (ii) starting from Meta's pre-trained Llama 3 8B and continuing pre-training on 52B financial tokens plus 18B general tokens. They pick (ii). (a) Define CPT, contrast it with retraining from scratch on \( D_1\cup D_2 \), state one practical advantage. (b) Why add the 18B general tokens — which failure mode does it mitigate? (c) Apart from data mixing/replay, list <strong>three other</strong> techniques to mitigate catastrophic forgetting, one line each.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a)</strong> <strong>CPT:</strong> take a model already pre-trained on a dataset \( D_1 \) and <em>further pre-train it on a new dataset \( D_2 \)</em> — the weights are initialised <strong>from the existing checkpoint, not at random</strong>. <strong>Retraining from scratch on \( D_1\cup D_2 \):</strong> initialise a fresh model with random weights and train on both datasets together. <strong>Advantage of CPT:</strong> far cheaper — it reuses all the compute already invested in the base model, so faster turnaround.</p>
+<p><strong>(b)</strong> The 18B general tokens are mixed with the 52B financial tokens in roughly a 74 : 26 (≈ 3 : 1) finance-to-general split. They keep exposing the model to general text so it <strong>preserves the general capabilities inherited from Llama 3</strong>. The failure mode is <strong>catastrophic forgetting</strong>: a network overwrites previously learned (general) knowledge when trained heavily on a new (finance) distribution.</p>
+<p><strong>(c)</strong> Any three: <strong>Lower learning rate</strong> — small updates preserve old knowledge, weights critical to old tasks change less per step. <strong>LR warm-up</strong> — a gradual ramp-up at the start of CPT prevents aggressive early overwriting of pretrained weights. <strong>EWC</strong> — adds a quadratic penalty that slows learning on weights important to old tasks. <strong>LoRA / PEFT</strong> — train only small adapter weights while the base weights stay frozen, so the original knowledge is preserved exactly.</p></div>
+
+<h2 id="pp2">EC-2 Regular Set 2 · Q2 — legal LLM [1.5 + 2 + 1.5 = 5]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A legal-tech company starts from Gemma 2 (9B), pre-trained on general web data, and continues pre-training on 40B legal-domain tokens plus 10B general tokens. (a) Define in one line each: \( D_1 \) = general data, \( D_2 \) = legal corpus: (i) regular pre-training (ii) continued pre-training (iii) retraining on \( D_1\cup D_2 \). (b) Explain <strong>two learning-rate-based</strong> mitigation techniques in 1–2 lines each and how they preserve earlier knowledge. (c) Define self-supervised learning in LLM pre-training and give one reason human labels are not required.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a)</strong> (i) <strong>Regular pre-training:</strong> train a randomly initialised model on \( D_1 \) only. (ii) <strong>CPT:</strong> take the model already pre-trained on \( D_1 \) and continue pre-training it on \( D_2 \) (mixed with some \( D_1 \)), starting from the existing weights. (iii) <strong>Retraining on \( D_1\cup D_2 \):</strong> a fresh random-initialised model trained on both datasets together from the start.</p>
+<p><strong>(b)</strong> <strong>1 · Lower (re-tuned) peak learning rate:</strong> a smaller LR means smaller weight updates per step, so the weights that encode general knowledge are nudged rather than overwritten (the trade-off: slower learning of the new domain). <strong>2 · LR warm-up followed by cosine decay (re-warm + re-decay):</strong> at the end of pre-training the LR is ≈ 0, so CPT ramps it up <em>gradually</em> instead of jumping — the first updates, taken with fresh optimizer statistics, do not violently disturb the pre-trained weights — and then decays so the model settles into a solution that keeps both domains.</p>
+<p><strong>(c)</strong> <strong>Self-supervised learning:</strong> the training signal (label) is derived from the text itself — e.g. hide/predict the next token (CLM) or a masked token (MLM) — through a <em>pretext task</em>. <strong>Why no human labels:</strong> the "answer" is already in the text (the next word), so every token in the corpus is a free training example, letting the model scale to trillions of tokens without annotation.</p></div>
+
+<h2 id="pp3">EC-2 Makeup · Q2 — data pipeline [3 + 1 + 1 = 5]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>You are preparing a 5 TB raw web crawl for pre-training a 7B-parameter LLM. (a) Describe de-duplication, data filtering/selection and data packing. (b) Llama 3 used "Model-as-a-Judge" data curation — explain. (c) Explain data annealing.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a)</strong> <strong>De-duplication:</strong> detects and removes duplicated documents and intra-document repetition by measuring word- and n-gram-level overlap (e.g. MinHash); stops the model memorising repeated text, saves compute and mitigates dataset (benchmark) contamination. <strong>Data filtering / selection:</strong> heuristic rules (language ID, length, block lists, repetition) and/or learned text-quality classifiers keep high-quality content and discard spam, gibberish, boilerplate and low-value text. <strong>Data packing:</strong> concatenates multiple shorter documents (separated by an end-of-document token) into single fixed-length training sequences (e.g. 4,096 tokens) so GPU compute isn't wasted on padding — maximising throughput.</p>
+<p><strong>(b)</strong> <strong>Model-as-a-judge curation</strong> uses <em>trained classifier models</em>, rather than only heuristics, to <strong>score each document's quality</strong> and filter low-quality text at web scale. In Llama 3 an earlier model (Llama 2) labelled a sample of documents high/low quality; cheap classifiers (fastText, DistilRoBERTa) were trained on those labels and scored the whole corpus — because running the large judge on trillions of tokens would be too costly.</p>
+<p><strong>(c)</strong> <strong>Data annealing:</strong> training the model on a <strong>small, ultra-high-quality subset of data in the final stage of pre-training</strong>, usually while <strong>decaying the learning rate to near zero</strong> (Llama 3: math and code upsampled).</p></div>
+
+<h2 id="pp4">Ma'am's sample deck · Q3 — Kaplan vs Chinchilla [5 parts]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) Kaplan's conclusion on allocating compute between model size and data when compute rises 10×. (b) Chinchilla's revised recommendation for the same 10× and what it said about existing large models. (c) Using 20 tokens/parameter, compute-optimal tokens for an 8B model. (d) Llama 3 8B was trained on 15T tokens: ratio to Chinchilla-optimal, and why modern practice over-trains. (e) The modern view of test-time compute.</p></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<p><strong>(a)</strong> With 10× compute, <strong>prioritise model size over data</strong>: model ≈ <strong>5×</strong>, data ≈ <strong>2×</strong> — leading to very large models on relatively small data (GPT-3: 175B params on ~300B tokens). <strong>(b)</strong> Scale <strong>both at the same rate, ≈ 3.1× each</strong> (3.1 × 3.1 ≈ 10); existing large models were <strong>undertrained</strong> — smaller models trained on more data can outperform them. <strong>(c)</strong> 8B × 20 = <strong>160 billion tokens</strong>. <strong>(d)</strong> Ratio = 15T / 160B = 15,000B / 160B ≈ <strong>93.75×</strong> the Chinchilla-optimal number. Modern practice <strong>deliberately over-trains because a smaller model trained longer is cheaper to serve at inference</strong> (less memory, lower latency): extra training compute is traded for inference savings when the model will be deployed at scale. <strong>(e)</strong> Scaling laws now include <strong>test-time compute</strong>: accuracy can improve by spending more compute at inference (chain-of-thought reasoning, multi-sample sampling, search), so today's laws involve both pre-training scale and test-time compute.</p></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [4] Chinchilla-optimal tokens and compute. A team plans a 13B model. (a) Compute-optimal tokens. (b) Training FLOPs with \( C\approx6ND \). (c) Tokens per parameter if they train on 2T tokens instead, and what that choice trades off.</summary>
+<div class="answer"><p>(a) 13B × 20 = <strong>260B tokens</strong>. (b) \( C=6\times13\times10^9\times260\times10^9=2.03\times10^{22} \) FLOPs. (c) 2T / 13B ≈ <strong>154 tokens per parameter</strong> (≈ 7.7× over-trained): costs more training compute (\( 6\times13\text{B}\times2\text{T}=1.56\times10^{23} \)), but gives a lower-loss model at the same size, which is cheaper to serve than a bigger Chinchilla-optimal model of equal quality.</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] A budget rises 100×. By how much do model size and data grow under (a) Kaplan, (b) Chinchilla?</summary>
+<div class="answer"><p>Each 10× of compute: Kaplan ≈ 5× model and 2× data; Chinchilla ≈ 3.16× each. For 100× (two steps of 10×): <strong>Kaplan</strong> ≈ 25× model and 4× data (25 × 4 = 100). <strong>Chinchilla</strong> ≈ 10× model and 10× data (10 × 10 = 100). Kaplan makes a much bigger model on much less relative data; Chinchilla balances them.</p></div></details>
+
+<details class="collapsible"><summary>P3 [3] Loss and perplexity. (a) Average loss 1.5 nats → perplexity? (b) A model with perplexity 20 means what in plain words? (c) A random model over a 32,000-word vocabulary: starting loss?</summary>
+<div class="answer"><p>(a) \( e^{1.5}=4.48 \). (b) It is as uncertain as choosing uniformly among ≈ 20 equally likely next tokens (lower = better). (c) \( \ln32000=10.37 \) nats; perplexity 32,000.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] Packing. Window = 4,096. Documents: 1,500; 900; 2,200; 600; 300 tokens. (a) Padded efficiency. (b) Packed efficiency (assume the last block stays partly empty). (c) Why does packing need an end-of-document token?</summary>
+<div class="answer"><p>Total real tokens = 1,500 + 900 + 2,200 + 600 + 300 = <strong>5,500</strong>. (a) Padded: 5 × 4,096 = 20,480 slots → 5,500 / 20,480 = <strong>26.9%</strong>. (b) Packed: 5,500 tokens → 2 blocks (4,096 + 1,404) = 8,192 slots → 5,500 / 8,192 = <strong>67.1%</strong> (and approaching 100% for a long corpus). (c) The model must know where one document ends and the next begins, so it does not treat unrelated texts as one continuous passage.</p></div></details>
+
+<details class="collapsible"><summary>P5 [5] Explain why de-duplication matters. Give three reasons and name one technique.</summary>
+<div class="answer"><p>(1) <strong>Memorisation:</strong> repeated text is memorised verbatim (privacy and copyright risk, poorer generalisation). (2) <strong>Wasted compute:</strong> no new learning from repeated tokens, yet pre-training is very expensive. (3) <strong>Contamination:</strong> benchmark text that leaks into the training data inflates evaluation scores. Technique: n-gram/<strong>MinHash</strong> overlap between documents (near-duplicates), exact-match hashing for exact duplicates.</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] A hospital continues pre-training a general 7B model on 30B clinical tokens only. After training, it writes good clinical notes but fails simple general questions and coding. (a) Name the phenomenon. (b) Give three fixes and say which is most effective.</summary>
+<div class="answer"><p>(a) <strong>Catastrophic forgetting</strong> — updates on a narrow new distribution overwrote general knowledge. (b) <strong>Replay</strong> (mix e.g. 5–25% general text into the clinical data) — most effective and standard; <strong>lower peak LR with re-warm and decay</strong>; <strong>LoRA/PEFT</strong> (frozen base); also EWC.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] Choose CPT or scratch for each and justify: (a) a bank with 20B proprietary finance tokens and a modest budget; (b) a lab with 2T domain tokens, a huge budget and a new tokenizer; (c) a hospital that must keep general chat ability.</summary>
+<div class="answer"><ul><li>(a) <strong>CPT</strong> from an open base (e.g. Llama 3 8B) with replay — cheap, 20B tokens is too few to train from scratch.</li><li>(b) <strong>From scratch</strong> may pay off — a huge corpus and budget (BloombergGPT-style); the new tokenizer also forces fresh embeddings.</li><li>(c) <strong>CPT with replay</strong> (finance:general ≈ 3:1 style mix) plus a lower LR, so general skills survive.</li></ul></div></details>
+
+<details class="collapsible"><summary>P8 [3] Base vs instruct. Why does a base model answer "What is the capital of France?" with more questions? How do you get an assistant?</summary>
+<div class="answer"><p>A base model is trained only to <em>continue text</em> (next-token prediction); quiz lists are a very likely continuation of a question. It has not been optimised for instruction following, conversation or stopping. Post-training — supervised instruction fine-tuning, then preference alignment — teaches it to answer, giving the Instruct version.</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] Explain data annealing, and why it helps small models more than very large ones (Llama 3).</summary>
+<div class="answer"><p>In the final stage the LR is decayed to ≈ 0 while training on a small, upsampled, high-quality mix (math, code) — the last data seen at low LR strongly shapes the final weights. Llama 3 8B improved notably on GSM8K/MATH; 405B gained little because larger models already learn well from the general mix.</p></div></details>
+
+<details class="collapsible"><summary>P10 [5] A dense model has \( d=4096 \) and 32 layers. (a) Approximate parameters with \( N\approx12Ld^2 \). (b) Chinchilla tokens. (c) FLOPs with \( 6ND \).</summary>
+<div class="answer"><p>(a) \( 12\times32\times4096^2=12\times32\times16{,}777{,}216=6.44\times10^9\approx6.4\text{B} \) (the deck's per-layer estimate ignores embeddings and small terms). (b) 20 × 6.44B ≈ <strong>129B tokens</strong>. (c) \( 6\times6.44\times10^9\times1.29\times10^{11}\approx5.0\times10^{21} \) FLOPs.</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Define CPT and contrast with scratch"</strong></td><td>CPT = start from checkpoint, continue on new data (mixed with old); scratch = random weights on \( D_1\cup D_2 \). One advantage: cheaper / reuses compute / faster.</td></tr>
+<tr><td><strong>"Why add general data?"</strong></td><td>Catastrophic forgetting: define it in a line, say replay keeps general skills alive, give the ratio (e.g. 52:18 ≈ 3:1).</td></tr>
+<tr><td><strong>"Mitigations"</strong></td><td>Replay · lower LR · LR re-warm + decay · EWC · LoRA/PEFT — name + one line how it protects old knowledge.</td></tr>
+<tr><td><strong>"Describe the data pipeline"</strong></td><td>Filter → de-duplicate → PII removal → tokenize → pack; one line of "what" and "why" for each asked stage; MinHash for near-duplicates.</td></tr>
+<tr><td><strong>"Kaplan vs Chinchilla"</strong></td><td>Table: 10× compute → 5×/2× vs 3.1×/3.1×; 20 tokens/param; undertrained models; modern over-training reason (cheaper to serve); test-time compute.</td></tr>
+<tr><td><strong>"Compute-optimal tokens / FLOPs"</strong></td><td>D = 20N; C = 6ND; show substitution and units (billions/trillions).</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">One page</span>
+  $$ L=-\tfrac1T\sum\log P(w_{t+1}\mid w_{\le t}),\ \ \text{PPL}=e^{L},\qquad C\approx6ND,\qquad D^{*}\approx20N,\qquad N\approx12Ld^2 $$
+  <p>Kaplan: 10× → 5× N, 2× D · Chinchilla: 10× → 3.1× N, 3.1× D · Llama 3 8B: 15T / 160B ≈ 94× over-trained (~1,900 tokens/param) · FinLLaMA mix 52B : 18B ≈ 3 : 1.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Fact</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Objectives</td><td>MLM (BERT, ~15% masked) · span corruption (T5) · CLM (GPT/Llama)</td></tr>
+<tr><td>Teacher forcing</td><td>true previous token as input; all positions in parallel; causal mask</td></tr>
+<tr><td>Pipeline</td><td>filter → de-dup (MinHash) → PII → tokenize + pack</td></tr>
+<tr><td>Model-as-judge (Llama 3)</td><td>Llama 2 labels a sample → fastText / DistilRoBERTa score the corpus</td></tr>
+<tr><td>Annealing</td><td>final stage, LR → 0, upsampled high-quality (math, code)</td></tr>
+<tr><td>CPT LR recipe</td><td>re-warm to peak → re-decay (cosine) + replay</td></tr>
+<tr><td>Forgetting fixes</td><td>replay · lower LR · warm-up · EWC · LoRA/PEFT</td></tr>
+<tr><td>Not examined</td><td>Llama 3 / Qwen3 stage recipes, research-paper details</td></tr>
+</tbody></table></div>
+
+<h2 id="flash">Self-check</h2>
+<details class="collapsible"><summary>1. Why is pre-training called self-supervised?</summary><div class="answer">The labels come from the text itself (next token or masked token) — no human annotation.</div></details>
+<details class="collapsible"><summary>2. What failure does mixing general tokens into CPT prevent?</summary><div class="answer">Catastrophic forgetting of general capabilities.</div></details>
+<details class="collapsible"><summary>3. Kaplan vs Chinchilla for 10× compute?</summary><div class="answer">Kaplan ≈ 5× model, 2× data; Chinchilla ≈ 3.1× each (≈ 20 tokens per parameter).</div></details>
+<details class="collapsible"><summary>4. Why do modern models train far beyond Chinchilla-optimal?</summary><div class="answer">A smaller, longer-trained model is cheaper to serve at inference.</div></details>
+<details class="collapsible"><summary>5. What is data packing and why?</summary><div class="answer">Concatenating documents (with end-of-document tokens) into full context-length blocks, so no compute is wasted on padding.</div></details>
+
+<p style="margin-top:2rem"><a href="zg536-m1-foundations.html">← M1 Foundations</a> · <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> · Next: Module 3 — Fine-tuning and PEFT (to build)</p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG536 Module 2 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  function sci(x){if(!isFinite(x)||x===0)return String(x);var e=Math.floor(Math.log10(Math.abs(x)));return (x/Math.pow(10,e)).toFixed(2)+' × 10^'+e;}
+  /* loss / perplexity */
+  function ppl(){
+    var L=+$('pp-l').value,V=+$('pp-v').value,p=+$('pp-p').value;
+    $('pp-out').style.whiteSpace='pre';
+    $('pp-out').textContent='Perplexity = e^L = e^'+L+' = '+fmt(Math.exp(L),3)+'\n(as unsure as choosing among ≈ '+fmt(Math.exp(L),1)+' equally likely tokens)\n\nRandom model over |V| = '+fmt(V,0)+': loss = ln|V| = '+fmt(Math.log(V),2)+', perplexity = '+fmt(V,0)+'\nLoss for one token given probability '+p+': −ln('+p+') = '+fmt(-Math.log(p),3);
+  }
+  ['pp-l','pp-v','pp-p'].forEach(function(x){$(x).addEventListener('input',ppl);});ppl();
+  /* packing */
+  function pack(){
+    var W=+$('pk-w').value,docs=$('pk-d').value.split(/[,\s]+/).map(Number).filter(function(x){return x>0;});
+    var tot=docs.reduce(function(a,b){return a+b;},0),padSeq=0;
+    docs.forEach(function(d){padSeq+=Math.ceil(d/W);});
+    var padSlots=padSeq*W,blocks=Math.ceil(tot/W),packSlots=blocks*W;
+    $('pk-out').style.whiteSpace='pre';
+    $('pk-out').textContent='Real tokens = '+fmt(tot,0)+'  ('+docs.length+' documents)\nPadding each document: '+padSeq+' sequence(s) × '+fmt(W,0)+' = '+fmt(padSlots,0)+' slots → '+fmt(100*tot/padSlots,1)+'% useful, '+fmt(padSlots-tot,0)+' wasted\nPacking with <eos> tokens: ceil('+fmt(tot,0)+' / '+fmt(W,0)+') = '+blocks+' block(s) × '+fmt(W,0)+' = '+fmt(packSlots,0)+' slots → '+fmt(100*tot/packSlots,1)+'% useful\nCompute saved by packing: '+fmt(100*(1-packSlots/padSlots),1)+'%';
+  }
+  ['pk-w','pk-d'].forEach(function(x){$(x).addEventListener('input',pack);});pack();
+  /* scaling */
+  function scale(){
+    var N=+$('sc-n').value,D=+$('sc-d').value,k=+$('sc-k').value,Dopt=20*N;
+    $('sc-out').style.whiteSpace='pre';
+    $('sc-out').textContent='Tokens per parameter = '+fmt(D,0)+'B / '+fmt(N,0)+'B = '+fmt(D/N,1)+'\nChinchilla-optimal tokens = 20 × '+fmt(N,0)+'B = '+fmt(Dopt,0)+'B\nTrained on '+fmt(D/Dopt,2)+'× the Chinchilla-optimal amount ('+(D/Dopt>1.5?'over-trained: cheaper to serve':(D/Dopt<0.7?'undertrained':'about compute-optimal'))+')\nCompute C ≈ 6·N·D = 6 × '+fmt(N,0)+'e9 × '+fmt(D,0)+'e9 = '+sci(6*N*1e9*D*1e9)+' FLOPs\n\nIf compute grows '+fmt(k,0)+'×:\n  Kaplan     → model ×'+fmt(Math.pow(k,Math.log10(5)),2)+', data ×'+fmt(Math.pow(k,Math.log10(2)),2)+'   (10× gives 5× and 2×)\n  Chinchilla → model ×'+fmt(Math.sqrt(k),2)+', data ×'+fmt(Math.sqrt(k),2)+'   (10× gives 3.16× each)';
+  }
+  ['sc-n','sc-d','sc-k'].forEach(function(x){$(x).addEventListener('input',scale);});
+  $('sc-ex1').onclick=function(){$('sc-n').value=8;$('sc-d').value=15000;scale();};
+  $('sc-ex2').onclick=function(){$('sc-n').value=175;$('sc-d').value=300;scale();};
+  $('sc-ex3').onclick=function(){$('sc-n').value=405;$('sc-d').value=15600;scale();};
+  scale();
+  /* LR schedule */
+  function lr(){
+    var p1=+$('lr-p1').value,p2=+$('lr-p2').value,W=620,H=190,L=36,B=24,T=10,pts=[];
+    function sched(peak,t){var wu=0.05;return t<wu?peak*t/wu:peak*0.5*(1+Math.cos(Math.PI*(t-wu)/(1-wu)));}
+    var n=100,mx=Math.max(p1,p2,0.01)*1.1,x0=L,x1=W-8,y0=H-B,y1=T;
+    function X(i){return x0+(x1-x0)*i/(2*n);}function Y(v){return y0-(y0-y1)*v/mx;}
+    for(var i=0;i<=n;i++)pts.push(X(i)+','+Y(sched(p1,i/n)));
+    var pts2=[];for(var j=0;j<=n;j++)pts2.push(X(n+j)+','+Y(sched(p2,j/n)));
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:640px;background:var(--card-bg);border:1px solid var(--border);border-radius:6px">'+
+      '<line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" stroke="currentColor" stroke-width="1"/><line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="'+y1+'" stroke="currentColor" stroke-width="1"/>'+
+      '<polyline fill="none" stroke="#2a6f4e" stroke-width="2.5" points="'+pts.join(' ')+'"/><polyline fill="none" stroke="#c0392b" stroke-width="2.5" points="'+pts2.join(' ')+'"/>'+
+      '<line x1="'+X(n)+'" y1="'+y1+'" x2="'+X(n)+'" y2="'+y0+'" stroke="currentColor" stroke-dasharray="4 3" stroke-width="1"/>'+
+      '<text x="'+(X(n/2))+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor">pre-training (warm-up → cosine decay → ≈ 0)</text>'+
+      '<text x="'+(X(1.5*n))+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor">CPT (re-warm → re-decay)</text>'+
+      '<text x="4" y="'+(y1+10)+'" font-size="10" fill="currentColor">LR</text></svg>';
+    $('lr-svg').innerHTML=svg;
+    $('lr-out').style.whiteSpace='pre-wrap';
+    $('lr-out').textContent='Green: the original pre-training schedule ends with LR ≈ 0, so the model can barely learn anything new. Red: CPT raises the LR again (re-warm) to a peak of '+p2+' (relative) and decays it again.\nA higher CPT peak learns the new domain faster but forgets more; replay of general data offsets the forgetting.';
+  }
+  ['lr-p1','lr-p2'].forEach(function(x){$(x).addEventListener('input',lr);});lr();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
