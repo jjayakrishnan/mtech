@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG536 M3 — Fine-tuning, PEFT, LoRA and QLoRA Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG536 · LLMs for GenAI · Mid-Sem · Module 3 — Fine-tuning and PEFT (Session 3)</div>
+      <h1>Fine-tuning, PEFT, LoRA and QLoRA — the Exam Workbook</h1>
+      <div class="sub">CPT vs full fine-tuning vs PEFT, SFT / instruction fine-tuning, adapters, LoRA, QLoRA, multi-tenant serving and model merging. Built from CS-3 (27 slides), the Session-3 recording, the Webinar-2 LoRA/QLoRA notebook and the EC-2 papers.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> → <strong>M3 Fine-tuning</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#land">1 · The fine-tuning landscape</a>
+<a href="#ift">2 · Instruction fine-tuning data</a>
+<a href="#peft">3 · Why PEFT, and its three kinds</a>
+<a href="#lora">4 · LoRA</a>
+<a href="#lab-rank">&nbsp;&nbsp;Rank lab</a>
+<a href="#lab-lora">&nbsp;&nbsp;LoRA parameter lab</a>
+<a href="#qlora">5 · QLoRA</a>
+<a href="#lab-mem">&nbsp;&nbsp;Memory lab</a>
+<a href="#merge">6 · Model merging</a>
+<a href="#nb">7 · The webinar notebook</a>
+<h4>Exam practice</h4>
+<a href="#pp1">Regular Set 1 · Q3</a>
+<a href="#pp2">Regular Set 2 · Q3</a>
+<a href="#pp3">Makeup · Q3</a>
+<a href="#practice">Extra practice (10 Qs)</a>
+<a href="#lab-pick">&nbsp;&nbsp;Which method? lab</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flash">Self-check</a>
+<h4>Related</h4>
+<a href="zg536-m2-pretraining.html">← M2 Pre-training</a>
+<a href="zg536-midsem-plan.html">Mid-sem plan</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>Module 3 is the <strong>"Q3" of your paper</strong>, and the single most repeated topic in the three EC-2 papers: <strong>PEFT / LoRA appeared in all three</strong> (Regular Set 1: small-GPU medical QA; Regular Set 2: one model for 30 tasks; Makeup: LoRA, QLoRA and adapters). Learn the LoRA idea in one picture, be able to say why PEFT beats full fine-tuning, and know the three QLoRA tricks by name.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said in Session 3</span></h4>
+  <ul>
+    <li>"<strong>I'll upload everything which is required for your exam point of view</strong>"; session 8 is a one-hour exam-focused discussion. Past paper and sample slides were uploaded.</li>
+    <li><strong>LoRA</strong> is explained as <em>re-parameterisation</em>: "two different paths" — one frozen (\( W \)) and one trainable (\( BA \)); only \( A \) and \( B \) get gradients; \( r \) and \( \alpha \) are hyper-parameters ("<em>r controls the rank; alpha is a scaling constant — how much importance to give the updated weights</em>").</li>
+    <li>Adapters: "<em>also known as a bottleneck layer — down-projection, non-linearity, up-projection.</em>"</li>
+    <li><strong>Multi-tenant LoRA:</strong> "<em>N different tasks — either N full fine-tuned models, or one base model and N LoRA adapters</em>" — this is exactly Regular Set 2 Q3.</li>
+    <li><strong>Catastrophic forgetting</strong> is "important during fine-tuning also" (see Module 2).</li>
+    <li><strong>Model merging:</strong> "<em>I'll only explain the basic in one slide — there are many mathematical algorithms.</em>"</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — The graduate student and the sticky notes</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>A very smart student who needs job training</h4>
+  <ul>
+    <li><strong>The pre-trained model = a smart graduate who has read the whole library.</strong> She knows a lot, but she only <em>finishes sentences</em>. We now want her to do one job: answer customer questions, or understand medical notes. That extra job training is <strong>fine-tuning</strong>.</li>
+    <li><strong>Full fine-tuning = rewrite her entire brain for the job.</strong> It works, but it needs a huge computer, and for 30 different jobs you would need 30 whole copies of her. Very expensive.</li>
+    <li><strong>PEFT (parameter-efficient fine-tuning) = keep her brain frozen and add a few sticky notes.</strong> Only the sticky notes (a tiny fraction of the numbers) are learned. One brain, many small note-sets.</li>
+    <li><strong>Adapters = small clip-on gadgets</strong> inserted between her thinking steps: squeeze the idea down, think a little, expand it back (that is the "bottleneck"), and add it to what she was already thinking.</li>
+    <li><strong>LoRA = a transparent sheet placed over a printed page.</strong> The printed page (the frozen weights \( W \)) never changes. You write corrections on the transparent sheet (\( \Delta W \)). And the trick: the corrections don't need a full page of new numbers. Often the whole sheet can be described by a <em>short column times a short row</em> (\( B\times A \)) — the way a whole multiplication table is just "1 2 3 …" times "1 2 3 …". That is a <strong>low-rank</strong> update: few numbers, same effect.</li>
+    <li><strong>Rank = how many truly different ideas a table contains.</strong> The table <code>10 20 30 / 20 40 60 / 5 10 15</code> looks like 9 numbers, but row 2 is 2 × row 1 and row 3 is 0.5 × row 1 — only <em>one</em> real idea, so its rank is 1 and you can store it with 3 + 3 = 6 numbers (or even just a column and a row).</li>
+    <li><strong>QLoRA = shrink the printed textbook into a pocket edition (4-bit) and write the sticky notes on normal paper.</strong> The pocket edition is read-only and uses a quarter of the shelf space; whenever she needs a page, it is quickly "blown up" to normal size for one calculation and thrown away. So you can train a giant student on a small desk.</li>
+    <li><strong>Instruction fine-tuning (IFT) = teaching the sentence-finisher to answer.</strong> Show her thousands of (instruction → good answer) pairs so that "What is the capital of France?" gets "Paris." instead of more quiz questions.</li>
+    <li><strong>Model merging = blending the notes of two students</strong> who studied from the same textbook into one set of notes.</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>How many numbers does LoRA really train?</h4>
+  <p>One weight matrix in a model is \( 4096\times4096 \): <strong>16,777,216</strong> numbers. Full fine-tuning updates all of them. LoRA with rank \( r=8 \) trains \( A \) (\( 8\times4096 \)) and \( B \) (\( 4096\times8 \)): \( 2\times4096\times8=\mathbf{65{,}536} \) numbers — only <strong>0.39%</strong> of the matrix (256× fewer). With rank 16 it is 131,072 (0.78%). Still, when you multiply \( B\times A \) you get a full \( 4096\times4096 \) correction sheet — the same shape as \( W \), so it can be added on top.</p>
+</div>
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Paper</th><th>Question (5 marks)</th><th>Skill</th></tr></thead>
+<tbody>
+<tr><td>Regular Set 1 · Q3 (0.5+2+0.5+2)</td><td>Adapt a pre-trained LLM for medical QA on a small GPU budget: which approach, why better than full fine-tuning, one example method; training with the original language-modelling objective on unlabeled text instead of labeled instruction-response data — name it and say how it differs from instruction fine-tuning</td><td>PEFT; CPT vs IFT</td></tr>
+<tr><td>Regular Set 2 · Q3 (0.5+2+0.5+2)</td><td>One pre-trained LLM for 30 enterprise tasks; cannot store a full fine-tuned copy per task: approach, why, one method; difference between supervised fine-tuning and continued pre-training</td><td>PEFT / multi-tenant LoRA; SFT vs CPT</td></tr>
+<tr><td>Makeup · Q3 (2+1+1+1)</td><td>(a) how LoRA modifies the weight update; (b) what extra idea QLoRA adds; (c) two QLoRA memory-saving techniques; (d) what adapters are</td><td>LoRA, QLoRA, adapters</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p><strong>PEFT</strong> trains a small number of parameters, so it uses less memory, costs less and lets one frozen base serve many tasks. <strong>LoRA:</strong> keep \( W \) frozen, learn \( \Delta W=BA \) with small rank \( r \); output \( h=Wx+\tfrac{\alpha}{r}BAx \). <strong>QLoRA = LoRA on a 4-bit quantised base:</strong> NF4 + double quantisation + paged optimizers. <strong>Adapters:</strong> small trainable bottleneck modules in a frozen backbone. <strong>CPT</strong> = unlabeled text, original LM objective, domain knowledge; <strong>IFT/SFT</strong> = labelled instruction–response pairs, interaction behaviour.</p>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="land">1 · The fine-tuning landscape (slides 3–6)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Term</th><th>What it is</th><th>Example (slides)</th></tr></thead>
+<tbody>
+<tr><td><strong>Continued pre-training (CPT)</strong></td><td>Further train a pre-trained model on <strong>new unlabeled text</strong> with the <strong>original language-modelling objective</strong></td><td>BioBERT</td></tr>
+<tr><td><strong>Full fine-tuning (FFT)</strong></td><td><strong>Update all</strong> model weights</td><td>Qwen/Qwen2.5-0.5B</td></tr>
+<tr><td><strong>PEFT</strong></td><td>Fine-tune <strong>only a small part</strong> of the model to save compute and memory</td><td>Llama-family adaptations</td></tr>
+<tr><td><strong>SFT</strong> (supervised fine-tuning)</td><td>Train on <strong>labeled input–output</strong> examples</td><td>Llama 2-Chat</td></tr>
+<tr><td><strong>IFT</strong> (a type of SFT)</td><td>Train on <strong>instruction–response</strong> examples to improve instruction following</td><td>Llama 3.1 Instruct</td></tr>
+<tr><td><strong>MLM fine-tuning</strong> (a type of SFT)</td><td>Adapts BERT-style models to a new domain</td><td>DistilBERT</td></tr>
+</tbody></table></div>
+<div class="card">
+  <h4><span class="k">CPT vs SFT/IFT — the difference examiners ask for</span></h4>
+  <p><strong>CPT:</strong> unlabeled text, original LM objective (predict the next/masked token); teaches the model a domain's <em>vocabulary, facts and patterns</em> (domain adaptation). <strong>SFT/IFT:</strong> labelled instruction–response examples; teaches the model to <em>follow commands and behave like an assistant</em> (interaction behaviour). So CPT improves <strong>domain knowledge</strong>, instruction tuning improves <strong>behaviour</strong>.</p>
+</div>
+<p><strong>Why not just prompt? (slide 6)</strong> GPT-3 showed <em>in-context learning</em> (few-shot examples in the prompt; no weights change). Limits of ICL: the examples use up context on <strong>every call</strong> and <strong>nothing persists in the weights</strong> → fine-tune. <strong>Observed behaviour</strong> of a base model is next-word prediction; <strong>desired behaviour</strong> is instruction following (slide 7).</p>
+
+<!-- ============ 2 ============ -->
+<h2 id="ift">2 · Instruction fine-tuning data (slides 7–10)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Source</th><th>How</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Human authoring</strong></td><td>Experts/annotators write instruction–response pairs from scratch</td><td>Databricks Dolly-15K</td></tr>
+<tr><td><strong>Template conversion</strong></td><td>Existing labelled NLP datasets rewritten into instruction format</td><td>FLAN (e.g. from SQuAD)</td></tr>
+<tr><td><strong>Synthetic generation</strong></td><td>A stronger teacher LLM generates instructions, answers, or both</td><td>Alpaca (52K examples from text-davinci-003)</td></tr>
+<tr><td><strong>Hybrid pipeline</strong></td><td>Small gold set → synthetic expansion → validation/filtering → final IFT dataset</td><td>Self-Instruct (175 seed tasks → 52K, filtered automatically)</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Storage:</strong> IFT data is commonly <strong>JSONL</strong> (one record per line) and loaded with Hugging Face <code>load_dataset("json", …)</code>. A model-agnostic schema: <code>instruction</code>, <code>input</code>, <code>output</code>, <code>task_type</code>, <code>source_dataset</code>. <strong>Template rendering is model-specific</strong> (e.g. Mistral Instruct wraps it as <code>&lt;s&gt;[INST] … [/INST] answer&lt;/s&gt;</code>); the stored schema never changes regardless of which model you train.</li>
+  <li><strong>Example (slide 9):</strong> SQuAD 2.0 record → instruction "Answer using only the information in the context; if absent say 'The answer is not present'" + input (context + question) → output "The Eiffel Tower was built between 1887 and 1889."</li>
+  <li><strong>Self-Instruct (slide 10):</strong> a semi-automated process using the model's own signals; given 175 seed tasks (1 instruction + 1 instance each) it generates new instructions, generates examples for each, and classifies whether an instruction is a classification task; base model GPT-3.</li>
+</ul>
+
+<!-- ============ 3 ============ -->
+<h2 id="peft">3 · Why PEFT, and the three kinds (slides 11–13)</h2>
+<div class="card red">
+  <h4><span class="k">Why PEFT ("GPUs don't grow on trees")</span></h4>
+  <ul>
+    <li>As models grow, <strong>full fine-tuning becomes infeasible on modest hardware</strong> (memory for weights, gradients, optimizer states).</li>
+    <li><strong>Storing and deploying a separately fine-tuned model per task is very expensive</strong>, because every fine-tuned model is the <em>same size</em> as the original.</li>
+    <li>PEFT tunes a <em>small subset</em> of parameters, so: lower memory, lower training cost, feasible on limited hardware, and the small task-specific part can be swapped on one shared frozen base.</li>
+    <li>It also <em>forgets less</em> (the base is untouched) — but also learns somewhat less new knowledge than full fine-tuning.</li>
+  </ul>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>PEFT category</th><th>Idea</th><th>Methods</th></tr></thead>
+<tbody>
+<tr><td><strong>Addition</strong></td><td>Add new trainable modules/parameters, keep the base frozen</td><td>Prompt tuning, prefix tuning, <strong>adapters</strong></td></tr>
+<tr><td><strong>Selective tuning</strong></td><td>Tune a chosen subset of the <em>existing</em> parameters</td><td>Layer freezing, BitFit (biases only), diff pruning</td></tr>
+<tr><td><strong>Re-parameterisation</strong></td><td>Learn an efficient <em>form</em> of the weight update</td><td><strong>LoRA</strong></td></tr>
+</tbody></table></div>
+<h3>Adapters (slide 13)</h3>
+<p>Lightweight trainable modules <strong>inserted into a pre-trained transformer</strong>; the backbone stays <strong>frozen</strong> and only adapter parameters are optimised. A standard <strong>bottleneck adapter</strong> does <strong>down-projection → non-linearity → up-projection, with a residual connection</strong> (a small MLP). Downside: they add layers (a little inference latency), unlike LoRA, which can be merged away.</p>
+
+<!-- ============ 4 ============ -->
+<h2 id="lora">4 · LoRA — Low-Rank Adaptation (slides 15–21)</h2>
+<h3>4.1 Regular fine-tuning</h3>
+<p>Weight update \( \Delta W=\eta(-\nabla_W\mathcal L) \), new weights \( W'=W+\Delta W \); equivalently keep \( \Delta W \) separate: \( h=Wx+\Delta Wx \). <strong>Problem:</strong> \( \Delta W \) is the <em>same size as</em> \( W \) (e.g. \( 4096\times4096 \)) — training it directly is full fine-tuning.</p>
+<h3>4.2 The low-rank trick</h3>
+<p>A \( d\times k \) matrix of <strong>rank \( r \)</strong> can be written as the product of a \( d\times r \) and an \( r\times k \) matrix. If rows are linear combinations of one another the rank is small and the matrix carries little unique information (related to PCA/SVD). LoRA assumes <strong>the update \( \Delta W \) needed to adapt a model has low intrinsic rank</strong>, so:</p>
+<p>$$ \Delta W=B\,A,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k},\ r\ll\min(d,k) $$
+$$ h=W x+\Delta W x=Wx+\frac{\alpha}{r}\,B A\,x $$</p>
+<ul>
+  <li>The pre-trained \( W \) is <strong>frozen</strong>; only \( A \) and \( B \) are trained (the "LoRA weights"). Two paths: the frozen path \( Wx \) and the trainable path \( BAx \), summed.</li>
+  <li><strong>Initialisation (slide 20):</strong> \( A\sim\mathcal N(0,\sigma^2) \) (random Gaussian), \( B=0 \) → \( \Delta W=0 \) at the start, so the model begins exactly as the pre-trained one.</li>
+  <li><strong>Hyper-parameters:</strong> <strong>rank \( r \)</strong> (the inner dimension; larger = more capacity and more parameters) and <strong>\( \alpha \)</strong> (scaling constant — how much weight the update gets; dividing by \( r \) is "a mathematical convenience" so you can change \( r \) without re-tuning the rest).</li>
+  <li><strong>Trainable parameters per adapted matrix:</strong> \( r(d+k) \) instead of \( dk \).</li>
+  <li><strong>Backward pass:</strong> gradients flow back through both paths but only \( A \) and \( B \) are updated — activations are still needed, but optimizer state exists only for the tiny adapters.</li>
+  <li><strong>No inference penalty:</strong> after training you can <strong>merge</strong> \( W'=W+\tfrac{\alpha}{r}BA \) into one matrix, so there is no extra latency; or keep adapters separate.</li>
+  <li><strong>Multi-tenant serving (slide 21):</strong> one frozen \( W_0 \) shared by all, with a different pair \( (B_i,A_i) \) for each task (Task 1: \( W_0+B_1A_1 \); Task 2: \( W_0+B_2A_2 \)). Either <em>N full fine-tuned models</em> or <em>one base model + N small adapters</em> — per-layer or per-task. Performance of LoRA "matches full fine-tuning" in many tasks.</li>
+  <li><strong>Where to apply:</strong> typically attention projections (<code>q_proj, k_proj, v_proj, o_proj</code>) and often the MLP (<code>gate, up, down</code>) — Webinar 2.</li>
+</ul>
+<div class="card green">
+  <h4><span class="k">Worked example (slide 17)</span>Rank in action</h4>
+  <p>Matrix \( \begin{pmatrix}10&20&30\\20&40&60\\5&10&15\end{pmatrix} \): row 2 = 2 × row 1, row 3 = 0.5 × row 1 → <strong>rank 1</strong>. Storing it as 9 numbers is wasteful: it equals the column \( (1,\,2,\,0.5)^T \) times the row \( (10,\,20,\,30) \) = 3 + 3 = 6 numbers. Scale this idea to \( 4096\times4096 \) with rank 8 and the saving is 256×.</p>
+</div>
+<div class="lab" id="lab-rank">
+  <span class="k">Lab · is this matrix really low-rank?</span>
+  <label>3×3 matrix (rows separated by new lines, numbers by spaces)<br><textarea id="rk-in" rows="4" cols="24">10 20 30
+20 40 60
+5 10 15</textarea></label>
+  <div class="out" id="rk-out"></div>
+</div>
+<div class="lab" id="lab-lora">
+  <span class="k">Calculator · how many parameters does LoRA train?</span>
+  <label>d (rows) <input type="number" id="lo-d" value="4096" style="width:6rem"> k (columns) <input type="number" id="lo-k" value="4096" style="width:6rem"> rank r <input type="number" id="lo-r" value="8" style="width:4rem"></label>
+  <label>α <input type="number" id="lo-a" value="16" style="width:4rem"> layers <input type="number" id="lo-l" value="32" style="width:4rem"> matrices adapted per layer <input type="number" id="lo-m" value="2" style="width:4rem"></label>
+  <div><button id="lo-ex1">Llama-style 7B, q and v, r=8</button><button id="lo-ex2">Llama-style MLP matrix 4096×11008</button></div>
+  <div class="out" id="lo-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="qlora">5 · QLoRA — LoRA on a 4-bit quantised base (slides 22–24)</h2>
+<p><strong>Quantisation</strong> (slide 22) is reducing the precision of a model's parameters (e.g. 32-bit float → 8-bit integer) to cut size and latency. <em>(Quantisation itself is outside the mid-sem syllabus; here you only need what QLoRA uses.)</em></p>
+<div class="card">
+  <h4><span class="k">QLoRA in one line</span></h4>
+  <p><strong>QLoRA = LoRA on a 4-bit quantised, frozen base model.</strong> The base is stored in <strong>4-bit (NF4)</strong>; the LoRA matrices \( A, B \) are kept in <strong>BF16</strong> (FP16 on GPUs without BF16, e.g. T4) and are the only trained parameters. In the <strong>forward pass</strong>, 4-bit weights are <strong>de-quantised on the fly</strong> to BF16 for each matrix multiplication and then discarded; in the <strong>backward pass</strong>, gradients flow through the frozen weights into the LoRA weights. <strong>Result:</strong> a 65B model can be fine-tuned on a <strong>single 48 GB GPU</strong> with performance matching 16-bit fine-tuning.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>QLoRA technique</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>4-bit NormalFloat (NF4)</strong></td><td>Weights are roughly normally distributed, so the 16 levels are placed at <strong>normal-distribution quantiles</strong> — more levels near zero where most weights lie</td></tr>
+<tr><td><strong>Double quantisation</strong></td><td>Each block of 64 weights needs an FP32 <em>scale constant</em> (0.5 bits/parameter overhead). Quantising those constants to 8-bit cuts this to ≈ <strong>0.127 bits/parameter</strong> (≈ 3 GB saved on a 65B model)</td></tr>
+<tr><td><strong>Paged optimizers</strong></td><td>Optimizer states live in CUDA <strong>unified memory</strong> and page to CPU RAM when GPU memory spikes (long sequences), avoiding out-of-memory crashes</td></tr>
+</tbody></table></div>
+<p><strong>LoRA vs QLoRA:</strong> LoRA loads the base in 16-bit (BF16/FP16) and trains adapters; QLoRA loads the base in 4-bit and trains the <em>same</em> adapters. QLoRA uses far less memory, but can end with a <em>slightly higher loss</em> because the frozen weights carry quantisation error; it also trains somewhat slower (de-quantisation on every matmul). The webinar notebook asks you to explain exactly this trade-off.</p>
+<div class="lab" id="lab-mem">
+  <span class="k">Calculator · rough GPU memory for the model weights and training state</span>
+  <label>Parameters (billions) <input type="number" id="mm-p" value="7" step="1" style="width:5rem"></label>
+  <label>Number of tasks / clients <input type="number" id="mm-t" value="30" style="width:4rem"></label>
+  <label>LoRA adapter size as % of base <input type="number" id="mm-a" value="0.1" step="0.05" style="width:5rem"></label>
+  <div class="out" id="mm-out"></div>
+</div>
+<p class="note">Rules of thumb used above (my addition, ignoring activations and the KV cache): FP16/BF16 = 2 bytes/param; NF4 ≈ 0.5 byte/param; full fine-tuning with Adam in mixed precision ≈ 16 bytes/param (weights + gradients + optimizer states). Real numbers vary — in an exam use the numbers given in the question.</p>
+
+<!-- ============ 6 ============ -->
+<h2 id="merge">6 · Model merging (slide 25)</h2>
+<p><strong>Model merging combines two or more compatible fine-tuned models or adapters into a single model.</strong> Most effective when they share the same base architecture (and often the same base checkpoint). <strong>Unlike ensembling</strong>, merging produces <strong>one</strong> deployable model, so inference cost does not scale with the number of source models. Simplest form: <strong>linear weight averaging</strong> of corresponding parameters. <strong>Model Soups</strong> showed that averaging several fine-tuned models can improve accuracy and robustness <em>without increasing inference time</em>. (Ma'am: only the basic idea; there are many mathematical algorithms, e.g. SLERP.)</p>
+
+<!-- ============ 7 ============ -->
+<h2 id="nb">7 · The Webinar-2 LoRA / QLoRA notebook (Lab 2 in the handout)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>What the notebook does</th></tr></thead>
+<tbody>
+<tr><td>Setup</td><td>TinyLlama 1.1B, a tiny toy instruction dataset; tokenizer pad token = EOS if missing; <code>DataCollatorForLanguageModeling(mlm=False)</code> (causal LM)</td></tr>
+<tr><td>LoRA config</td><td><code>r=8, lora_alpha=16, lora_dropout=0.05, task_type="CAUSAL_LM"</code>; target modules = attention (<code>q_proj, k_proj, v_proj, o_proj</code>) and MLP (<code>gate_proj, up_proj, down_proj</code>) projections; <code>get_peft_model</code>; base frozen; learning rate 2e-4</td></tr>
+<tr><td>QLoRA config</td><td><code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=bf16/fp16)</code>; <code>prepare_model_for_kbit_training</code>; optimizer <code>paged_adamw_8bit</code></td></tr>
+<tr><td>Comparison</td><td>Trainable parameters, approximate parameter memory and one-step time for full fine-tuning vs LoRA vs QLoRA</td></tr>
+<tr><td>Reflection</td><td>Why QLoRA may have slightly worse loss (quantisation error) but far lower VRAM; adapters can be shared via the Hugging Face Hub</td></tr>
+</tbody></table></div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">EC-2 Regular Set 1 · Q3 — medical QA on a small GPU [0.5 + 2 + 0.5 + 2 = 5]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A team adapts a pre-trained LLM for medical question answering with only a small GPU budget — they cannot update all parameters. (a) Which fine-tuning approach? (b) Why is it more suitable than full fine-tuning? (c) One example method. (d) The team instead trains with the <em>original language-modelling objective</em> on unlabeled text rather than labeled instruction–response data — what is this called, and why is it different from instruction fine-tuning?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a)</strong> <strong>Parameter-Efficient Fine-Tuning (PEFT).</strong> <strong>(b)</strong> PEFT updates only a <em>small subset</em> of parameters (or small added modules) instead of the whole model, so it <strong>uses less memory, lowers training cost and is feasible on limited hardware</strong>. Full fine-tuning updates all weights — far more expensive (weights + gradients + optimizer state) — and the result is as large as the base model, so it is harder to store and deploy separately for each task. <strong>(c)</strong> <strong>LoRA</strong> (others accepted: prompt tuning, prefix tuning, adapters). <strong>(d)</strong> <strong>Continued pre-training (CPT).</strong> It uses <em>unlabeled text</em> and the <em>original LM objective</em>, helping the model adapt to a new domain by learning domain vocabulary and patterns. <strong>Instruction fine-tuning</strong> uses <em>instruction–response examples</em> and aims to make the model follow user commands. So CPT improves <strong>domain adaptation</strong>; instruction tuning improves <strong>interaction behaviour</strong>.</p></div>
+
+<h2 id="pp2">EC-2 Regular Set 2 · Q3 — one model, 30 enterprise tasks [0.5 + 2 + 0.5 + 2 = 5]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A SaaS provider deploys one pre-trained LLM across 30 downstream tasks for different clients, and cannot afford a separately fine-tuned full copy for each task. (a) Which approach? (b) Why more suitable than full fine-tuning? (c) One example method. (d) Difference between supervised fine-tuning and continued pre-training.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
+<p><strong>(a)</strong> <strong>PEFT</strong> — specifically <strong>multi-tenant LoRA adapters</strong>. <strong>(b)</strong> Full fine-tuning produces a <em>full-size model per task</em> — 30 copies of the weights to store, load and serve. With PEFT the large base model stays <strong>frozen and shared</strong>, and each task needs only a <strong>small adapter</strong> (a tiny fraction of the base size). Training cost and memory are far lower; adapters can be swapped per request on one deployed base; and because the base is untouched there is less catastrophic forgetting. <em>Numbers (e.g. 7B FP16 = 14 GB):</em> 30 full copies ≈ 420 GB, versus one 14 GB base plus 30 adapters of ~8 MB each (r = 8 on q and v) ≈ 14.3 GB. <strong>(c)</strong> <strong>LoRA</strong> (or adapters, prefix/prompt tuning). <strong>(d)</strong> <strong>SFT:</strong> trains on <em>labeled</em> input–output (instruction–response) pairs with a supervised loss, to teach a task or behaviour (instruction following). <strong>CPT:</strong> trains on <em>unlabeled</em> text with the original language-modelling objective to absorb new domain knowledge; no labelled targets and no instruction format.</p></div>
+
+<h2 id="pp3">EC-2 Makeup · Q3 — LoRA, QLoRA, adapters [2 + 1 + 1 + 1 = 5]</h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A developer must adapt a pre-trained model to a new domain with minimal memory using LoRA and QLoRA. (a) Explain how LoRA modifies the weight update process. (b) What additional idea does QLoRA introduce? (c) Name two memory-saving techniques used in QLoRA. (d) What are adapters?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a)</strong> LoRA keeps the pre-trained weight matrix \( W \) <strong>frozen</strong> and learns a <strong>low-rank decomposition of the update</strong>: instead of training a full \( d\times k \) matrix \( \Delta W \), it trains two small matrices \( B\ (d\times r) \) and \( A\ (r\times k) \) with \( r\ll\min(d,k) \), so \( \Delta W=BA \) and the output is \( h=Wx+\tfrac{\alpha}{r}BAx \). This greatly reduces the number of trainable parameters (from \( dk \) to \( r(d+k) \)). <strong>(b)</strong> QLoRA applies LoRA to a <strong>quantised base model</strong>: the frozen base is loaded in low precision (usually <strong>4-bit</strong>) while the LoRA adapters remain trainable in higher precision (BF16/FP16). <strong>(c)</strong> <strong>NF4</strong> (4-bit NormalFloat) quantisation and <strong>double quantisation</strong> (also valid: <strong>paged optimizers</strong>). <strong>(d)</strong> <strong>Adapters</strong> are lightweight trainable modules (typically a down-projection, non-linearity and up-projection with a residual connection) inserted into a pre-trained transformer; the original backbone stays <strong>frozen</strong> and only the adapter parameters are optimised.</p></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [4] LoRA parameter count. \( W \) is \( 4096\times4096 \), \( r=16 \). (a) Full-matrix parameters. (b) LoRA trainable parameters. (c) Percentage and reduction factor. (d) Shapes of A and B.</summary>
+<div class="answer"><p>(a) 4096² = 16,777,216. (b) \( r(d+k)=16\times8192=131{,}072 \). (c) 131,072 / 16,777,216 = <strong>0.78%</strong>, a <strong>128×</strong> reduction. (d) \( A:\ 16\times4096 \); \( B:\ 4096\times16 \); \( BA:\ 4096\times4096 \).</p></div></details>
+
+<details class="collapsible"><summary>P2 [3] Non-square. \( W\in\mathbb R^{4096\times11008} \) (an MLP matrix), \( r=8 \). LoRA parameters and percentage.</summary>
+<div class="answer"><p>\( A:\ 8\times11008=88{,}064 \); \( B:\ 4096\times8=32{,}768 \); total <strong>120,832</strong>. Full matrix 45,088,768 → 0.27%.</p></div></details>
+
+<details class="collapsible"><summary>P3 [4] A 7B Llama-style model (32 layers, d = 4096) applies LoRA with r = 8 to the query and value projections only. Trainable parameters, and the percentage of 7B.</summary>
+<div class="answer"><p>Per matrix: \( 2\times4096\times8=65{,}536 \). Two matrices per layer × 32 layers = 64 matrices → \( 64\times65{,}536=\mathbf{4{,}194{,}304}\approx4.2\text{M} \). \( 4.19\text{M}/7\text{B}\approx0.06\% \). In FP16 the adapter file is ≈ 8.4 MB.</p></div></details>
+
+<details class="collapsible"><summary>P4 [3] Matrix \( \begin{pmatrix}2&4\\3&6\end{pmatrix} \): its rank, and a LoRA-style factorisation \( BA \).</summary>
+<div class="answer"><p>Row 2 = 1.5 × row 1 → rank 1. \( B=\begin{pmatrix}2\\3\end{pmatrix}\ (2\times1),\ A=\begin{pmatrix}1&2\end{pmatrix}\ (1\times2) \) → \( BA=\begin{pmatrix}2&4\\3&6\end{pmatrix} \). 4 numbers reduced to 2 + 2 here, and for large matrices the saving is dramatic.</p></div></details>
+
+<details class="collapsible"><summary>P5 [3] LoRA scaling. (a) \( \alpha=16,\ r=8 \): the multiplier on \( BAx \)? (b) \( \alpha=8,\ r=16 \)? (c) What happens at step 0, and why initialise \( B=0 \)?</summary>
+<div class="answer"><p>(a) \( \alpha/r=2 \). (b) \( 0.5 \) — the update is down-weighted. (c) \( B=0\Rightarrow\Delta W=BA=0 \), so the adapted model starts <em>exactly</em> as the pre-trained model (no random perturbation); learning then moves \( B \) away from zero (A is random Gaussian so that gradients flow to B immediately).</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] Multi-tenant. A 13B model in FP16 (26 GB) must serve 30 tasks. (a) Storage with 30 full fine-tuned copies. (b) Storage with LoRA (40 layers, d = 5120, r = 8, on q and v) — adapter size and total. (c) One-line conclusion.</summary>
+<div class="answer"><p>(a) 30 × 26 GB = <strong>780 GB</strong>. (b) Per adapted matrix \( 8\times(5120+5120)=81{,}920 \); 2 per layer × 40 layers = 80 matrices → 6,553,600 parameters ≈ 13.1 MB (FP16) per task; 30 tasks ≈ 393 MB. Total ≈ 26 GB + 0.39 GB ≈ <strong>26.4 GB</strong>. (c) ~30× less storage; swap adapters per request on one base.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] QLoRA memory. A 7B model: weights in FP16 vs NF4. Then give the three QLoRA techniques and one trade-off.</summary>
+<div class="answer"><p>FP16: 7B × 2 bytes = <strong>14 GB</strong>. NF4 ≈ 0.5 byte/param → ≈ <strong>3.5 GB</strong> (plus ≈ 0.11 GB of quantisation constants after double quantisation). Techniques: <strong>NF4</strong>, <strong>double quantisation</strong>, <strong>paged optimizers</strong>. Trade-off: quantisation error may give slightly higher loss than 16-bit LoRA and de-quantisation adds compute per matmul.</p></div></details>
+
+<details class="collapsible"><summary>P8 [5] Compare full fine-tuning, LoRA and adapters on: trainable parameters, memory, inference latency, storage per task, forgetting.</summary>
+<div class="answer"><div class="table-scroll"><table><thead><tr><th></th><th>Full FT</th><th>LoRA</th><th>Adapters</th></tr></thead><tbody>
+<tr><td>Trainable</td><td>All weights</td><td>\( r(d+k) \) per adapted matrix (~0.1–1%)</td><td>Small bottleneck MLPs</td></tr>
+<tr><td>Training memory</td><td>Highest</td><td>Low (optimizer state only for A, B)</td><td>Low</td></tr>
+<tr><td>Inference latency</td><td>None extra</td><td><strong>None if merged</strong> (\( W+\tfrac{\alpha}{r}BA \))</td><td>Small extra (added layers)</td></tr>
+<tr><td>Storage per task</td><td>Full model</td><td>Tiny adapter</td><td>Small</td></tr>
+<tr><td>Forgetting</td><td>Highest risk</td><td>Low (base frozen)</td><td>Low</td></tr></tbody></table></div></div></details>
+
+<details class="collapsible"><summary>P9 [4] You have no annotators but need 5,000 medical instruction–response pairs. Describe a pipeline. Which dataset is the template?</summary>
+<div class="answer"><p><strong>Hybrid pipeline</strong> (Self-Instruct style): (1) write a small gold seed set (e.g. 100–200 tasks) by clinicians; (2) <strong>synthetic expansion</strong> with a stronger teacher LLM to generate new instructions and answers; (3) <strong>validation/filtering</strong> (deduplicate, check format, drop low-quality or unsafe items, have experts spot-check); (4) store as <strong>JSONL</strong> with <code>instruction/input/output</code> and render with the model's chat template. Template: Self-Instruct (175 seeds → 52K) / Alpaca.</p></div></details>
+
+<details class="collapsible"><summary>P10 [4] Which method, and why? (a) a 70B model, one 48 GB GPU; (b) 40 clients each need a slightly different tone; (c) teach a base model a new domain's vocabulary with unlabeled text; (d) make a base model follow instructions; (e) combine two fine-tunes of the same base into one model.</summary>
+<div class="answer"><ul><li>(a) <strong>QLoRA</strong> — 4-bit frozen base + BF16 adapters (65B fits in 48 GB).</li><li>(b) <strong>Multi-tenant LoRA</strong> — one base, 40 adapters.</li><li>(c) <strong>Continued pre-training</strong> with replay (original LM objective, unlabeled).</li><li>(d) <strong>Instruction fine-tuning (SFT)</strong> on instruction–response data (full or PEFT).</li><li>(e) <strong>Model merging</strong> (linear weight averaging / model soups) — one model, no extra inference cost.</li></ul></div></details>
+
+<div class="lab" id="lab-pick">
+  <span class="k">Lab · which method?</span>
+  <label>Situation <select id="pk-s"></select></label>
+  <div class="out" id="pk-out"></div>
+</div>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Which approach / why not full fine-tuning?"</strong></td><td>PEFT. Full FT updates every weight → large memory (weights + gradients + optimizer state) and a full-size copy per task. PEFT updates a small subset → less memory, cheaper, feasible on small GPUs, shareable frozen base. One example: LoRA.</td></tr>
+<tr><td><strong>"How does LoRA work?"</strong></td><td>Freeze W; \( \Delta W=BA \), rank r ≪ d; \( h=Wx+\tfrac{\alpha}{r}BAx \); B=0 init; train only A, B; parameters \( r(d+k) \); merge for no latency.</td></tr>
+<tr><td><strong>"What does QLoRA add?"</strong></td><td>LoRA on a 4-bit (NF4) frozen base; adapters in BF16; double quantisation; paged optimizers; 65B on 48 GB.</td></tr>
+<tr><td><strong>"What are adapters?"</strong></td><td>Small trainable bottleneck modules (down-project, non-linearity, up-project, residual) inserted in a frozen transformer; only they are trained.</td></tr>
+<tr><td><strong>"SFT vs CPT"</strong></td><td>Labelled instruction–response vs unlabeled text; behaviour vs domain knowledge; supervised loss vs original LM objective.</td></tr>
+<tr><td><strong>"Parameter-count numerics"</strong></td><td>Write \( dk \) vs \( r(d+k) \), substitute, give the % and the reduction factor.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">One page</span>
+  $$ h=Wx+\tfrac{\alpha}{r}BAx,\quad \Delta W=BA,\quad B\in\mathbb R^{d\times r}=0,\ A\in\mathbb R^{r\times k}\sim\mathcal N,\quad \text{params}=r(d+k)\ \text{vs}\ dk $$
+  <p>QLoRA = LoRA + 4-bit NF4 frozen base + double quantisation (0.5 → 0.127 bits/param) + paged optimizers · adapters BF16 · 65B on 48 GB.</p>
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Fact</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>PEFT families</td><td>Addition (prompt, prefix, adapters) · Selective (freezing, BitFit, diff pruning) · Re-parameterisation (LoRA)</td></tr>
+<tr><td>IFT data sources</td><td>Human (Dolly-15K) · template (FLAN) · synthetic (Alpaca 52K) · hybrid (Self-Instruct 175 → 52K)</td></tr>
+<tr><td>Storage format</td><td>JSONL; schema instruction / input / output; chat template is model-specific</td></tr>
+<tr><td>Notebook config</td><td>r = 8, α = 16, dropout 0.05, lr 2e-4, q/k/v/o + gate/up/down, paged_adamw_8bit</td></tr>
+<tr><td>Merging</td><td>Linear averaging / model soups; same base; one model; no extra inference cost</td></tr>
+<tr><td>Not examined</td><td>Quantisation itself (beyond QLoRA's use), distillation, research papers</td></tr>
+</tbody></table></div>
+
+<h2 id="flash">Self-check</h2>
+<details class="collapsible"><summary>1. Why does LoRA initialise B to zero?</summary><div class="answer">So ΔW = BA = 0 at the start and the model begins exactly as the pre-trained one.</div></details>
+<details class="collapsible"><summary>2. What is the trainable-parameter count of LoRA on a d×k matrix with rank r?</summary><div class="answer">r(d + k), compared with d·k for full fine-tuning.</div></details>
+<details class="collapsible"><summary>3. Name the three QLoRA techniques.</summary><div class="answer">NF4 4-bit NormalFloat, double quantisation, paged optimizers.</div></details>
+<details class="collapsible"><summary>4. CPT vs instruction fine-tuning in one line each?</summary><div class="answer">CPT: unlabeled text, LM objective, domain knowledge. IFT: instruction–response pairs, follows commands.</div></details>
+<details class="collapsible"><summary>5. How does one deployed model serve 30 tasks cheaply?</summary><div class="answer">One frozen base plus 30 small LoRA adapters (multi-tenant LoRA), swapped or merged per task.</div></details>
+
+<p style="margin-top:2rem"><a href="zg536-m2-pretraining.html">← M2 Pre-training</a> · <a href="zg536-midsem-plan.html">ZG536 mid-sem plan</a> · Next: Module 4 — Architecture (to build)</p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG536 Module 3 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  /* rank lab */
+  function rank(M){
+    var A=M.map(function(r){return r.slice();}),rows=A.length,cols=A[0].length,r=0;
+    for(var c=0;c<cols&&r<rows;c++){
+      var p=r;for(var i=r+1;i<rows;i++)if(Math.abs(A[i][c])>Math.abs(A[p][c]))p=i;
+      if(Math.abs(A[p][c])<1e-9)continue;
+      var t=A[r];A[r]=A[p];A[p]=t;
+      for(var i2=r+1;i2<rows;i2++){var f=A[i2][c]/A[r][c];for(var j=c;j<cols;j++)A[i2][j]-=f*A[r][j];}
+      r++;
+    }
+    return r;
+  }
+  function rk(){
+    var M=$('rk-in').value.trim().split(/\n+/).map(function(l){return l.trim().split(/[\s,]+/).map(Number);});
+    var ok=M.length>0&&M.every(function(r){return r.length===M[0].length&&r.every(function(x){return isFinite(x);});});
+    var o=$('rk-out');o.style.whiteSpace='pre-wrap';
+    if(!ok){o.textContent='Enter a rectangular grid of numbers.';return;}
+    var d=M.length,k=M[0].length,r=rank(M),full=d*k,low=r*(d+k);
+    o.textContent='Size '+d+'×'+k+' = '+full+' numbers. Rank = '+r+'.\nStored as B ('+d+'×'+r+') × A ('+r+'×'+k+'): '+low+' numbers'+(low<full?' → saves '+(full-low)+' ('+fmt(100*(1-low/full),0)+'%).':' → no saving: the matrix is (nearly) full rank, so low-rank would lose information.');
+  }
+  $('rk-in').addEventListener('input',rk);rk();
+  /* lora params */
+  function lo(){
+    var d=+$('lo-d').value,k=+$('lo-k').value,r=+$('lo-r').value,a=+$('lo-a').value,L=+$('lo-l').value,m=+$('lo-m').value;
+    var full=d*k,lora=r*(d+k),tot=lora*L*m;
+    $('lo-out').style.whiteSpace='pre';
+    $('lo-out').textContent='Full matrix: d·k = '+fmt(d,0)+' × '+fmt(k,0)+' = '+fmt(full,0)+'\nLoRA: r(d+k) = '+r+' × '+fmt(d+k,0)+' = '+fmt(lora,0)+'  ('+fmt(100*lora/full,2)+'% of the matrix, '+fmt(full/lora,0)+'× fewer)\nShapes: A = '+r+'×'+fmt(k,0)+', B = '+fmt(d,0)+'×'+r+', BA = '+fmt(d,0)+'×'+fmt(k,0)+'\nScaling α/r = '+a+'/'+r+' = '+fmt(a/r,3)+'\nAcross '+L+' layers × '+m+' matrices: '+fmt(tot,0)+' trainable parameters ≈ '+fmt(tot*2/1e6,1)+' MB in FP16';
+  }
+  ['lo-d','lo-k','lo-r','lo-a','lo-l','lo-m'].forEach(function(x){$(x).addEventListener('input',lo);});
+  $('lo-ex1').onclick=function(){$('lo-d').value=4096;$('lo-k').value=4096;$('lo-r').value=8;$('lo-a').value=16;$('lo-l').value=32;$('lo-m').value=2;lo();};
+  $('lo-ex2').onclick=function(){$('lo-d').value=4096;$('lo-k').value=11008;$('lo-r').value=8;$('lo-l').value=1;$('lo-m').value=1;lo();};
+  lo();
+  /* memory */
+  function mm(){
+    var P=+$('mm-p').value,T=+$('mm-t').value,a=+$('mm-a').value/100;
+    var fp16=P*2,nf4=P*0.5,full=P*16,ad=fp16*a;
+    $('mm-out').style.whiteSpace='pre';
+    $('mm-out').textContent='Weights only, '+fmt(P,0)+'B parameters:\n  FP16/BF16 (2 bytes/param): '+fmt(fp16,1)+' GB\n  NF4 4-bit (≈0.5 byte/param): '+fmt(nf4,1)+' GB   → '+fmt(fp16/nf4,0)+'× smaller\nFull fine-tuning with Adam (≈16 bytes/param): '+fmt(full,0)+' GB for weights + gradients + optimizer states\n\nServing '+T+' tasks:\n  '+T+' full fine-tuned copies: '+T+' × '+fmt(fp16,1)+' = '+fmt(T*fp16,0)+' GB\n  1 frozen base + '+T+' LoRA adapters ('+fmt(a*100,2)+'% each = '+fmt(ad*1000,0)+' MB): '+fmt(fp16,1)+' + '+fmt(T*ad,2)+' = '+fmt(fp16+T*ad,1)+' GB   → '+fmt(T*fp16/(fp16+T*ad),1)+'× less storage';
+  }
+  ['mm-p','mm-t','mm-a'].forEach(function(x){$(x).addEventListener('input',mm);});mm();
+  /* which method */
+  var cases=[
+    ['Small GPU budget, must adapt a model for medical QA','PEFT — e.g. LoRA. Updates a small subset of parameters, so memory and cost are low and a small GPU is enough.'],
+    ['One base LLM must serve 30 client tasks','Multi-tenant LoRA: one frozen shared base + a small adapter per task, swapped per request. Avoids 30 full copies.'],
+    ['70B model, only one 48 GB GPU','QLoRA: 4-bit NF4 frozen base + BF16 LoRA adapters (+ double quantisation, paged optimizers).'],
+    ['Teach a base model a new domain from unlabeled text','Continued pre-training (CPT): original LM objective on unlabeled text; mix in general data (replay) against forgetting.'],
+    ['Make a base model follow user commands','Instruction fine-tuning (SFT) on instruction–response pairs; can be done fully or with PEFT.'],
+    ['No annotators, need an instruction dataset','Hybrid pipeline: small gold seed set → synthetic expansion by a stronger LLM → validation/filtering (Self-Instruct / Alpaca).'],
+    ['Combine two fine-tunes of the same base into one model','Model merging: linear weight averaging / model soups; one model, no extra inference cost.'],
+    ['Add small trainable bottleneck modules to a frozen backbone','Adapters: down-projection → non-linearity → up-projection with a residual connection.']
+  ];
+  var sel=$('pk-s');cases.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c[0];sel.appendChild(o);});
+  function pick(){$('pk-out').style.whiteSpace='pre-wrap';$('pk-out').textContent=cases[sel.value][1];}
+  sel.addEventListener('change',pick);pick();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
