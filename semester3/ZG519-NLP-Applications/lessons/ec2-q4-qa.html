@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG519 EC2 Q4 — Question Answering Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG519 · NLP Applications · Mid-Sem EC2 · Q4 — 5 marks on the syllabus</div>
+      <h1>Question Answering — the Exam Workbook</h1>
+      <div class="sub">Session 4 (28 Nov) with the 74-page deck, plus the evaluation metrics the professor said to expect as numericals — MRR, Hits@k, P/R/F1@k, nDCG, MAP, Exact Match, token-F1 — with all three past-paper QA questions solved line by line.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="ec2-study-plan.html">ZG519 EC2 study plan</a> → <strong>Q4 Question answering</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory</h4>
+<a href="#task">1 · The QA task</a>
+<a href="#evolution">2 · How QA evolved</a>
+<a href="#modern">3 · Modern QA: generative, RAG, agentic</a>
+<a href="#compare">4 · Comparing the approaches</a>
+<a href="#metrics">5 · Evaluation metrics</a>
+<a href="#lab-rank">&nbsp;&nbsp;Ranking-metrics lab</a>
+<a href="#lab-mrr">&nbsp;&nbsp;MRR / Hits@k lab</a>
+<a href="#lab-tok">&nbsp;&nbsp;EM / token-F1 lab</a>
+<a href="#kidsmetrics">Metrics as a school story</a>
+<h4>Exam practice</h4>
+<a href="#pp1">Dec 2025 Q3</a>
+<a href="#pp2">Jun 2026 Regular Q3</a>
+<a href="#pp3">Jun 2026 Makeup Q3</a>
+<a href="#practice">Extra practice (9 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flash">Self-check</a>
+<h4>Related</h4>
+<a href="ec2-q3-rag.html">Q3 RAG workbook</a>
+<a href="0004-question-answering-and-agentic-ai.html">Session 4 study guide (book-based)</a>
+<a href="ec2-study-plan.html">EC2 study plan</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>QA is where the professor said, twice, <em>"you can expect a problem for your mid-sem"</em> and <em>"for your closed-book exam, you can expect numericals on evaluation measures."</em> All three past papers confirm it: <strong>every QA question was a metric calculation</strong> (MRR and F1@k; MRR, Hits@1, Hits@3; P@5, R@5, F1, DCG, IDCG, nDCG), each followed by a one-or-two-line recommendation. So the plan is: skim the theory (§1–4) for the conceptual marks, then <strong>practise the arithmetic until it is automatic</strong> (§5 and the labs), then do the past papers without looking.</p>
+<div class="card red">
+  <h4><span class="k">What the professor said</span></h4>
+  <ul>
+    <li>"Evaluation measures … <strong>you can expect a problem for your mid-sem</strong>." "These are important; you can expect some mathematical problems."</li>
+    <li>These measures are used for RAG retrieval, conversational AI, summarisation, <em>not only</em> QA — learn them once, use them everywhere.</li>
+    <li><strong>BLEU / ROUGE-L / BERTScore</strong> she deferred to machine translation and summarisation (<em>post mid-sem</em>); "I'm skipping this". Know what they are; computations are lower priority.</li>
+    <li>Research-paper slides at the end of the deck are "self read".</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — QA and the metrics</h2>
+<div class="card green">
+  <h4><span class="k">QA in one picture</span></h4>
+  <p><strong>Google search</strong> is like a school library: you ask "how tall is the Eiffel Tower?" and the librarian hands you <em>10 books</em>. <strong>Question answering</strong> is like asking your <em>clever friend</em>: "330 metres." Direct answer, not a pile of books.</p>
+  <p><strong>QA vs conversational AI:</strong> asking the canteen uncle "samosa price?" → "₹15." Done; he forgets you. That's <em>QA — one question, one answer, no memory</em>. Chatting with your mum about weekend plans — "Where shall we go?" "Zoo." "OK what time?" — she remembers what you said before. That's <em>conversational AI — many turns, with memory</em>.</p>
+  <p><strong>The five QA "generations":</strong></p>
+  <ol>
+    <li><strong>IR-based</strong> = the librarian finds the right <em>page</em>; you find the answer on it.</li>
+    <li><strong>Knowledge-based (Siri)</strong> = a <em>phone book / table</em>: "Population of Delhi?" → look up the cell.</li>
+    <li><strong>Hybrid (Watson)</strong> = librarian suggests 10 guesses, a team of experts scores each guess; the best one wins the quiz show.</li>
+    <li><strong>Extractive deep learning</strong> = a <strong>highlighter pen</strong>. Read the paragraph, highlight the exact words that answer. It can <em>only</em> highlight what's written. Paragraph: <q>The Taj Mahal was finished in 1653 in Agra.</q> Q: <q>Where is the Taj Mahal?</q> → highlight <strong>"Agra"</strong>. (The model outputs a <em>start</em> and <em>end</em> word position.)</li>
+    <li><strong>Generative (GPT)</strong> = a student who <em>writes the answer in their own words from memory</em> — can explain "why", but may <strong>make things up</strong> or know only old facts.</li>
+    <li><strong>RAG</strong> = the same student, but <strong>open-book</strong>. <strong>Agentic</strong> = the student with a to-do list, calculator and library card.</li>
+  </ol>
+</div>
+<div class="card green">
+  <h4><span class="k">Extra things from the slides I had skipped (image slides)</span></h4>
+  <ul>
+    <li><strong>SQuAD</strong> (slide 24): 100k+ crowd-sourced <em>(passage, question, answer)</em> triples from Wikipedia paragraphs (~100–150 words); every answer is a <strong>span</strong> of the passage; limitation: <em>not every question can be answered in that way</em>. Example on the slide: "What causes precipitation to fall?" → <em>gravity</em>. Almost "solved" today. Kid version: a reading-comprehension worksheet with 100,000 questions.</li>
+    <li><strong>Other datasets</strong> (slide 25): <strong>TriviaQA</strong> (questions by trivia fans, web passages), <strong>Natural Questions</strong> (real Google search questions; answer can be a span, yes/no or NOT_PRESENT), <strong>HotpotQA</strong> (needs <strong>two pages</strong> — multi-hop: "Which novel by the author of <em>Armada</em> will be filmed by Spielberg?" → <em>Ready Player One</em>).</li>
+    <li><strong>Problem formulation</strong> (slide 26): input context \( C=(c_1,\dots,c_N) \) with \( N\approx100 \) tokens and question \( Q=(q_1,\dots,q_M) \) with \( M\approx15 \); output <strong>\( 1\le\text{start}\le\text{end}\le N \)</strong>. Evolution: LSTM-with-attention readers (2016–18: Attentive Reader, BiDAF, DrQA…) → fine-tuning <strong>BERT</strong>-like models (2019+). Training objective: minimise \( -\sum\log P_{start}-\sum\log P_{end} \) (slide 37: BiLSTM encodes question and passage; attention; similarity gives start and end probabilities).</li>
+    <li><strong>Open-domain QA</strong> (slide 39): no passage is given; you only have a huge collection (e.g. Wikipedia) and don't know where the answer lives — much harder and more practical. <em>Kid version: reading-comprehension = "here is the page"; open-domain = "the answer is somewhere in the whole library".</em></li>
+    <li><strong>T5</strong> (slides 40–41): a text-to-text encoder–decoder transformer. Pre-trained by filling in blanks; fine-tuned so "When was Franklin D. Roosevelt born?" → "1882" — <strong>open-domain QA without an explicit retriever</strong> (the knowledge sits in the weights).</li>
+    <li><strong>Notebooks:</strong> <code>NLP_Applications_QA.ipynb</code> uses a Hugging Face <code>pipeline("question-answering")</code> (a SQuAD-trained transformer) to extract an answer span from a context; <code>RAG_QA.ipynb</code> = FAISS retrieval + generator. The professor's line: "this RAG concept is borrowed from the earlier idea — the comprehension passage is the context."</li>
+  </ul>
+</div>
+
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Paper</th><th>Given</th><th>Asked</th></tr></thead>
+<tbody>
+<tr><td>Dec 2025 Q3 (4+4)</td><td>Clinical QA, 2 questions, System A vs B, ranked top-3 lists</td><td>MRR per system · P, R, F1 at k · recommend with accuracy-vs-ranking trade-off · state assumptions</td></tr>
+<tr><td>Jun 2026 Regular Q3 (3+2+1)</td><td>3 queries, System A vs B, ranked top-3 answers</td><td>MRR (3) · Hits@1, Hits@3 (2) · deploy which? (1)</td></tr>
+<tr><td>Jun 2026 Makeup Q3 (1+1+1+3)</td><td>Graded relevance of a top-5 list; 8 relevant docs in corpus with grades; table of \( \text{rel}_i/\log_2(i+1) \)</td><td>P@5 · R@5 · F1@5 · DCG@5, IDCG@5, nDCG@5</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p>Two flavours recur. <strong>(a) "First correct answer" metrics</strong> — find the rank of the first correct answer per query, then MRR \( =\tfrac1N\sum 1/\text{rank}_i \), Hits@k \( =\) fraction of queries with rank \( \le k \). <strong>(b) "Whole ranked list" metrics</strong> — P@k, R@k, F1, DCG/nDCG. The answer always ends with a <em>recommendation tied to the numbers</em> ("deploy A: higher MRR and Hits@1, same Hits@3").</p>
+</div>
+
+<!-- ============ 1 TASK ============ -->
+<h2 id="task">1 · The QA task (slides 3–12)</h2>
+<p><strong>Plain English:</strong> keyword search gives you a list of pages; QA gives you <em>the answer</em>. Ask "what temperature do I bake bread at?" and get "350°F (175 °C)", not ten recipe links. Business value: customer support (answer ~80% of repetitive questions 24×7), enterprise knowledge (ask HR policies and manuals), data analysis ("top-selling product in Q3?"), and the voice assistants (Siri, Alexa, Google).</p>
+<h3>1.1 QA vs Conversational AI</h3>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Question answering</th><th>Conversational AI</th></tr></thead>
+<tbody>
+<tr><td>Goal</td><td>Answer <strong>a single question</strong></td><td>Hold a <strong>multi-turn</strong> dialogue</td></tr>
+<tr><td>Scope</td><td>Transactional, one-shot</td><td>Relational, goal-oriented</td></tr>
+<tr><td>Context</td><td><strong>Stateless</strong> — forgets immediately</td><td><strong>Stateful</strong> — remembers history</td></tr>
+<tr><td>Example</td><td>"Capital of France?" → "Paris"</td><td>"I need to book a flight" → "Where to?" → "Paris" → "When?"</td></tr>
+</tbody></table></div>
+<div class="card red">
+  <h4><span class="k">The point the professor corrected in class</span></h4>
+  <p>A student said QA = "fixed questions, fixed answers" and conversational AI = "LLM generates dynamic answers". She said that is <em>not</em> the difference — QA can be deterministic <em>or</em> probabilistic. <strong>The primary difference is single-turn vs multi-turn with memory.</strong> A QA system, e.g. a bank's FAQ bot, answers each question without remembering the last.</p>
+</div>
+<p><strong>Use plain QA when</strong> questions are predictable/repetitive ("store hours", "refund policy"), answers must be fixed and controlled (compliance, medical safety text), you need very low cost and latency (thousands of queries per minute), hallucination is risky (legal, insurance), the interaction is single-turn, or the answer is pulled from a database/document ("order status"). A small language model or a deterministic FAQ is cheaper, faster and safer. <strong>Use Conversational AI when</strong> the dialogue is multi-turn, the question needs reasoning/explanation, depends on earlier context ("Who is X?" → "How old is he?"), is ambiguous (the bot asks "domestic or international?"), involves long unstructured documents, or goes beyond QA (recommending, tutoring, troubleshooting). Using conversational AI for simple FAQs is <strong>overkill</strong> — cost per token and infrastructure rise for no benefit. Industry usually runs a <strong>hybrid</strong> of deterministic rules, IR, classical ML and LLMs; even Google search still uses IR-style techniques to save resources.</p>
+<h3>1.2 Types of questions</h3>
+<ul>
+  <li><strong>Factoid</strong> — a short fact: "Who wrote the Universal Declaration of Human Rights?", "Where is Apple based?". Commercial systems are mainly factoid.</li>
+  <li><strong>Complex / narrative</strong> — needs a long, reasoned answer: "In children with an acute febrile illness, what is the efficacy of acetaminophen in reducing fever?", "What do scholars think about Jefferson's position on pirates?"</li>
+</ul>
+
+<!-- ============ 2 EVOLUTION ============ -->
+<h2 id="evolution">2 · How QA evolved (slides 13–43)</h2>
+<div class="diagram">IR-based ──► Knowledge-based ──► Hybrid (IR + knowledge) ──► Deep learning ──► Transformers/LLMs ──► RAG ──► Agentic
+(AskJeeves,     (Siri, Wolfram Alpha)     (IBM Watson,            (extractive:        (generative:          (grounded    (plans, tools,
+ early Google)                             Jeopardy 2011)          BiLSTM, BERT)       T5, GPT)              answers)     loops)</div>
+<h3>2.1 IR-based factoid QA (slides 14–16)</h3>
+<p>Three stages: <strong>(1) Question processing</strong> — detect question type, <em>answer type</em> (person? date? place?), focus and relations; formulate a query. <strong>(2) Passage retrieval</strong> — retrieve ranked documents, split into passages, re-rank. <strong>(3) Answer processing</strong> — extract candidate answers, rank them using evidence from the text and external sources. Retrieval uses keyword matching, TF-IDF, BM25 (inverted index; Elasticsearch/Solr/Lucene) or embeddings (FAISS). <strong>Limitation:</strong> no true understanding — returns documents/passages rather than a direct answer.</p>
+<h3>2.2 Knowledge-based QA (Siri)</h3>
+<p>Build a <strong>semantic representation</strong> of the question (dates, locations, entities, numbers) and map it to a <strong>structured</strong> source: geospatial databases, ontologies (DBpedia, WordNet, Yago, Wikipedia infoboxes), restaurant/reservation services. Precise but limited to what the knowledge base covers.</p>
+<h3>2.3 Hybrid QA (IBM Watson, slides 18–20)</h3>
+<p>Shallow semantic parse of the question → generate answer <strong>candidates with IR</strong>, augmented with ontologies and semi-structured data → <strong>score each candidate</strong> using richer knowledge (geospatial, temporal reasoning, taxonomic classification). Watson won <em>Jeopardy!</em> on 16 Feb 2011 (the Bram Stoker/Dracula clue on the slide).</p>
+<h3>2.4 Deep-learning / extractive QA (slides 21–38)</h3>
+<ul>
+  <li><strong>Extractive QA = a digital highlighter.</strong> Input: question + context passage; output: the <strong>start and end positions</strong> of the answer span. Example: context "The Eiffel Tower was completed in 1889 and is located in Paris, France." Q: "Where is the Eiffel Tower located?" → "Paris, France". <em>Pros:</em> accurate, grounded, near-zero hallucination, deterministic. <em>Cons:</em> the answer must be written in the text; it cannot synthesise, and it fails on questions with answers spread across the document or with several sub-questions.</li>
+  <li><strong>Training data = labelled triples</strong> (context, question, answer): <strong>SQuAD</strong> (Stanford Question Answering Dataset) and Facebook's <strong>bAbI</strong> (stories + questions) — the "English-comprehension" format.</li>
+  <li><strong>bAbI demo (slides 28–38):</strong> story and question are padded to fixed length, each passed through an embedding and a <strong>BiLSTM</strong>; their encodings are combined and a softmax over the vocabulary predicts the answer word. Training and test data must share the vocabulary. In the notebook, a transformer model <em>pre-trained on SQuAD</em> answers questions over a new context — <strong>transfer learning</strong> (BERT pre-trained on one domain answers in another).</li>
+  <li><strong>Challenges:</strong> cannot reason; output only a start/end span; so cannot generate new answers or combine facts across the document.</li>
+</ul>
+
+<!-- ============ 3 MODERN ============ -->
+<h2 id="modern">3 · Modern QA: generative, RAG, agentic (slides 44–62)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Approach</th><th>How it works</th><th>Analogy</th><th>Pros</th><th>Cons</th></tr></thead>
+<tbody>
+<tr><td><strong>Generative QA</strong> (GPT, T5, Claude, Llama)</td><td>The LLM writes a new answer from <strong>parametric</strong> knowledge learned in training. Techniques: prompt engineering (zero/few-shot, CoT), fine-tuning on QA data, instruction tuning (RLHF/DPO), in-context learning</td><td>Expert answering from memory</td><td>Flexible; handles "why/how"; conversational</td><td><strong>Hallucination</strong>, <strong>stale data</strong>, black box (no citations), no private data</td></tr>
+<tr><td><strong>RAG</strong></td><td>Retriever + generator: retrieve relevant chunks from a vector DB, put them in the prompt, LLM answers <em>only from them</em></td><td>Open-book exam</td><td>Grounded, current, citable, private data, cheap to update</td><td>Quality depends on retrieval; costs more than IR</td></tr>
+<tr><td><strong>Agentic QA</strong></td><td>LLM as reasoning engine: <strong>plans</strong>, calls <strong>tools</strong> (search, code, APIs, DB), loops (ReAct: <em>Observe → Think → Act(tool) → Observe → Answer</em>), keeps memory</td><td>Researcher with an assistant</td><td>Handles multi-step, multi-source questions</td><td>Highest cost and latency</td></tr>
+</tbody></table></div>
+<div class="card green">
+  <h4><span class="k">Slide example: "AskHR" enterprise bot</span>"Can I use my corporate card for conference tickets?"</h4>
+  <p><strong>Ingest (offline):</strong> HR PDFs/wikis → chunk → embed → store in a vector DB (Pinecone/Chroma/Qdrant). <strong>Query:</strong> embed the question → retrieve the top-3 chunks (Travel Policy, Corporate Card policy) → build the prompt (question + context) → LLM (Claude/GPT) → answer with citation: "Yes, but you must get manager approval first (Travel Policy, p. 4)." A bare LLM cannot know the policy; extractive QA cannot compose from two documents; so RAG is the best fit. RAG pipeline = <strong>Query → Retrieve → Augment → Generate</strong>; stack = LLMs (the brains), vector databases (the memory), orchestration frameworks like LangChain/LlamaIndex (the glue), and the front end. Full detail on RAG variants is in the <a href="ec2-q3-rag.html">RAG workbook</a>.</p>
+</div>
+
+<h2 id="compare">4 · Comparing the approaches (slide 62)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Dimension</th><th>IR</th><th>Generative AI</th><th>RAG</th><th>Agentic AI</th></tr></thead>
+<tbody>
+<tr><td>Answer type</td><td>Document snippet</td><td>Free-form text</td><td>Grounded text</td><td>Multi-step answer</td></tr>
+<tr><td>Knowledge source</td><td>External corpus</td><td>Parametric (trained)</td><td>External + LLM</td><td>Tools + LLM + memory</td></tr>
+<tr><td>Hallucination risk</td><td>Low</td><td>High</td><td>Medium-low</td><td>Medium</td></tr>
+<tr><td>Latency</td><td>Very low</td><td>Low</td><td>Medium</td><td>High</td></tr>
+<tr><td>Accuracy (complex Qs)</td><td>Low</td><td>Medium</td><td>High</td><td>Very high</td></tr>
+<tr><td>Needs internet?</td><td>No</td><td>No</td><td>Optional</td><td>Often yes</td></tr>
+<tr><td>Cost</td><td>Low</td><td>Medium</td><td>Medium-high</td><td>High</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Choosing</span>
+  <p>Fixed, repetitive FAQ → <strong>deterministic / IR / extractive</strong> (zero hallucination, cheapest). Open-domain explanation from general knowledge → <strong>generative</strong>. Company-specific, current, citable → <strong>RAG</strong> (today's production sweet spot). Multi-document, multi-step, tool-using → <strong>agentic</strong>. Extractive QA also appeared in class as the answer to "I need the exact same answer every time" (e.g. a bank's FAQ bot).</p>
+</div>
+
+<!-- ============ 5 METRICS ============ -->
+<h2 id="metrics">5 · Evaluation metrics — the part that is examined</h2>
+<p>The slide groups them: <strong>retrieval metrics</strong> (Precision@k, Recall@k, MRR, MAP, nDCG), <strong>answer-quality metrics</strong> (Exact Match, F1, ROUGE-L, BLEU, BERTScore), <strong>LLM-based metrics</strong> (faithfulness, answer relevance, context precision/recall, hallucination rate) and <strong>end-to-end/human</strong> (Likert correctness, groundedness, completeness, conciseness). For ranking metrics the unit of work is a <em>ranked list with relevance marks</em>.</p>
+
+<h3>5.1 Precision@k, Recall@k, F1@k</h3>
+<p>\( \text{P@}k=\dfrac{\text{relevant in top-}k}{k},\qquad \text{R@}k=\dfrac{\text{relevant in top-}k}{\text{total relevant in the corpus}},\qquad F_1=\dfrac{2PR}{P+R} \)</p>
+<p>Precision asks "how much of what I retrieved is useful?" (noise in the prompt); recall asks "did I fetch everything useful?" (missing information). <strong>Recall needs to know the total number of relevant items</strong>, which is hard in practice — which is why papers report precision@k more often. Professor's example: top-5 with 3 relevant → P@5 = 0.60; with 4 relevant chunks in the corpus, R@1 = 0.25 and R@4 = 0.75 (one chunk still missed).</p>
+<div class="card green">
+  <h4><span class="k">Worked example</span>Slide example</h4>
+  <p>Top-5 has 3 relevant; 8 relevant exist in total. \( P@5=3/5=0.60 \); \( R@5=3/8=0.375 \); \( F_1=\dfrac{2(0.60)(0.375)}{0.60+0.375}=\dfrac{0.45}{0.975}=0.4615\approx0.46 \).</p>
+</div>
+
+<h3>5.2 Reciprocal rank, MRR and Hits@k</h3>
+<p>For each query look only at the <strong>rank of the first correct/relevant result</strong>; ignore everything after it. \( \text{RR}=1/\text{rank} \) (1, ½, ⅓, …; 0 if none). \( \text{MRR}=\dfrac1N\sum_{i=1}^{N}\dfrac1{\text{rank}_i} \), the mean over queries. It lies in \( [0,1] \) and 1 is ideal (first answer always right). <strong>Hits@k</strong> \(=\) (queries whose first correct answer has rank \( \le k \)) / \( N \) — "success rate in the top-k". MRR is boolean relevance: it gives no credit for the second relevant result and does not use grades.</p>
+<div class="card green">
+  <h4><span class="k">Worked example</span>Slide example</h4>
+  <p>Query 1: first relevant at rank 2 → 0.5; query 2: rank 1 → 1.0. \( \text{MRR}=(0.5+1.0)/2=0.75 \). Hits@1 \(=1/2=0.5\); Hits@2 \(=2/2=1.0\).</p>
+</div>
+
+<h3>5.3 Average precision and MAP</h3>
+<p>For one query, walk down the list; at <em>each rank where a relevant item appears</em> record the precision at that rank, then divide the sum by the <strong>total number of relevant items</strong> \( R \): \( \text{AP}=\dfrac1R\sum_{k:\,\text{rel}_k=1}P@k \). <strong>MAP</strong> is the mean of AP over queries. It penalises relevant items that appear low. Slide: relevant at ranks 1, 3, 5 with \( R=3 \): \( \text{AP}=\dfrac{1/1+2/3+3/5}{3}=0.756 \).</p>
+
+<h3>5.4 DCG and nDCG (graded relevance)</h3>
+<p>Precision/MRR use relevant/not-relevant. When documents have <strong>grades</strong> (0 = irrelevant … 3 = perfect), use
+$$ \text{DCG@}k=\sum_{i=1}^{k}\frac{\text{rel}_i}{\log_2(i+1)},\qquad \text{nDCG@}k=\frac{\text{DCG@}k}{\text{IDCG@}k} $$
+The <strong>discount</strong> \( \log_2(i+1) \) shrinks the credit for lower ranks (\( +1 \) avoids \( \log 1=0 \) at rank 1), the <strong>cumulative</strong> part adds across ranks, and \( \text{IDCG} \) is the DCG of the <strong>ideal ordering</strong> (grades sorted descending). nDCG is in \( [0,1] \), 1 is ideal; it is the research-paper favourite for ranking quality.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Rank \( i \)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+<tbody><tr><td>\( \log_2(i+1) \)</td><td>1.0000</td><td>1.5850</td><td>2.0000</td><td>2.3219</td><td>2.5850</td></tr>
+<tr><td>\( 1/\log_2(i+1) \)</td><td>1.0000</td><td>0.6309</td><td>0.5000</td><td>0.4307</td><td>0.3869</td></tr></tbody></table></div>
+<p class="note">Learn the discount row — the Makeup paper handed it out as a table, but you can rebuild it in seconds: \( \log_2 3=1.585 \), \( \log_2 5=2.3219 \), \( \log_2 6=2.585 \).</p>
+<div class="card green">
+  <h4><span class="k">Worked example</span>The professor's class example</h4>
+  <p>System returns grades \( [2,3,0,1,2] \). Ideal order \( [3,2,2,1,0] \).</p>
+  <p>\( \text{DCG@5}=\dfrac{2}{1}+\dfrac{3}{1.585}+\dfrac{0}{2}+\dfrac{1}{2.322}+\dfrac{2}{2.585}=2+1.893+0+0.431+0.774=5.097 \)</p>
+  <p>\( \text{IDCG@5}=3+\dfrac{2}{1.585}+\dfrac{2}{2}+\dfrac{1}{2.322}+0=3+1.262+1+0.431=5.693 \)</p>
+  <p>\( \text{nDCG@5}=5.097/5.693=0.895\approx0.90 \). Below 1 because the 3 sits at rank 2, a 0 sits at rank 3, and a 2 was pushed to rank 5.</p>
+</div>
+
+<h3>5.5 Answer-quality metrics (need a gold answer)</h3>
+<ul>
+  <li><strong>Exact Match (EM):</strong> 1 if the normalised prediction equals the normalised gold answer, else 0. Normalise = lowercase, strip punctuation and articles. "Albert Einstein" vs "albert einstein" → EM = 1. Harsh: "the capital of France is Paris" vs "Paris" → 0. Useful where exactness matters (drug names, gene names, course codes).</li>
+  <li><strong>Token-level F1:</strong> compare the <em>bags of tokens</em>; precision \(=\) overlap/(predicted tokens), recall \(=\) overlap/(gold tokens), \( F_1=2PR/(P+R) \). Gives partial credit. Professor's example: system answer has 5 tokens, gold has 3 and all 3 appear → \( P=3/5=0.6 \), \( R=1 \), \( F_1=0.75 \). With gold available, recall is easy to compute (unlike chunk retrieval).</li>
+  <li><strong>ROUGE-L:</strong> based on the <strong>longest common subsequence</strong> (LCS); \( F=2P_{lcs}R_{lcs}/(P_{lcs}+R_{lcs}) \). Slide: ref "cat sat on mat" vs pred "cat on mat": LCS = 3, \( R=3/4 \), \( P=3/3 \), ROUGE-L \(=0.857\). <em>(Deferred to summarisation.)</em></li>
+  <li><strong>BLEU:</strong> n-gram precision with a brevity penalty — for machine translation (post mid-sem). <strong>BERTScore:</strong> cosine similarity of contextual BERT token embeddings — catches paraphrases ("German scientist" vs "German physicist") that EM/F1 miss.</li>
+  <li><strong>RAGAS / LLM-as-judge</strong> (faithfulness, answer relevance, context precision/recall): see the RAG workbook §7. Slide examples: 5 claims / 4 supported → faithfulness 0.80; 3 of 5 chunks relevant → context precision 0.60; 3 of 4 gold claims found → context recall 0.75.</li>
+</ul>
+
+<div class="lab" id="lab-rank">
+  <span class="k">Lab · ranking metrics for one retrieved list</span>
+  <label>Graded relevance of the retrieved list, in rank order (comma-separated; 0 = irrelevant) <input type="text" id="rk-list" value="3,2,0,3,1" size="24"></label>
+  <label>Corpus relevance grades (all relevant docs, for IDCG and total R) — leave blank to use the retrieved list only <input type="text" id="rk-corp" value="3,3,2,1,1,1,1,1" size="24"></label>
+  <label>k <input type="number" id="rk-k" value="5" min="1" style="width:4rem"></label>
+  <div><button id="rk-ex1">Makeup Q3</button><button id="rk-ex2">class nDCG example</button><button id="rk-ex3">slide MAP (1,0,1,0,1)</button></div>
+  <div class="out" id="rk-out"></div>
+</div>
+<div class="lab" id="lab-mrr">
+  <span class="k">Lab · MRR and Hits@k from "rank of first correct answer"</span>
+  <label>Rank of first correct answer per query (comma-separated; use 0 if not retrieved) <input type="text" id="mr-list" value="2,1,1" size="20"></label>
+  <label>Compare with a second system <input type="text" id="mr-list2" value="3,2,2" size="20"></label>
+  <div class="out" id="mr-out"></div>
+</div>
+<div class="lab" id="lab-tok">
+  <span class="k">Lab · Exact Match and token-F1</span>
+  <label>Gold answer <input type="text" id="tk-g" value="Paris" size="30"></label>
+  <label>Predicted answer <input type="text" id="tk-p" value="The capital of France is Paris" size="30"></label>
+  <div class="out" id="tk-out"></div>
+</div>
+
+<h2 id="kidsmetrics">The metrics with a school-sports story</h2>
+<div class="card green">
+  <h4><span class="k">Precision, Recall, F1 — the librarian again</span></h4>
+  <p>There are <strong>8 useful books</strong> in the library for your project. The librarian brings <strong>5 books</strong>; <strong>3</strong> are useful.</p>
+  <ul>
+    <li><strong>Precision@5 = 3/5 = 0.60</strong> — "Of what she <em>brought</em>, how much was useful?" (carrying junk is annoying).</li>
+    <li><strong>Recall@5 = 3/8 = 0.375</strong> — "Of what <em>exists</em>, how much did she find?" (leaving good books behind is costly).</li>
+    <li><strong>F1 = 2·0.60·0.375 / (0.60+0.375) = 0.46</strong> — one combined report-card mark. It is the <em>harmonic</em> mean, so if either P or R is tiny, F1 is tiny — you can't hide a bad score behind a good one. <em>(Bring all 100 books → recall 1.0 but precision ~0.08 → F1 still low.)</em></li>
+  </ul>
+  <p><strong>Why recall is hard:</strong> to know "8 exist" someone must read the whole library. That's why research papers report precision, MRR and nDCG more than recall.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">MRR and Hits@k — the treasure hunt</span></h4>
+  <p>Three kids each open boxes in a row, looking for the <strong>first</strong> toy. Ayan finds it in box <strong>1</strong>, Bela in box <strong>2</strong>, Chirag in box <strong>4</strong>. Points = <em>1 ÷ box number</em>: Ayan 1, Bela ½, Chirag ¼. <strong>MRR</strong> = average = \( (1+0.5+0.25)/3=0.583 \). Only the <strong>first</strong> toy matters — what's in box 5 is irrelevant. Maximum = 1 (everyone finds it in box 1).</p>
+  <p><strong>Hits@3</strong> = "how many kids found a toy within the first 3 boxes?" → Ayan, Bela → 2 of 3 = <strong>0.667</strong>. <strong>Hits@1</strong> = only Ayan → 0.333.</p>
+  <p><strong>Why both?</strong> A system can have Hits@3 = 1.0 (toy always in the first three boxes) yet a poor Hits@1 (never the very first box). That is exactly the Jun 2026 Regular paper: A and B both had Hits@3 = 1, but A is better because its answer is first.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">MAP — the whole row of toys</span></h4>
+  <p>Now there are <strong>3 toys</strong> hidden among 5 boxes, at boxes 1, 3 and 5. Each time you find a toy, note "toys found ÷ boxes opened so far": box 1 → 1/1, box 3 → 2/3, box 5 → 3/5. Add them \( 1+0.667+0.6=2.267 \) and divide by the <strong>3</strong> toys \( =0.756 \). If the toys had been in boxes 1, 2, 3 you'd get a perfect 1.0. <strong>MAP</strong> = this score averaged over many hunts. It rewards finding <em>all</em> the toys early, not just the first.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">nDCG — the sports-day podium</span></h4>
+  <p>Medals: gold = 3 points, silver = 2, bronze = 1, none = 0. The ideal podium order is <strong>3, 2, 1</strong>. A referee lists runners in a different order and says <em>"the earlier a good runner is announced, the more their medal counts."</em> The <strong>discount</strong> is how the announcement position shrinks the credit: position 1 keeps full credit (÷1), position 2 gets ÷1.585, position 3 ÷2, position 4 ÷2.32, position 5 ÷2.585.</p>
+  <p><strong>Tiny example (3 places):</strong> referee announces <em>silver, gold, none</em> = grades [2, 3, 0].
+  DCG \( =2/1+3/1.585+0/2=2+1.893+0=3.893 \). Ideal order [3, 2, 0]: IDCG \( =3+2/1.585+0=3+1.262=4.262 \). nDCG \( =3.893/4.262=0.913 \). It lost marks because the gold medallist was announced second instead of first.</p>
+  <p>Steps to remember: <strong>(1)</strong> write the grade of each result in rank order; <strong>(2)</strong> divide each by its discount; <strong>(3)</strong> add = DCG; <strong>(4)</strong> sort all the best grades high→low, do the same = IDCG; <strong>(5)</strong> divide.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Exact Match and F1 on words — the spelling bee vs the fill-in-the-blank</span></h4>
+  <p>Gold answer: <em>"The capital of France is Paris"</em> (docx example). Student says <em>"Paris is the capital"</em>.</p>
+  <ul>
+    <li><strong>Exact Match</strong> (spelling bee): words must be <em>identical</em> (after lower-casing and removing punctuation) → 0.</li>
+    <li><strong>Token F1</strong> (fill-in-the-blank, partial credit): shared words = <em>paris, capital</em> (and "the", "is" if you keep them). Using the docx's counting (2 shared words; 4 predicted; 6 gold): precision = 2/4, recall = 2/6, F1 \( =2(0.5)(0.333)/0.833=0.40 \) (the handout prints ≈ 0.44, but from its own precision 2/4 and recall 2/6 the arithmetic gives 0.40 — a small slip in the handout, so <strong>show your working and state your counting rule</strong>). Professor's example: predicted has 5 words, gold has 3 and all 3 appear → precision 3/5 = 0.6, recall 3/3 = 1, F1 = 0.75.</li>
+  </ul>
+  <p><strong>ROUGE-L</strong> = how long a chain of words appears <em>in the same order</em> in both sentences (not necessarily next to each other). <strong>BLEU</strong> = how many 1-, 2-, 3-, 4-word phrases match, with a penalty for very short answers (translation). <strong>BERTScore</strong> = a friend who knows "drug" ≈ "medication" and "swelling" ≈ "inflammation", so a paraphrase still scores high.</p>
+</div>
+<div class="card">
+  <h4><span class="k">Real-world uses from the metrics handout (good for "scenario" answers)</span></h4>
+  <ul>
+    <li><strong>Precision@k</strong> — an FAQ box that can show only 5 articles on a phone screen (Google Assistant "reset password").</li>
+    <li><strong>Recall@k</strong> — legal research (Westlaw): never miss a precedent, tolerate extra results.</li>
+    <li><strong>MRR</strong> — support chatbots (Zendesk AI): users click the first result; a falling MRR after a model update is an early warning. Handout example: ranks 1, 2, 4 → \( (1+0.5+0.25)/3=0.58 \).</li>
+    <li><strong>MAP</strong> — e-commerce search (Amazon, Flipkart): many relevant products; users scroll the page. Handout example: ranks 1, 3, 5 → 0.76.</li>
+    <li><strong>nDCG</strong> — medical QA with graded documents (3 = highly relevant, 1 = somewhat). Handout example: grades [3, 2, 0] in ideal order → \( 3+1.26=4.26 \), nDCG = 1.0.</li>
+    <li><strong>Exact Match</strong> — SQuAD and Jeopardy-style closed-domain QA where the answer is a name/date/number; also drug names. <strong>Token F1</strong> — extractive QA on support tickets (partial credit). <strong>ROUGE-L</strong> — clinical summaries. <strong>BERTScore</strong> — medical QA where "hypertension" = "high blood pressure". <strong>Faithfulness</strong> — HR/legal/compliance bots (never state a policy that isn't in the documents); handout example: context "Paracetamol treats mild to moderate pain", answer "treats severe pain and also acts as an antibiotic" → ≈ 0.33 (1 of 3 claims grounded). <strong>Answer relevance</strong> — "side effects of aspirin?" answered with "developed in 1897 by Felix Hoffmann" → faithful but irrelevant (near-zero).</li>
+  </ul>
+</div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">Dec 2025 EC2 · Q3 (4 + 4 marks): clinical QA, System A vs B</h2>
+<div class="card">
+  <h4><span class="k">Question (abridged)</span></h4>
+  <p>Hospital QA system for junior clinicians. Q1: "What is the medical term for high blood glucose?" Gold: <em>Hyperglycaemia</em>. Q2: "Which imaging test is the gold standard for diagnosing pulmonary embolism?" Gold: <em>CT pulmonary angiography (CTPA)</em>.<br>
+  <strong>System A:</strong> Q1 → [Elevated blood sugar, <u>Hyperglycaemia</u>, Diabetes mellitus]; Q2 → [V/Q scan, <u>CTPA</u>, Chest X-ray].<br>
+  <strong>System B:</strong> Q1 → [Diabetes mellitus, <u>Hyperglycaemia</u>, Fasting glucose]; Q2 → [<u>CTPA</u>, Pulmonary angiogram (conventional), Chest X-ray].<br>
+  (a) MRR for both systems, step by step (2). (b) A system is "right" if the correct answer is in the top-k: precision, recall, F1 for each system at k = 1 (1). (c) Recommend, justifying the accuracy-vs-ranking trade-off. State assumptions (synonyms, case, partial matches).</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Model answer</span></h4>
+  <p><strong>Ranks of the first correct answer.</strong> A: Q1 → 2, Q2 → 2. B: Q1 → 2, Q2 → 1.</p>
+  <p><strong>(a) MRR.</strong> \( \text{MRR}_A=\tfrac12\left(\tfrac12+\tfrac12\right)=0.50 \); \( \text{MRR}_B=\tfrac12\left(\tfrac12+\tfrac11\right)=0.75 \).</p>
+  <p><strong>(b) Precision / recall / F1 (assumption: one gold answer per question, one answer slot per rank).</strong> At \( k=1 \) only the top item counts. A: neither question has the gold at rank 1 → TP = 0, so \( P=R=F_1=0 \). B: Q2 is a hit, Q1 is not → \( P@1=1/2=0.5 \), \( R@1=1/2=0.5 \) (one relevant answer per question), \( F_1=0.5 \). <em>If the question also meant \( k=3 \):</em> both systems contain the gold in the top-3 for both queries, so recall \(=1.0\); precision \( =2/6=0.333 \) (one right answer in each list of three); \( F_1=2(0.333)(1)/(1.333)=0.50 \) for both — i.e. identical at \( k=3 \).</p>
+  <p><strong>(c) Recommendation: System B.</strong> Both systems "find" the right answer in the top-3 (same recall at \( k=3 \)), so accuracy alone does not separate them; <strong>ranking does</strong>: B puts the gold at rank 1 for the imaging question (MRR 0.75 vs 0.50, F1@1 0.5 vs 0), and in ward rounds a clinician reads the top answer first. <strong>Caveats to state:</strong> (i) B's top answer for Q1 ("Diabetes mellitus") is a <em>disease</em>, not the term asked for, while A's top Q1 answer ("Elevated blood sugar") is a plain-language description of the right concept — a near-miss; (ii) B's second Q2 item (conventional pulmonary angiogram) is a related but outdated test — under the stated assumption only the canonical CTPA counts; (iii) with only two questions the sample is tiny, so validate on a larger test set before deployment.</p>
+  <p><strong>Assumptions line to write:</strong> synonyms of the canonical answer (Hyperglycemia/Hyperglycaemia, CTPA) are accepted; matching is case-insensitive; partial matches such as "Elevated blood sugar" are counted as incorrect for rank purposes.</p>
+</div>
+
+<h2 id="pp2">Jun 2026 Regular · Q3 (3 + 2 + 1 marks): MRR, Hits@k</h2>
+<div class="card">
+  <h4><span class="k">Question (abridged)</span></h4>
+  <p>Three queries with gold answers: Q1 "How do I reset my password?" → "Reset email link"; Q2 refund window → "30 days from purchase"; Q3 "Where can I track my order?" → "Use the tracking link in your confirmation email". System A top-3 and System B top-3 lists are given (A has gold at ranks 2, 1, 1; B at ranks 3, 2, 2). (A) MRR for both; state the rank of the first correct answer for each query (3). (B) Hits@1 and Hits@3 (2). (C) Recommend in 1–2 lines (1).</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Model answer</span></h4>
+  <p><strong>A.</strong> System A ranks \( (2,1,1) \): \( \text{RR}=0.5,\,1,\,1 \) → \( \text{MRR}_A=2.5/3=0.8333 \). System B ranks \( (3,2,2) \): \( \text{RR}=0.3333,\,0.5,\,0.5 \) → \( \text{MRR}_B=1.3333/3=0.4444 \).</p>
+  <p><strong>B.</strong> A: Hits@1 \(=2/3=0.6667\) (Q2, Q3), Hits@3 \(=3/3=1.0\). B: Hits@1 \(=0/3=0\), Hits@3 \(=3/3=1.0\).</p>
+  <p><strong>C.</strong> <strong>Deploy System A.</strong> Both put every gold answer in the top-3 (Hits@3 = 1), but A ranks it first for 2 of 3 queries (Hits@1 0.67 vs 0) and its MRR is almost double (0.83 vs 0.44) — users see the top results first.</p>
+  <p><strong>Where marks are lost:</strong> using the rank of <em>any</em> relevant item instead of the <em>first correct</em> one; dividing by the number of answers instead of the number of queries \( N \); giving the recommendation without citing the metrics.</p>
+</div>
+
+<h2 id="pp3">Jun 2026 Makeup · Q3 (1 + 1 + 1 + 3 marks): P, R, F1, nDCG</h2>
+<div class="card">
+  <h4><span class="k">Question (abridged)</span></h4>
+  <p>Academic-paper search for "Transformer architectures for question answering". The corpus has exactly <strong>8 relevant documents</strong> with grades \( [3,3,2,1,1,1,1,1] \). The system's top-5 has grades \( [3,2,0,3,1] \). Treat grade \( >0 \) as relevant for P/R. Compute (A) P@5, (B) R@5, (C) F1@5, (D) DCG@5, IDCG@5, nDCG@5 using the supplied table of \( \text{rel}/\log_2(i+1) \).</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Model answer</span></h4>
+  <p><strong>A.</strong> Relevant in top-5: ranks 1, 2, 4, 5 → 4. \( P@5=4/5=0.80 \). <strong>B.</strong> \( R@5=4/8=0.50 \). <strong>C.</strong> \( F_1=\dfrac{2(0.80)(0.50)}{1.30}=\dfrac{0.80}{1.30}=0.6154 \).</p>
+  <p><strong>D.</strong> DCG@5 from the table: \( 3.0000+1.2619+0+1.2920+0.3869=5.9408 \). For IDCG take the corpus's best five grades \( [3,3,2,1,1] \): \( 3.0000+1.8928+1.0000+0.4307+0.3869=6.7104 \). \( \text{nDCG@5}=5.9408/6.7104=0.8853 \).</p>
+  <p><strong>Interpretation (a free mark for a sentence):</strong> good but not ideal — the irrelevant "Image Captioning with CNNs" at rank 3 displaced a relevant paper, and the system missed 4 of the 8 relevant papers; re-ranking and larger \( k \) would raise nDCG.</p>
+  <p><strong>Traps:</strong> IDCG must come from the <em>whole corpus's</em> grades, not from re-sorting the retrieved list (that would give \( 3,3,2,1,0 \) → a smaller IDCG and an inflated nDCG); \( R \) uses the 8 corpus relevant documents, not 5; each \( \text{rel}_i/\log_2(i+1) \) needs the <em>grade</em> in the numerator, not 1.</p>
+</div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 9 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [3] Three queries return first-correct ranks 1, 3, 2 for System X and 2, 2, 1 for System Y. Compute MRR and Hits@2 for both and say which is better.</summary>
+<div class="answer"><p>X: \( (1+\tfrac13+\tfrac12)/3=1.8333/3=0.6111 \); Hits@2 = 2/3 (ranks 1 and 2). Y: \( (\tfrac12+\tfrac12+1)/3=2/3=0.6667 \); Hits@2 = 3/3 = 1.0. <strong>Y is better</strong> on both: higher MRR and a perfect Hits@2; X's rank-3 answer in query 2 hurts it.</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] A retrieval returns relevance flags [1,0,1,1,0] for the top-5; the corpus has 4 relevant documents. Compute P@5, R@5, F1@5, AP.</summary>
+<div class="answer"><p>P@5 = 3/5 = 0.60; R@5 = 3/4 = 0.75; \( F_1=2(0.6)(0.75)/1.35=0.6667 \). AP: relevant at ranks 1, 3, 4 → precisions \( 1/1,\;2/3,\;3/4 \); sum \( =1+0.6667+0.75=2.4167 \); divide by \( R=4 \) (all relevant docs in the corpus) \( =0.6042 \). <em>(If the question defines \( R \) as the number retrieved-relevant, 3, AP = 0.806 — read the definition given.)</em></p></div></details>
+
+<details class="collapsible"><summary>P3 [4] Graded retrieval [0,2,3,0,1]; the corpus's best grades are [3,2,1,0,0]. Compute DCG@5, IDCG@5, nDCG@5, and state what is wrong with the ranking.</summary>
+<div class="answer"><p>DCG@5 \( =0+\dfrac{2}{1.585}+\dfrac{3}{2}+0+\dfrac{1}{2.585}=1.2619+1.5+0.3869=3.1488 \). IDCG@5 \( =3+1.2619+0.5+0+0=4.7619 \). nDCG@5 \( =3.1488/4.7619=0.661 \). <strong>Diagnosis:</strong> the grade-0 document is at rank 1 and the best document (3) sits at rank 3; the system placed a useless result first and discounts hit the most valuable item.</p></div></details>
+
+<details class="collapsible"><summary>P4 [3] Gold: "albert einstein". Predictions: (a) "Albert Einstein" (b) "Einstein" (c) "the physicist Albert Einstein, born in Ulm". Give EM and token-F1 (lower-cased, articles removed).</summary>
+<div class="answer"><p>(a) EM = 1; F1 = 1. (b) EM = 0; \( P=1/1 \), \( R=1/2 \), \( F_1=0.667 \). (c) tokens: physicist, albert, einstein, born, in, ulm (6) → EM = 0; overlap 2; \( P=2/6=0.333 \), \( R=2/2=1 \), \( F_1=0.50 \). Lesson: EM is binary and punishes verbosity; F1 gives partial credit; neither captures meaning-equivalent paraphrases — BERTScore/LLM-judge do.</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] A QA system answers 200 questions: 120 EM-correct, 40 partially right, 40 wrong. (a) EM accuracy. (b) If partial answers average token-F1 of 0.5 and wrong answers 0, what is the average F1? (c) Which number would you quote to a client and why?</summary>
+<div class="answer"><p>(a) EM \( =120/200=0.60 \). (b) Correct answers have F1 = 1: \( (120\cdot1+40\cdot0.5+40\cdot0)/200=140/200=0.70 \). (c) Quote both: EM is the strict, deterministic number (use it for critical exact facts such as drug names), F1 reflects partial credit; add faithfulness/human evaluation for generative systems.</p></div></details>
+
+<details class="collapsible"><summary>P6 [3] ROUGE-L. Reference "the patient was given oral antibiotics"; prediction "patient given antibiotics orally". Find the LCS and ROUGE-L.</summary>
+<div class="answer"><p>LCS as a subsequence of both: "patient given antibiotics" → length 3 (the prediction has "orally", which does not match "oral"). Reference length 6, prediction length 4. \( R=3/6=0.5 \), \( P=3/4=0.75 \), ROUGE-L \(=2(0.75)(0.5)/1.25=0.60 \).</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] Match each task to the best QA approach and give one reason: (a) A bank FAQ bot answering 50,000 questions/hour about charges. (b) Medical assistant combining latest papers, patient data and a drug database. (c) An employee asks "What does our travel policy say about conference cards?" (d) A quiz bot on general history.</summary>
+<div class="answer"><ul><li>(a) <strong>Extractive/IR or deterministic FAQ</strong> — cheap, fast, fixed answers, zero hallucination.</li><li>(b) <strong>Agentic QA</strong> (with RAG/graph tools) — multi-source, multi-step reasoning, tool calls.</li><li>(c) <strong>RAG</strong> — company-specific, current, needs citation; a bare LLM doesn't know the policy.</li><li>(d) <strong>Generative LLM</strong> — broad parametric knowledge; low stakes; add retrieval if freshness matters.</li></ul></div></details>
+
+<details class="collapsible"><summary>P8 [3] Why is Recall@k hard to compute in a real RAG system, and what do researchers report instead?</summary>
+<div class="answer"><p>Recall needs the total number of relevant chunks/documents for the query, which requires exhaustive annotation of the whole corpus; for a large or growing corpus this is impractical. Papers therefore report <strong>Precision@k, MRR, MAP, nDCG</strong> (computed from the retrieved list only) and obtain "recall" through a small annotated evaluation set or via RAGAS context recall (which uses a gold answer's claims instead of an exhaustive document list).</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] You must compare two retrievers on three queries. R1 has first-relevant ranks (1,1,4); R2 has (2,2,2). Compute MRR and Hits@1/Hits@3. Which would you pick for a RAG app that sends only the top-3 chunks to the LLM?</summary>
+<div class="answer"><p>R1: MRR \( =(1+1+0.25)/3=0.75 \); Hits@1 = 2/3; Hits@3 = 2/3. R2: MRR \( =0.5 \); Hits@1 = 0; Hits@3 = 3/3 = 1. <strong>Pick R2 for a top-3 pipeline</strong>: every query has a relevant chunk in what the LLM sees (Hits@3 = 1), whereas R1 fails one query entirely despite a higher MRR. Choose the metric that matches the deployment cut-off. (If the app showed only one result, R1 would win.)</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Compute MRR / Hits@k"</strong></td><td>1) Table: query → rank of first correct. 2) \( \text{RR}=1/\text{rank} \) each. 3) Mean over \( N \) queries. 4) Hits@k = count(rank ≤ k)/N. 5) One-line recommendation citing the metrics.</td></tr>
+<tr><td><strong>"Compute P, R, F1 at k"</strong></td><td>State relevant-in-top-k and total relevant; \( P=\) rel/k, \( R=\) rel/total, \( F_1=2PR/(P+R) \), 4 decimals.</td></tr>
+<tr><td><strong>"Compute nDCG@k"</strong></td><td>Table with columns rank, grade, \( 1/\log_2(i+1) \), gain; DCG = sum; build the ideal list from the <em>corpus</em> grades, descending; IDCG; nDCG = DCG/IDCG; interpret.</td></tr>
+<tr><td><strong>"Which system should be deployed?"</strong></td><td>Compare the metrics one by one → name the winner → give the user-facing reason (top result matters) → one caveat (sample size / near-synonyms).</td></tr>
+<tr><td><strong>"Explain / compare QA approaches"</strong></td><td>IR → knowledge-based → hybrid → extractive DL → generative → RAG → agentic; for each: how it works, pro, con; end with when to choose it.</td></tr>
+<tr><td><strong>"QA vs conversational AI"</strong></td><td>Single-turn, stateless, transactional vs multi-turn, stateful, goal-oriented; QA cheaper/faster/safer for repetitive questions.</td></tr>
+<tr><td><strong>"State assumptions"</strong></td><td>Synonyms accepted, case-insensitive, one gold per query, partial matches counted wrong, grade &gt; 0 = relevant, \( N \) = number of queries.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">Formulas</span>
+  $$ P@k=\frac{\text{rel in top-}k}{k}\quad R@k=\frac{\text{rel in top-}k}{\text{total rel}}\quad F_1=\frac{2PR}{P+R}\quad \text{MRR}=\frac1N\sum\frac1{\text{rank}_i}\quad \text{Hits@}k=\frac{\#\{\text{rank}_i\le k\}}{N} $$
+  $$ \text{AP}=\frac1R\sum_{k:\,\text{rel}_k=1}P@k\quad \text{DCG@}k=\sum_{i=1}^k\frac{\text{rel}_i}{\log_2(i+1)}\quad \text{nDCG}=\frac{\text{DCG}}{\text{IDCG}}\quad \text{EM}\in\{0,1\}\quad F_1^{tok}=\frac{2PR}{P+R} $$
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Fact</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Discounts \( 1/\log_2(i+1) \)</td><td>1.000, 0.631, 0.500, 0.431, 0.387</td></tr>
+<tr><td>Metric ranges</td><td>All in [0, 1]; ideal = 1</td></tr>
+<tr><td>MRR counts</td><td>Only the first relevant result</td></tr>
+<tr><td>IDCG</td><td>Ideal ordering of the corpus's grades, same k</td></tr>
+<tr><td>Recall needs</td><td>Total number of relevant items</td></tr>
+<tr><td>EM vs F1</td><td>Binary vs partial credit</td></tr>
+<tr><td>QA vs ConvAI</td><td>Single-turn stateless vs multi-turn stateful</td></tr>
+<tr><td>Deferred</td><td>BLEU, ROUGE, BERTScore (MT/summarisation, post mid-sem)</td></tr>
+</tbody></table></div>
+
+<h2 id="flash">Self-check</h2>
+<details class="collapsible"><summary>1. What is the first-correct rank for gold at positions 2 and 3 for the same query?</summary><div class="answer">Only the earliest counts: rank 2, RR = 0.5.</div></details>
+<details class="collapsible"><summary>2. Why is the IDCG built from the corpus, not the retrieved list?</summary><div class="answer">The ideal is "the best documents that exist", so a poor retrieval is compared against a true best case; re-sorting the retrieved list would hide missed relevant documents.</div></details>
+<details class="collapsible"><summary>3. Which is harsher, EM or token-F1?</summary><div class="answer">EM — all or nothing; F1 gives partial credit for overlapping tokens.</div></details>
+<details class="collapsible"><summary>4. When is plain QA better than conversational AI?</summary><div class="answer">Repetitive single-turn questions with fixed answers, low cost/latency needs, high risk from hallucination.</div></details>
+<details class="collapsible"><summary>5. What does a high Hits@3 but low Hits@1 tell you?</summary><div class="answer">The system finds the answer but ranks it low — add re-ranking; fine if the app passes three chunks to an LLM, bad if the user sees only the top result.</div></details>
+
+<p style="margin-top:2rem"><strong>Previous:</strong> <a href="ec2-q3-rag.html">← Q3 RAG</a> · <a href="ec2-study-plan.html">EC2 study plan</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG519 Q4 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function nums(s){return s.split(/[ ,;]+/).filter(function(x){return x!=='';}).map(Number).filter(function(x){return !isNaN(x);});}
+  function f4(x){return x.toFixed(4);}
+  function rank(){
+    var L=nums($('rk-list').value),C=nums($('rk-corp').value),k=Math.max(1,Math.min(+$('rk-k').value||L.length,L.length));
+    var top=L.slice(0,k),rel=top.filter(function(x){return x>0;}).length;
+    var R=C.length?C.filter(function(x){return x>0;}).length:L.filter(function(x){return x>0;}).length;
+    var P=rel/k,Rc=R?rel/R:0,F=(P+Rc)?2*P*Rc/(P+Rc):0;
+    var dcg=0,rows='rank  grade  1/log2(i+1)  gain\n';
+    top.forEach(function(g,i){var d=1/Math.log2(i+2);dcg+=g*d;rows+=(i+1)+'     '+g+'      '+d.toFixed(4)+'       '+(g*d).toFixed(4)+'\n';});
+    var ideal=(C.length?C.slice():L.slice()).sort(function(a,b){return b-a;}).slice(0,k);
+    var idcg=0;ideal.forEach(function(g,i){idcg+=g/Math.log2(i+2);});
+    var hits=0,ap=0;top.forEach(function(g,i){if(g>0){hits++;ap+=hits/(i+1);}});
+    var apv=R?ap/R:0;
+    var first=top.findIndex(function(g){return g>0;});
+    var t=rows+'\nP@'+k+' = '+rel+'/'+k+' = '+f4(P)+'\nR@'+k+' = '+rel+'/'+R+' = '+f4(Rc)+'\nF1@'+k+' = '+f4(F)+
+      '\nDCG@'+k+' = '+f4(dcg)+'\nIDCG@'+k+' = '+f4(idcg)+'  (ideal grades '+ideal.join(',')+')\nnDCG@'+k+' = '+(idcg?f4(dcg/idcg):'n/a')+
+      '\nAP = sum of P@rank at relevant ranks / '+R+' = '+f4(apv)+'\nReciprocal rank = '+(first>=0?'1/'+(first+1)+' = '+f4(1/(first+1)):'0');
+    $('rk-out').style.whiteSpace='pre';$('rk-out').textContent=t;
+  }
+  ['rk-list','rk-corp','rk-k'].forEach(function(x){$(x).addEventListener('input',rank);});
+  $('rk-ex1').onclick=function(){$('rk-list').value='3,2,0,3,1';$('rk-corp').value='3,3,2,1,1,1,1,1';$('rk-k').value=5;rank();};
+  $('rk-ex2').onclick=function(){$('rk-list').value='2,3,0,1,2';$('rk-corp').value='3,2,2,1,0';$('rk-k').value=5;rank();};
+  $('rk-ex3').onclick=function(){$('rk-list').value='1,0,1,0,1';$('rk-corp').value='1,1,1';$('rk-k').value=5;rank();};
+  rank();
+  function mrr(){
+    function one(name,s){var r=nums(s),n=r.length,sum=0;r.forEach(function(x){sum+=x>0?1/x:0;});
+      var h1=r.filter(function(x){return x>0&&x<=1;}).length,h3=r.filter(function(x){return x>0&&x<=3;}).length;
+      return name+': ranks '+r.join(',')+'\n  RR = '+r.map(function(x){return x>0?'1/'+x:'0';}).join(' + ')+'\n  MRR = '+sum.toFixed(4)+' / '+n+' = '+(n?f4(sum/n):'n/a')+
+        '\n  Hits@1 = '+h1+'/'+n+' = '+(n?f4(h1/n):'n/a')+'   Hits@3 = '+h3+'/'+n+' = '+(n?f4(h3/n):'n/a')+'\n';}
+    var t=one('System 1',$('mr-list').value);if($('mr-list2').value.trim())t+='\n'+one('System 2',$('mr-list2').value);
+    $('mr-out').style.whiteSpace='pre';$('mr-out').textContent=t;
+  }
+  ['mr-list','mr-list2'].forEach(function(x){$(x).addEventListener('input',mrr);});mrr();
+  function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w&&w!=='the'&&w!=='a'&&w!=='an';});}
+  function tok(){
+    var g=norm($('tk-g').value),p=norm($('tk-p').value);
+    var cnt={};g.forEach(function(w){cnt[w]=(cnt[w]||0)+1;});var ov=0;p.forEach(function(w){if(cnt[w]>0){ov++;cnt[w]--;}});
+    var P=p.length?ov/p.length:0,R=g.length?ov/g.length:0,F=(P+R)?2*P*R/(P+R):0,em=g.join(' ')===p.join(' ')?1:0;
+    $('tk-out').style.whiteSpace='pre';
+    $('tk-out').textContent='normalised gold: ['+g.join(' ')+']\nnormalised pred: ['+p.join(' ')+']\nEM = '+em+'\noverlap = '+ov+'  precision = '+ov+'/'+p.length+' = '+f4(P)+'  recall = '+ov+'/'+g.length+' = '+f4(R)+'\ntoken-F1 = '+f4(F);
+  }
+  ['tk-g','tk-p'].forEach(function(x){$(x).addEventListener('input',tok);});tok();
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG519 EC2 Q3 — RAG Exam Workbook — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG519 · NLP Applications · Mid-Sem EC2 · Q3 — 6 marks on the syllabus (the biggest block)</div>
+      <h1>RAG Applications — the Exam Workbook</h1>
+      <div class="sub">Session 3 (14 Nov) + the RAG part of 21 Nov, the 57-page deck, and the two June 2026 RAG questions solved line by line. Naïve vs Graph vs Agentic RAG, with a decision helper and a retrieval-confidence lab.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="ec2-study-plan.html">ZG519 EC2 study plan</a> → <strong>Q3 RAG</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory</h4>
+<a href="#why">1 · Why RAG</a>
+<a href="#naive">2 · Naïve (vector) RAG</a>
+<a href="#lab-cos">&nbsp;&nbsp;Retrieval + confidence lab</a>
+<a href="#lab-chunk">&nbsp;&nbsp;Chunk calculator</a>
+<a href="#graph">3 · Graph RAG</a>
+<a href="#agentic">4 · Agentic RAG</a>
+<a href="#choose">5 · Which one? comparison</a>
+<a href="#lab-pick">&nbsp;&nbsp;Decision helper</a>
+<a href="#multi">6 · Multimodal RAG</a>
+<a href="#evalr">7 · Evaluating RAG (RAGAS)</a>
+<a href="#lab-ragas">&nbsp;&nbsp;RAGAS calculator</a>
+<a href="#prod">8 · Production concerns</a>
+<a href="#missed">Notebooks + image slides</a>
+<h4>Exam practice</h4>
+<a href="#pp1">Jun 2026 Regular Q2</a>
+<a href="#pp2">Jun 2026 Makeup Q2</a>
+<a href="#practice">Extra practice (8 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flash">Self-check</a>
+<h4>Related</h4>
+<a href="0003-rag-applications.html">Session 3 study guide (book-based)</a>
+<a href="ec2-study-plan.html">EC2 study plan</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>RAG carries <strong>6 marks</strong> — the largest single block on the syllabus — and both June 2026 papers had a 6-mark RAG question. Unlike spell check there is little arithmetic, so the marks come from (1) <strong>choosing the right RAG variant and justifying it in the scenario's language</strong>, and (2) one small numeric rule (retrieval confidence vs a threshold). This page gives you the theory in the order Chetana ma'am taught it, then the two past questions with the mark scheme, then eight extra questions with full answers <span class="pill">my addition</span>.</p>
+<div class="card red">
+  <h4><span class="k">What the professor said</span>Scope for the mid-sem</h4>
+  <p>On the research slides (GraphRAG, CRAG, LightRAG, HippoRAG…): <em>"These are extra references, <strong>not required for your mid-sem exams</strong>, just in general for reference."</em> For the paper: <em>"since it's a closed book exam, you can expect <strong>numericals on evaluation measures</strong>."</em> She also said evaluation of RAG (RAGAS) matters, and that RAG is applied again inside the question-answering session.</p>
+</div>
+<div class="card">
+  <h4><span class="k">Sources</span></h4>
+  <p>Recording of <strong>Session 3 (14 Nov)</strong> and the <strong>first half of the 21 Nov class</strong> (it finished RAG: comparison, the six-document demo, case studies, RAGAS), slide deck <em>"Session 3 — RAG Applications"</em> (57 pages), Jun 2026 Regular and Makeup papers with solutions. The notebooks (<code>basic_RAG</code>, <code>simple_local_RAG</code>, <code>enhancing_rag_with_graph</code>) are the demos she ran.</p>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — RAG with a school story</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>The open-book exam</h4>
+  <p>Imagine <strong>Asha</strong>, a very clever student who has read thousands of books — but she read them <em>last year</em> and sometimes she <strong>confidently makes things up</strong> when she doesn't remember (that is an LLM <strong>hallucinating</strong>). Now the school's rule changes: <em>the exam is open-book</em>. Before she answers, a <strong>librarian</strong> runs to the shelves, brings the 3 most useful pages, and Asha writes her answer <strong>only from those pages</strong>. That is <strong>RAG</strong>: <em>Retrieval</em> (librarian fetches) + <em>Augmented</em> (pages are stapled to the question) + <em>Generation</em> (Asha writes the answer).</p>
+  <div class="table-scroll"><table>
+  <thead><tr><th>Real RAG word</th><th>School version</th></tr></thead>
+  <tbody>
+  <tr><td>Knowledge base / documents</td><td>The school library</td></tr>
+  <tr><td><strong>Chunking</strong></td><td>Cutting a fat textbook into <strong>index cards</strong>, one idea per card — because the librarian cannot hand over the whole book, and Asha's desk (the context window) is small. <em>Overlap</em> = repeating the last line of each card on the next one so no sentence is cut in half.</td></tr>
+  <tr><td><strong>Embedding</strong></td><td>Giving every card a <strong>"meaning address"</strong> on a big map, like GPS coordinates: cards about cricket land in one neighbourhood, cards about fractions in another. Two cards with similar meaning get nearby addresses.</td></tr>
+  <tr><td>Same embedding model for query and data</td><td>The question must be placed on the <strong>same map</strong>. If the cards use one map and your question uses another, "near" means nothing.</td></tr>
+  <tr><td>Vector database</td><td>The filing cabinet that stores cards by address</td></tr>
+  <tr><td><strong>Cosine similarity / top-K</strong></td><td>Measuring <em>which cards point in the same direction as the question</em>; K = how many cards the librarian brings (K = 3 → three cards)</td></tr>
+  <tr><td>Sparse (BM25) vs dense search</td><td>Sparse = <em>"find the card containing this exact word"</em> (great for a roll number like AIMLCZG519). Dense = <em>"find cards that mean the same thing"</em> (question "how to cure a fever" finds the card "reducing high body temperature"). Hybrid = do both and merge the lists (<em>RRF</em>).</td></tr>
+  <tr><td>MMR</td><td>The librarian doesn't bring three cards that say the same thing — she brings <em>different</em> useful ones</td></tr>
+  <tr><td>Prompt augmentation</td><td>Stapling the cards to the question: "Using only these cards, answer…"</td></tr>
+  <tr><td>Faithfulness</td><td>Did Asha copy only from the cards? If she adds a fact from her own memory, that sentence is "unsupported"</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Three helpers, one question each</span>Naïve vs Graph vs Agentic — in the school</h4>
+  <ul>
+    <li><strong>Naïve RAG = the notice-board lookup.</strong> "Who is our class teacher?" One card says it. The librarian grabs that card — 5 seconds, almost free. <em>You would never hire a detective for this.</em></li>
+    <li><strong>Graph RAG = the friendship / family-tree map.</strong> "Which of Ravi's friends are in the football team <em>and</em> live near the hospital?" No single card says that. But a <strong>map of dots (people) and arrows (is-friend-of, plays-in, lives-near)</strong> lets you walk: Ravi → friends → football team → hospital area. Each step is a <em>hop</em>; the path you walked is your <em>explanation</em>. In medicine the dots are drugs and diseases and the arrows are <em>treats</em>, <em>interacts-with</em>. Building the map takes effort up-front (someone — an LLM — must read every card and draw arrows).</li>
+    <li><strong>Agentic RAG = the project-manager student.</strong> "Compare our school's 2023 and 2024 sports budgets, work out the % change and make a chart." The agent <strong>writes a to-do list</strong> (find 2023 figure → find 2024 figure → calculate → draw), uses <strong>tools</strong> (library, calculator), <strong>checks</strong> "is this page good enough?" and goes back if not. Smart, but each step is another costly LLM call and takes longer.</li>
+  </ul>
+  <p><strong>Golden rule in one line:</strong> <em>Start with the notice board. Draw a map only when answers live in the links between things. Hire the project manager only when nothing simpler works.</em></p>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Worked mini-example</span>One full RAG run with tiny numbers</h4>
+  <p><strong>Library (4 cards):</strong> C1 "Paracetamol treats fever and mild pain." C2 "Ibuprofen can hurt the stomach if taken empty." C3 "Cricket season starts in June." C4 "Fever means body temperature above 38 °C."</p>
+  <p><strong>Question:</strong> "What can I take for a fever?"</p>
+  <ol>
+    <li><strong>Embed the question</strong> onto the same map. It lands near the "medicine & fever" neighbourhood.</li>
+    <li><strong>Score every card</strong> (cosine similarity): C1 = 0.91, C4 = 0.84, C2 = 0.55, C3 = 0.05.</li>
+    <li><strong>Top-K, K = 2:</strong> C1 and C4. (C3 about cricket is far away — good.)</li>
+    <li><strong>Confidence</strong> \( =(0.91+0.84)/2=0.875 \). If our rule says "above 0.80 → Naïve RAG answers directly", we go ahead. (If it were 0.5, we'd call the agent to search again.)</li>
+    <li><strong>Staple:</strong> "Using only C1 and C4, answer: What can I take for a fever?"</li>
+    <li><strong>Generate:</strong> "Paracetamol treats fever (C1). Fever means above 38 °C (C4)." — every claim has a card behind it, so <strong>faithfulness = 2/2 = 1.0</strong>. If the answer also said "…and it cures flu in two days", that claim has no card → faithfulness would drop to 2/3.</li>
+  </ol>
+</div>
+
+<div class="card green">
+  <h4><span class="k">The three RAGAS numbers, as a kid would say them</span></h4>
+  <p>The librarian brought <strong>5 cards</strong>; only <strong>2</strong> were useful. → <em>Context precision = 2/5 = 0.4</em> ("most of what she carried was junk").<br>
+  The perfect answer needs <strong>4 facts</strong>; the cards held <strong>3</strong>. → <em>Context recall = 3/4 = 0.75</em> ("one fact was left on the shelf").<br>
+  Asha wrote <strong>4 sentences</strong>; <strong>3</strong> came from the cards. → <em>Faithfulness = 3/4 = 0.75</em> ("one sentence came from her own head").<br>
+  And the "Who invented Python?" trap: the librarian brought the wrong card, Asha answered correctly from memory — the teacher marks it <strong>zero for faithfulness</strong> because "you didn't use the cards I gave you". Correct answer, wrong process.</p>
+</div>
+
+
+<h2 id="pattern">What the exam asks</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Paper</th><th>Question (6 marks)</th><th>Skill</th></tr></thead>
+<tbody>
+<tr><td>Jun 2026 Regular Q2</td><td>Healthcare assistant over guidelines, patient records, drug databases, research papers. Say which of <strong>Naïve / Graph / Agentic RAG</strong> suits (i) answers straight from clinical guidelines, (ii) relationships among drugs, diseases, treatments, (iii) complex multi-source reasoning. Two well-articulated sentences + a sample example each (2+2+2)</td><td>Variant selection + justification</td></tr>
+<tr><td>Jun 2026 Makeup Q2</td><td>Top-3 similarity scores 0.92, 0.85, 0.73 for "drug interaction". Confidence = (sum of top-K scores)/K. (a) compute it (b) threshold 0.80: answer with Naïve RAG or invoke Agentic RAG? (c) how Graph RAG improves answers (2+2+1+1)</td><td>One-line formula, threshold decision, Graph RAG reasoning</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">Pattern to memorise</span>
+  <p><strong>Healthcare is the favourite domain, and the answer key is always the same trio:</strong> simple lookup in documents → <strong>Naïve RAG</strong>; relationships between entities (drug–disease–treatment) → <strong>Graph RAG</strong>; decomposition, multiple sources, tools, iteration → <strong>Agentic RAG</strong>. Add a concrete example sentence for each.</p>
+</div>
+
+<!-- ============ 1 WHY ============ -->
+<h2 id="why">1 · Why RAG? (slides 4–5)</h2>
+<p><strong>Plain English:</strong> an LLM is a brilliant student who has read the whole internet up to a date and then closed the books. RAG lets it <strong>open the right book at the moment of the question</strong> — your company's policy PDF, today's guidelines — and answer from that page.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Problem with a plain LLM</th><th>How RAG helps</th></tr></thead>
+<tbody>
+<tr><td><strong>Hallucination</strong> — invents facts</td><td>Answer is grounded in retrieved text (slide: 40–60% fewer hallucinations)</td></tr>
+<tr><td><strong>Knowledge cut-off</strong> — static weights miss recent events</td><td>Knowledge base is updated, no retraining; real-time knowledge</td></tr>
+<tr><td><strong>No citations / traceability</strong></td><td>You know which chunk the answer came from</td></tr>
+<tr><td><strong>Domain / private data</strong> — the model never saw your HR policy</td><td>Proprietary data stays in your store; no need to fine-tune on it</td></tr>
+</tbody></table></div>
+<p>Compared with <strong>fine-tuning</strong>: fine-tuning changes the weights and needs GPUs/time to retrain; RAG needs only an index you can refresh. (Fine-tuning still helps style and domain behaviour — they are complementary.)</p>
+<div class="card green">
+  <h4><span class="k">Slide 5 — the five-step flow</span>"What is our policy on international travel?"</h4>
+  <ol>
+    <li><strong>User query</strong> arrives.</li>
+    <li><strong>Semantic search</strong> over the knowledge base (HR policy documents) for related chunks.</li>
+    <li><strong>Context retrieval</strong> — the top paragraphs, e.g. "Overseas Business Trips and Expense Approval".</li>
+    <li><strong>Prompt enhancement</strong> — "Using the following context: [retrieved text], answer: …".</li>
+    <li><strong>LLM generation</strong> — answers <em>only</em> from the context. The professor's phrase: the LLM acts like an <strong>English tutor</strong> that phrases the answer from the context you supply.</li>
+  </ol>
+</div>
+
+<!-- ============ 2 NAIVE ============ -->
+<h2 id="naive">2 · Naïve (a.k.a. Vector) RAG (slides 6–11)</h2>
+<p>"Naïve RAG", "Vector RAG" and "basic RAG" are the same thing. Six steps: <strong>load/parse → chunk → embed → index → retrieve top-K → generate.</strong> Steps 1–4 happen <em>offline</em> (indexing); the query path (embed query → retrieve → augment → generate) happens at run time.</p>
+<div class="diagram">OFFLINE (indexing)                                   ONLINE (per query)
+ documents ──► chunk ──► embed ──► vector DB          query ──► embed (SAME model!)
+ (PDF, HTML,   (500 tok,  (sentence   (Qdrant, Pinecone,         │
+  DB, PPT)      overlap)   transformer) Milvus, FAISS, Chroma)   ▼
+                                              ◄── top-K by cosine similarity
+                                              │
+                                   prompt = query + retrieved chunks ──► LLM ──► grounded answer</div>
+<div class="card red">
+  <h4><span class="k">Key rule from class</span>Same embedding model for data and query</h4>
+  <p>"You cannot use a different embedding model for encoding your data store and the user query — then you will not get the appropriate answers." Vectors from different models live in different spaces and are not comparable. (An LLM itself consumes vectors, but the retrieved <em>text</em> is what you put in the prompt.)</p>
+</div>
+
+<h3>2.1 Chunking (why and how)</h3>
+<p>You cannot embed a 1,000-page document as one vector: the answer is one paragraph, and the LLM's context window is limited (and every token costs money). So you split the corpus into <strong>chunks</strong>.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Strategy</th><th>How</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><strong>Fixed-size</strong> (N tokens, with overlap)</td><td>Every chunk is e.g. 500 tokens; overlap keeps context across boundaries</td><td>Simplest and most popular; simple systems ("who teaches this course?")</td></tr>
+<tr><td><strong>Recursive</strong></td><td>Paragraph → sentence → word as needed</td><td>When paragraphs relate to each other</td></tr>
+<tr><td><strong>Semantic</strong></td><td>Cluster similar embeddings so related text stays together (variable sizes)</td><td>Coherent topics</td></tr>
+<tr><td><strong>Hierarchical</strong></td><td>Paragraph level and sentence level</td><td>Structured documents</td></tr>
+<tr><td><strong>Proposition</strong></td><td>Atomic factual statements</td><td>Precise fact lookup</td></tr>
+</tbody></table></div>
+<p>Trade-off she stressed: <strong>cost and latency</strong>. More elaborate chunking/indexing costs more time and resources; for a simple system, fixed-size is enough. For finance or medical data with entity relations, use recursive/semantic chunking — or go to Graph RAG. The demo notebook used fixed-size chunks of <strong>10 sentences</strong> with a sentence-transformer (all-MiniLM, 384-d vectors), stored in a plain tensor because the corpus was small.</p>
+
+<div class="lab" id="lab-chunk">
+  <span class="k">Calculator · how many chunks?</span>
+  <label>Document length (tokens) <input type="number" id="ck-n" value="3000" style="width:6rem"> &nbsp; Chunk size <input type="number" id="ck-s" value="500" style="width:5rem"> &nbsp; Overlap <input type="number" id="ck-o" value="100" style="width:5rem"></label>
+  <div class="out" id="ck-out"></div>
+</div>
+
+<h3>2.2 Retrieval techniques (slide 6)</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Technique</th><th>What it does</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><strong>Dense (bi-encoder)</strong></td><td>Embed query and chunks; rank by cosine / dot-product (FAISS)</td><td>Captures meaning; may miss exact codes</td></tr>
+<tr><td><strong>Sparse (BM25 / TF-IDF)</strong></td><td>Exact keyword matching</td><td>Great for IDs: searching "AIMLCZG519" works better sparse than dense (professor's example). BM25 is a TF-IDF variant that handles term saturation and document length</td></tr>
+<tr><td><strong>Hybrid + RRF</strong></td><td>Fuse the dense and sparse rankings (Reciprocal Rank Fusion)</td><td>Popular in industry</td></tr>
+<tr><td><strong>MMR</strong> (maximal marginal relevance)</td><td>Pick chunks that are relevant <em>and</em> diverse — no repeated chunks</td><td>Saves context-window cost</td></tr>
+<tr><td><strong>Cross-encoder rerank</strong></td><td>A precision pass over the top-K candidates</td><td>Depends on the latency you can afford</td></tr>
+</tbody></table></div>
+<p><span class="pill">my addition</span> The two fusion/diversity rules are usually written as: \( \text{RRF}(d)=\sum_{r}\dfrac{1}{k+\text{rank}_r(d)} \) (typically \( k=60 \)), and \( \text{MMR}=\arg\max_d\big[\lambda\,\text{sim}(q,d)-(1-\lambda)\max_{d'\in S}\text{sim}(d,d')\big] \). The professor did not give formulas for them, so you will not be asked to compute them unless provided — know what they do.</p>
+<div class="card green">
+  <h4><span class="k">Worked example</span>Cosine similarity and top-K <span class="pill">my addition</span></h4>
+  <p>Query vector \( q=(1,2,0) \); chunk vectors \( d_1=(2,1,0) \), \( d_2=(0,1,3) \). Cosine \( =\dfrac{q\cdot d}{\lVert q\rVert\,\lVert d\rVert} \).</p>
+  <p>\( \cos(q,d_1)=\dfrac{1\cdot2+2\cdot1+0}{\sqrt5\,\sqrt5}=\dfrac45=0.80 \); \( \cos(q,d_2)=\dfrac{0+2+0}{\sqrt5\,\sqrt{10}}=\dfrac{2}{\sqrt{50}}\approx0.283 \). Rank: \( d_1 \) first. With \( K=1 \) only \( d_1 \) goes to the LLM.</p>
+</div>
+
+<div class="lab" id="lab-cos">
+  <span class="k">Lab · retrieval confidence (bag-of-words toy)</span>
+  <p style="font-size:0.85rem;margin:0.2rem 0">Six tiny documents (my own, for practice). Similarity here is plain word-count cosine — not a real embedding — but the <strong>confidence rule below is exactly the one in the Makeup paper</strong>.</p>
+  <div class="diagram" id="cos-docs" style="white-space:pre-wrap"></div>
+  <label>Query <input type="text" id="cos-q" value="Who supervises Ravi Kumar?" size="46"></label>
+  <label>K <input type="number" id="cos-k" value="3" min="1" max="6" style="width:4rem"> &nbsp; Threshold <input type="number" id="cos-t" value="0.30" step="0.05" min="0" max="1" style="width:5rem"></label>
+  <div><button data-q="Who supervises Ravi Kumar?">simple factual</button><button data-q="In which city is the hospital that uses the model built by Ravi Kumar?">multi-hop</button><button data-q="What are the main themes across the documents?">summary</button></div>
+  <div class="out" id="cos-out"></div>
+</div>
+
+<h3>2.3 Limits of Naïve RAG (slide 6, warning row)</h3>
+<ul>
+  <li><strong>Single-hop only</strong>, flat chunk retrieval, no query planning, no entity linking, bounded by the context window.</li>
+  <li><strong>A retrieved chunk may hold only partial information</strong> (a student's question). Bad parsing, chunking or embedding gives <em>worse</em> answers than no RAG. Fix at the source: data quality, chunking, embedding — or loop with Agentic RAG (at a cost).</li>
+  <li><strong>Numeric/tabular data</strong> (engine specifications) embeds poorly; for PDF tables, vision models or Graph RAG often work better (class discussion).</li>
+  <li>Cosine score 0.92 does <em>not</em> mean "8% of information is missing" — it is a similarity score, not a coverage measure. Coverage is what <strong>context recall</strong> measures (§7).</li>
+</ul>
+<p><strong>Vectorless RAG</strong> (mentioned, not examined): keep the text as is in an inverted index (BM25/Lucene/Solr) — exact matching, no embeddings.</p>
+
+<!-- ============ 3 GRAPH ============ -->
+<h2 id="graph">3 · Graph RAG (slides 12–20)</h2>
+<p><strong>Plain English:</strong> Naïve RAG stores a pile of paragraphs and finds the ones that <em>sound like</em> the question. Graph RAG stores a <strong>map of facts</strong> — who is connected to what, and how — and walks the map to answer. It can answer "which drugs interact with the medicine this patient takes, and what condition does that affect?" by following links, not by hoping one paragraph contains it all.</p>
+<ul>
+  <li>A <strong>knowledge graph</strong> = nodes (entities: drug, disease, gene) + edges (relations: <em>treats, interacts-with, causes</em>), stored as subject–predicate–object <strong>triples</strong>.</li>
+  <li>Entities and relations are extracted from text by an LLM (or NER/dependency parsing — information extraction is post-mid-sem) and often cleaned manually.</li>
+  <li>Stores: <strong>Neo4j</strong> (most popular), Memgraph, NetworkX, NebulaGraph, Microsoft GraphRAG. You can also keep a vector embedding per node/edge plus the string label, so both dense and sparse search work.</li>
+  <li><strong>Cypher</strong> is Neo4j's query language (SQL-like); the LLM converts the natural-language question into Cypher.</li>
+  <li><strong>Multi-hop reasoning:</strong> one hop = direct connections of an entity, two hops = indirect connections, etc. Graph traversal brings back not just facts but the <strong>surrounding context and relationships</strong>.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Phase</th><th>What happens (slide 19)</th></tr></thead>
+<tbody>
+<tr><td>1 · Graph construction</td><td>LLM extracts entities and relations → build the S-P-O triple store → community detection (Leiden) → generate <strong>community summaries</strong></td></tr>
+<tr><td>2 · Indexing</td><td>Store in Neo4j/Memgraph/NetworkX; vector embeddings per node; entity-resolution mappings; hierarchical summary index</td></tr>
+<tr><td>3 · Query time</td><td>Classify the query as <strong>local</strong> (specific entity → graph traversal) or <strong>global</strong> (themes across the corpus → aggregate community summaries); merge; LLM generates</td></tr>
+</tbody></table></div>
+<div class="card green">
+  <h4><span class="k">Worked example</span>Why Graph RAG wins in medicine</h4>
+  <p>Query: <em>"Which treatments for diabetes are risky for a patient with kidney disease?"</em> A vector index returns paragraphs about diabetes and paragraphs about kidney disease but not the link. The graph has <code>Metformin —treats→ Type-2-Diabetes</code> and <code>Metformin —contraindicated-in→ Kidney-Disease</code>; the traversal Disease → Drug → Contraindication answers directly, and the path is the <strong>explanation</strong>. Also, <em>myocardial infarction</em> and <em>heart attack</em> are one node (synonyms resolved), which a flat embedding may or may not conflate.</p>
+</div>
+<h3>3.1 Naïve vs Graph RAG (slide 20)</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Feature</th><th>Naïve RAG</th><th>Graph RAG</th></tr></thead>
+<tbody>
+<tr><td>Data format</td><td>Unstructured text chunks</td><td>Structured graph</td></tr>
+<tr><td>Retrieval</td><td>Dense vector search (cosine)</td><td>Graph traversal / querying (+ vector)</td></tr>
+<tr><td>Reasoning</td><td>Limited — single hop</td><td>Enhanced — multi-hop</td></tr>
+<tr><td>Explainability</td><td>Low</td><td>High (the path)</td></tr>
+<tr><td>Integration complexity</td><td>Moderate</td><td>High</td></tr>
+<tr><td>Typical use</td><td>General QA, FAQs</td><td>Domain-specific: biomedical, legal, finance</td></tr>
+</tbody></table></div>
+<p><strong>Drawbacks (class discussion):</strong> building the graph is expensive in LLM calls and time; <em>micro-entities and implicit relations are missed</em> even after several passes (a student reported hitting a ceiling around 90–93% on edge cases), so you evaluate with RAGAS and a human review loop and refine the graph; large graphs hurt scalability. <strong>Hybrid</strong> (vector store + graph store, ranked together) is common in industry.</p>
+
+<!-- ============ 4 AGENTIC ============ -->
+<h2 id="agentic">4 · Agentic RAG (slides 21–27)</h2>
+<p><strong>Plain English:</strong> Naïve and Graph RAG follow a fixed pipeline written by a developer. In Agentic RAG the LLM is an <strong>agent</strong> that decides what to retrieve, when, from where, and whether the result is good enough.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Capability</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Decompose</strong> complex queries</td><td>Break a broad question into sub-queries</td></tr>
+<tr><td><strong>Iterative retrieval</strong></td><td>Refine the search from the first results</td></tr>
+<tr><td><strong>Tool use</strong></td><td>Call APIs, vector DB, graph DB, calculator / code interpreter, web search</td></tr>
+<tr><td><strong>Self-correction</strong></td><td>Judge relevance/quality; re-retrieve if insufficient</td></tr>
+</tbody></table></div>
+<p><strong>Components:</strong> LLM agent (orchestrator) · memory/scratchpad (subgoals, past actions) · retrievers/tools · planner/executor. <strong>Loop:</strong> query → plan → retrieve → reason → iterate → final answer. <strong>Patterns on the slide:</strong> <em>Corrective RAG</em> (self-evaluate; fall back to web search if confidence is low), <em>Self-RAG</em> (reflection tokens RETRIEVE / ISREL), <em>Adaptive RAG</em> (route by query complexity), <em>Multi-agent RAG</em> (specialist agents).</p>
+<div class="card green">
+  <h4><span class="k">Slide example</span>"Compare the annual energy output of nuclear vs solar in 2024 globally"</h4>
+  <p>The agent <strong>decomposes</strong> into sub-queries → searches energy reports → <strong>extracts</strong> numbers, units, timeframes → <strong>performs calculations</strong> with a tool → returns a <strong>synthesised answer with citations</strong>. Nothing in a one-shot pipeline can do the extract-then-compute-then-compare steps.</p>
+</div>
+<p><strong>Cost:</strong> multiple LLM calls for reasoning, planning and reflection ⇒ higher cost and variable latency. The agent can even decide "this is simple — no retrieval needed". Frameworks: LangGraph, CrewAI, AutoGen.</p>
+
+<!-- ============ 5 CHOOSE ============ -->
+<h2 id="choose">5 · Choosing between them (slide 28 and the 21 Nov demo)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Dimension</th><th>Naïve RAG</th><th>Graph RAG</th><th>Agentic RAG</th></tr></thead>
+<tbody>
+<tr><td>Retrieval</td><td>Flat vector similarity</td><td>Graph traversal + community summaries</td><td>Dynamic multi-step tool use</td></tr>
+<tr><td>Reasoning</td><td>Single-hop only</td><td>Multi-hop via entity links</td><td>Unlimited iterative loops</td></tr>
+<tr><td>Setup complexity</td><td>Low</td><td>High</td><td>Medium-high</td></tr>
+<tr><td>Latency</td><td>Very low (&lt; 1 s)</td><td>Medium</td><td>Variable (multi-step)</td></tr>
+<tr><td>Cost</td><td>Cheapest</td><td>Costly index build</td><td>Highest (many LLM calls)</td></tr>
+<tr><td>Best tasks</td><td>QA, summaries, FAQs</td><td>Biomedical, legal research</td><td>Complex reasoning, research</td></tr>
+<tr><td>Traceability</td><td>Chunk-level citations</td><td>Entity + relation paths</td><td>Full agent + tool trace logs</td></tr>
+<tr><td>Scalability</td><td>Linear with vector-DB size</td><td>Graph size is the bottleneck</td><td>Scales with orchestration</td></tr>
+</tbody></table></div>
+<div class="memorise">
+  <span class="k">The professor's advice</span>
+  <p><strong>"Start with Naïve RAG. If you need multiple relations, go to Graph RAG. If nothing is giving good results, go to Agentic RAG."</strong> Don't waste LLM calls and cost on Agentic RAG for a simple FAQ. Slide 49 puts it as: <em>basic RAG</em> if data is small and questions simple · <em>hybrid + reranker</em> if accuracy matters · <em>multi-step agentic</em> if questions need reasoning over several documents · <em>structured RAG</em> if data is tables/APIs · <em>Graph RAG</em> if relationships matter.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">The six-document demo (21 Nov)</span>Three questions, three winners</h4>
+  <div class="table-scroll"><table>
+  <thead><tr><th>Question</th><th>Type</th><th>Best</th><th>Why</th></tr></thead>
+  <tbody>
+  <tr><td>"Who supervises Ravi Kumar?"</td><td>Simple fact</td><td><strong>Naïve</strong></td><td>All three can answer; Naïve is cheapest and fastest (one similarity search). Agentic would be overkill.</td></tr>
+  <tr><td>"What are the main themes across all documents?"</td><td>Global summary</td><td><strong>Graph</strong></td><td>Naïve stores independent vectors — no relations — and returns one theme, incomplete. Graph groups related entities into <em>communities</em> (academic research, clinical use). Agentic can do it, with extra reflection and LLM calls.</td></tr>
+  <tr><td>"In which city is the hospital that uses the model built by the doctors?"</td><td>Multi-hop</td><td><strong>Graph</strong> (or Agentic)</td><td>Needs links across documents (doctor → model → hospital → city). Graph follows the path; Agentic plans, remembers intermediate results and loops — workable but costlier.</td></tr>
+  </tbody></table></div>
+</div>
+<div class="lab" id="lab-pick">
+  <span class="k">Decision helper · which RAG?</span>
+  <label><input type="checkbox" id="pk-rel"> Answers depend on <strong>relationships</strong> between entities (multi-hop, explanations by path)</label>
+  <label><input type="checkbox" id="pk-multi"> Needs <strong>several sources / tools</strong> (APIs, DBs, calculation, web) or query decomposition</label>
+  <label><input type="checkbox" id="pk-iter"> May need <strong>re-retrieval / self-checking</strong> when the first results are weak</label>
+  <label><input type="checkbox" id="pk-lat"> <strong>Strict</strong> latency / cost limit</label>
+  <label><input type="checkbox" id="pk-simple"> Questions are mostly <strong>simple lookups</strong> in documents</label>
+  <div class="out" id="pk-out"></div>
+</div>
+
+<!-- ============ 6 MULTIMODAL ============ -->
+<h2 id="multi">6 · Multimodal RAG (slides 29–36, briefly)</h2>
+<p>When knowledge is in <strong>images, PDF charts/tables, video, audio</strong>, text-only RAG is blind. <strong>Multimodal RAG</strong> embeds every modality into <strong>one shared vector space</strong> (an image of a dog lands near the word "dog") using models like <strong>CLIP / SigLIP</strong>; a vector DB (Milvus, Pinecone, Weaviate, Qdrant) stores them; hybrid or cross-modal retrieval fetches text, images, or tables; a multimodal LLM (GPT-4o, Gemini) writes the answer. Pipeline: <em>ingest → modality-specific encoding (CLIP, OCR, ASR, VLM) → unified store → hybrid retrieval → context fusion + LLM.</em> It enables "any-to-any" search (text finds images, image finds text). Class tip: for PDFs with tables, vision models keep the relations that text extraction loses; Graph RAG also helps there.</p>
+
+<!-- ============ 7 EVAL ============ -->
+<h2 id="evalr">7 · Evaluating RAG — the RAGAS metrics (slides 52–53, and the 21 Nov class)</h2>
+<p>Every application is evaluated. RAGAS scores a RAG system using the <strong>question, retrieved context, generated answer</strong> (and ground truth when you have it). Build a <strong>golden dataset</strong> (50–500 curated Q&amp;A pairs), score with an LLM-as-judge, A/B-test chunk size / K / reranker / embedding model, monitor in production, and keep a human review loop (e.g. 5% weekly).</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>Question it answers</th><th>How it is computed</th><th>Needs ground truth?</th></tr></thead>
+<tbody>
+<tr><td><strong>Faithfulness</strong> (= groundedness)</td><td>Is every claim in the answer supported by the retrieved context?</td><td>\( \dfrac{\text{supported claims}}{\text{total claims in answer}} \). High faithfulness = low hallucination</td><td>No</td></tr>
+<tr><td><strong>Answer relevancy</strong></td><td>Does the answer address the question?</td><td>LLM judge generates questions from the answer and compares them with the original</td><td>No</td></tr>
+<tr><td><strong>Context precision</strong></td><td>Is the retrieved context mostly useful (signal vs noise)?</td><td>\( \dfrac{\text{relevant chunks retrieved}}{\text{chunks retrieved}} \)</td><td>Yes (relevance)</td></tr>
+<tr><td><strong>Context recall</strong></td><td>Did retrieval fetch everything needed?</td><td>\( \dfrac{\text{gold-answer facts found in context}}{\text{facts in gold answer}} \)</td><td>Yes</td></tr>
+<tr><td><strong>Answer correctness</strong></td><td>Is the final answer factually right?</td><td>Compare with the ground-truth answer</td><td>Yes</td></tr>
+</tbody></table></div>
+<div class="card red">
+  <h4><span class="k">The trap she explained</span>"Hallucination" here means "not in the retrieved context"</h4>
+  <p>Example: <em>"Who invented Python?"</em> but retrieval returned an irrelevant chunk. The LLM answers correctly from its own training ("Guido van Rossum") — yet <strong>faithfulness = 0</strong> because nothing is supported by the retrieved context, so the framework reports 100% hallucination. <strong>Hallucination in RAG is measured relative to the retrieved context</strong>, not to the truth. The fix is upstream: wrong embeddings, dirty data or wrong documents made the context irrelevant. If the client gives documents but no ground truth, faithfulness is the metric you can still compute (a student's real project question).</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked example</span>Three numbers from one query</h4>
+  <p>The system retrieved 5 chunks; 2 are about the refund policy asked about. The gold answer has 4 facts; the 5 chunks contain 3 of them. The generated answer makes 4 claims; 3 appear in the chunks.</p>
+  <ul>
+    <li>Context precision \( = 2/5 = 0.40 \) (three chunks are noise).</li>
+    <li>Context recall \( = 3/4 = 0.75 \) (one fact was never retrieved).</li>
+    <li>Faithfulness \( = 3/4 = 0.75 \) (one claim came from the model's own memory — a hallucination relative to the context).</li>
+  </ul>
+  <p>Diagnosis: <em>retrieval brings noise and misses a fact</em>, and the LLM filled the gap itself. Remedies: re-rank/filter (precision), improve chunking or raise K (recall), tighten the prompt to "answer only from context" (faithfulness).</p>
+</div>
+<div class="lab" id="lab-ragas">
+  <span class="k">Calculator · RAGAS-style ratios</span>
+  <label>Chunks retrieved <input type="number" id="rg-n" value="5" style="width:4rem"> relevant <input type="number" id="rg-r" value="2" style="width:4rem"></label>
+  <label>Gold facts <input type="number" id="rg-g" value="4" style="width:4rem"> found in context <input type="number" id="rg-f" value="3" style="width:4rem"></label>
+  <label>Answer claims <input type="number" id="rg-c" value="4" style="width:4rem"> supported <input type="number" id="rg-s" value="3" style="width:4rem"></label>
+  <div class="out" id="rg-out"></div>
+</div>
+<p>Retrieval-ranking metrics (Precision@k, Recall@k, MRR, nDCG) apply to the retriever too — they are covered with the numerics in the <a href="ec2-q4-qa.html">QA workbook</a>.</p>
+
+<!-- ============ 8 PROD ============ -->
+<h2 id="prod">8 · Production concerns and applications (slides 37–51, 53)</h2>
+<ul>
+  <li><strong>Latency bottlenecks:</strong> embedding the query, vector-search latency (number of vectors, dimension, index), LLM generation time (model size, output length), network, and — for Agentic/Graph RAG — extra steps (decomposition, traversal).</li>
+  <li><strong>Challenges:</strong> data quality and cleaning; chunking and embedding strategy; continuous evaluation and monitoring.</li>
+  <li><strong>Security:</strong> row-level access (not every user may see every document), <strong>PII scrubbing</strong> before indexing (especially medical), audit logs. <strong>Performance:</strong> semantic caching, async parallel multi-index retrieval, quantised embeddings. <strong>Freshness:</strong> monitor and re-index. <strong>Evaluate first:</strong> define metrics and a golden set before building.</li>
+  <li><strong>Tooling:</strong> LangChain, LlamaIndex (orchestration); Hugging Face sentence-transformers, Cohere, OpenAI embeddings; vector stores Milvus, Qdrant, Chroma, FAISS, Weaviate, Pinecone; Neo4j / Microsoft GraphRAG / NebulaGraph; LangGraph, CrewAI, AutoGen for agents; Arize, TruEra for monitoring.</li>
+  <li><strong>Case studies on the slides</strong> (don't memorise the numbers): healthcare clinical decision support (Graph RAG over PubMed and guidelines, EMR retrieval, drug-interaction graph); legal contract intelligence; finance research assistant (multi-agent); customer-service agent (confidence-based escalation); e-commerce (multimodal); cybersecurity threat graphs.</li>
+</ul>
+
+<h2 id="missed">Extra slide and notebook content I had skipped (now added)</h2>
+<div class="card">
+  <h4><span class="k">Slides 14–18 · Knowledge-graph pictures</span></h4>
+  <p>These are image slides. <strong>"Knowledge Graph use to ground LLM"</strong>: user asks "What was the impact of Hurricane Lee?" → LLM smart search → <strong>query the Neo4j knowledge graph</strong> → relevant info comes back → LLM question + relevant info → <strong>enriched answer</strong> ("may impact distribution networks in MA, NY, NH, ME…"). <strong>"Improve results with a knowledge graph using Neo4j"</strong>: (1) the prompt goes to an LLM API that generates embeddings and/or a <strong>Cypher</strong> query, Neo4j returns relevant results; (2) combine the results with the prompt; (3) instruct the LLM to use <strong>only</strong> those results. Their example: "What is the impact of Hurricane Calvin?" → <em>"caused minor flooding in Hawaii … 50 policyholders may be at risk of property damage"</em> — a link from <em>storm → region → insurance policies</em> that plain text search would not connect. <strong>Slide 14 "Knowledge Graph Embedding"</strong> = turning nodes and edges into vectors, so a graph can also be searched by meaning. Kid version: <em>"Ask the map first, then let Asha write the sentence."</em></p>
+</div>
+<div class="card">
+  <h4><span class="k">Notebook 1 · basic_RAG (Mistral AI cookbook, slide 11 "Code demo")</span></h4>
+  <p>Downloads a Paul Graham essay → splits into <strong>2,048-character chunks</strong> → embeds each with the Mistral embedding API → stores in a <strong>FAISS</strong> index (<code>IndexFlatL2</code>, i.e. nearest by Euclidean distance) → embeds the question ("What were the two main things the author worked on before college?") → <code>index.search(k=2)</code> → builds the prompt "Context information is below … answer the query" → calls the LLM. Then the same pipeline rebuilt in <strong>LangChain</strong>, <strong>LlamaIndex</strong> and <strong>Haystack</strong>. Its "considerations" boxes are exam-friendly facts: <em>chunk size and overlap are tuned experimentally; the choice of vector DB depends on speed, scalability, filtering, open vs closed source; <strong>HyDE</strong> (Hypothetical Document Embeddings) = have the LLM write a hypothetical answer first and search with that; metadata filtering helps retrieval; few-shot prompting works in RAG too.</em></p>
+</div>
+<div class="card">
+  <h4><span class="k">Notebook 2 · simple_local_rag (chat with a nutrition PDF, ~1,200 pages)</span></h4>
+  <p>PDF → text per page → <strong>spaCy sentence splitting</strong> → groups of <strong>10 sentences per chunk</strong> → drop chunks under <strong>30 tokens</strong> (page headers/footers) → embed with <code>all-mpnet-base-v2</code> (768-d vectors; ~1,680 chunks) → keep embeddings in a plain <code>torch</code> tensor (a dot-product over all chunks takes ~0.00008 s, so no vector DB needed at this scale) → <strong>dot product vs cosine</strong> (cosine ignores magnitude) → <code>retrieve_relevant_resources()</code> → <code>prompt_formatter()</code> adds the context → a <strong>local Gemma-7B</strong> LLM answers. "Why local? <strong>Privacy, speed, cost.</strong>" Tip: GPU and batched encoding make embedding ~10× / ~4× faster.</p>
+</div>
+<div class="card">
+  <h4><span class="k">Notebook 3 · enhancing_rag_with_graph (Neo4j + LangChain)</span></h4>
+  <p>Loads Wikipedia on <em>Elizabeth I</em> → chunks → an <code>LLMGraphTransformer</code> (GPT-3.5) <strong>extracts entities and relations</strong> and writes them to Neo4j → <strong>hybrid retrieval</strong>: a <em>vector+keyword</em> index on text <strong>and</strong> a <em>graph retriever</em> (an LLM detects entities in the question, a full-text index maps them to graph nodes, a Cypher template returns their neighbourhood) → the two contexts are concatenated → the LLM answers "only from the context". It also <strong>rewrites a follow-up question into a standalone one</strong> using chat history ("When was she born?" → "When was Elizabeth I born?"). This is the "hybrid vector + graph" the professor called popular in industry.</p>
+</div>
+<div class="card">
+  <h4><span class="k">Notebook 4 · RAG_QA (FAISS + transformers)</span></h4>
+  <p>The minimal version: sentence-transformer embeddings of a few documents → FAISS index → encode the query ("Tell me about Artificial Intelligence.") → retrieve → pass retrieved text + query to a text-generation pipeline.</p>
+</div>
+<div class="card red">
+  <h4><span class="k">Honest coverage note</span></h4>
+  <p>Not covered line by line: the research-reference slides (professor: "not required for mid-sem"), the vendor logos/tool lists on the tooling slides beyond what is above, and the six case-study slides beyond a summary (healthcare, legal, finance, customer service, e-commerce, cybersecurity — numbers on those slides are illustrative, not examinable). If the paper asks about a case study, the same trio logic applies: <em>facts in one passage → Naïve; links between entities → Graph; many sources/steps → Agentic.</em></p>
+</div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">Jun 2026 Regular · Q2 (6 marks = 2+2+2)</h2>
+<div class="card">
+  <h4><span class="k">Question</span></h4>
+  <p>A healthcare organisation wants an AI assistant to help doctors using clinical guidelines, patient records, drug databases and recent research papers. Which RAG approach (Naïve, Graph, Agentic) suits (i) retrieving answers directly from clinical guidelines, (ii) identifying relationships among drugs, diseases and treatments, (iii) complex queries needing multiple sources and reasoning? Justify each with two well-articulated sentences and a sample example.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Model answer</span>(2 marks each: correct identification + explanation)</h4>
+  <p><strong>(i) Naïve RAG.</strong> Guidelines are a stable collection of text where the answer sits in one or two passages, so embedding the guideline chunks and retrieving the top-K by vector similarity is simple, fast and cheap, and the LLM answers from the retrieved section with a citation. <em>Example:</em> "What is the recommended first-line dose of amoxicillin for community-acquired pneumonia in adults?" → retrieve the dosing paragraph and answer from it.</p>
+  <p><strong>(ii) Graph RAG.</strong> Drug–disease–treatment links are relationships, not paragraphs, so a knowledge graph with typed edges (<em>treats, interacts-with, contraindicated-in</em>) lets the system traverse multi-hop paths and return connected, explainable evidence, which flat vector search cannot do. <em>Example:</em> "Which drugs used for hypertension interact with this patient's diabetes medication?" → traverse Patient → Drug → Interacts-with → Drug → Treats → Disease.</p>
+  <p><strong>(iii) Agentic RAG.</strong> A complex clinical question needs decomposition, several sources (patient record, drug database, recent papers), tools and iterative checking, which an agent can plan, execute, evaluate and repeat — a one-shot pipeline cannot. <em>Example:</em> "Is drug X safe for this 70-year-old with CKD, given the latest trial evidence?" → agent retrieves the record (eGFR), queries the drug database for renal dosing, searches recent papers, reconciles conflicts and outputs a cited answer.</p>
+  <p><strong>Where marks are lost:</strong> naming the variant without a reason; a reason that is generic ("it is better") rather than tied to the task (single passage / relationships / multi-source reasoning); forgetting the example.</p>
+</div>
+
+<h2 id="pp2">Jun 2026 Makeup · Q2 (6 marks = 2+2+1+1)</h2>
+<div class="card">
+  <h4><span class="k">Question</span></h4>
+  <p>For the query "drug interaction", the top-3 retrieved documents have similarity D1 = 0.92, D2 = 0.85, D3 = 0.73. Confidence Score = (sum of top-K similarity scores) / K. (a) Compute the retrieval confidence. (b) With a threshold of 0.80, should the system answer directly using Naïve RAG, or invoke Agentic RAG for additional retrieval? (c) Explain how Graph RAG could further improve answer quality.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Model answer</span></h4>
+  <p><strong>(a) — 2 marks formula + 2 marks calculation.</strong> With \( K=3 \):</p>
+  $$ \text{Confidence} = \frac{0.92+0.85+0.73}{3} = \frac{2.50}{3} = 0.8333 $$
+  <p><strong>(b) — 1 mark.</strong> \( 0.8333 > 0.80 \), so confidence is above the threshold: <strong>answer directly using Naïve RAG</strong>. (If it had been below 0.80, the retrieval is not reliable enough, so Agentic RAG would perform additional retrieval and verification — e.g. rewrite the query, try another source, re-rank, check relevance.)</p>
+  <p><strong>(c) — 1 mark.</strong> Graph RAG can use the relationships among drugs, diseases and treatments: starting from the entities in the query, it traverses edges such as <em>interacts-with</em> and <em>contraindicated-in</em> to bring connected information that no single similar document contains, which supports multi-hop reasoning, more complete answers and an explainable evidence path.</p>
+  <p><span class="pill">note</span> The threshold rule is how <em>this question</em> defines routing — the concept is the Corrective-RAG / Adaptive-RAG idea on the slides (self-evaluate retrieval, then fall back to something more powerful). Always show \( 2.50/3 \) as the intermediate step.</p>
+</div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 8 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [4] Which RAG variant (Naïve / Graph / Agentic) for each? Justify in one line. (a) HR chatbot answering "How many casual leaves do I get?" (b) Pharma R&amp;D finding genes linked to a drug's side-effect pathway. (c) A research assistant asked "Compare 2023 and 2024 revenue growth of five banks and chart it." (d) Customer FAQ bot with a strict 1-second latency and a tiny budget.</summary>
+<div class="answer"><ul>
+<li>(a) <strong>Naïve</strong> — single fact in one policy passage; cheapest and fastest.</li>
+<li>(b) <strong>Graph</strong> — gene–protein–drug–side-effect links need multi-hop traversal and explainable paths.</li>
+<li>(c) <strong>Agentic</strong> — decomposes into per-bank sub-queries, retrieves figures from several documents, computes growth with a tool, and assembles a table/chart.</li>
+<li>(d) <strong>Naïve</strong> — meets latency and budget; add caching.</li>
+</ul></div></details>
+
+<details class="collapsible"><summary>P2 [4] Confidence rule. Retrieval returns 5 scores: 0.91, 0.88, 0.64, 0.52, 0.40. Confidence = mean of the top-K. (a) K = 3 (b) K = 5 (c) Threshold 0.75 — what happens in each case, and what does the difference teach you?</summary>
+<div class="answer">
+<p>(a) \( (0.91+0.88+0.64)/3 = 2.43/3 = 0.81 \) → above 0.75 → Naïve RAG answers. (b) \( (0.91+0.88+0.64+0.52+0.40)/5 = 3.35/5 = 0.67 \) → below 0.75 → invoke Agentic RAG. <strong>Lesson:</strong> the metric depends on K; averaging in weak tail documents drags the confidence down. Choose K to match how many chunks you actually pass to the LLM, and tune the threshold on a validation set. A cleaner signal is often the <em>top-1 score</em> or the gap between the first and second.</p></div></details>
+
+<details class="collapsible"><summary>P3 [3] A 3,000-token document is split into 500-token chunks with 100-token overlap. (a) How many chunks? (b) Why overlap? (c) What is the cost of more overlap?</summary>
+<div class="answer">
+<p>(a) The window moves by \( 500-100=400 \) tokens. Chunk starts: 0, 400, 800, 1200, 1600, 2000, 2400, 2800 → the last chunk covers tokens 2800–3000 (shorter). <strong>8 chunks.</strong> (Formula: \( \lceil (3000-500)/400\rceil+1 = 8 \).) Use the calculator above. (b) A sentence cut at a boundary still appears whole in a neighbour; context is preserved. (c) More chunks to embed, store and search (index size/cost), and duplicated content in retrieved results — MMR or dedup helps.</p></div></details>
+
+<details class="collapsible"><summary>P4 [3] Cosine retrieval. \( q=(2,0,1) \); \( d_1=(1,1,1) \); \( d_2=(4,0,2) \); \( d_3=(0,3,0) \). Rank by cosine similarity. What do you notice about \( d_2 \)?</summary>
+<div class="answer">
+<p>\( \cos(q,d_1)=\dfrac{2+0+1}{\sqrt5\sqrt3}=\dfrac{3}{3.873}=0.775 \). \( \cos(q,d_2)=\dfrac{8+0+2}{\sqrt5\sqrt{20}}=\dfrac{10}{10}=1.0 \). \( \cos(q,d_3)=0 \). Ranking: \( d_2 > d_1 > d_3 \). <strong>\( d_2 \) is exactly \( 2q \)</strong>: cosine ignores vector length and measures direction only — same "topic", different magnitude.</p></div></details>
+
+<details class="collapsible"><summary>P5 [3] Hybrid retrieval. Dense ranks A, B, C; sparse ranks B, C, A. Use RRF with \( k=60 \) (formula given: \( \sum 1/(k+\text{rank}) \)). What is the fused order and why use hybrid at all?</summary>
+<div class="answer">
+<p>A: \( 1/61+1/63=0.01639+0.01587=0.03227 \). B: \( 1/62+1/61=0.01613+0.01639=0.03252 \). C: \( 1/63+1/62=0.01587+0.01613=0.03200 \). Fused order: <strong>B, A, C</strong> — B is high in both lists. <strong>Why hybrid:</strong> dense search captures meaning but may miss exact tokens (course codes, drug names); sparse (BM25) matches exact strings but misses paraphrases. Fusing them gives robust retrieval (professor's example: searching the course code AIMLCZG519).</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] A RAG chatbot answer has 5 claims; 4 are supported by the context. Of 6 retrieved chunks, 3 are relevant. The gold answer needs 5 facts and the context holds 4. Compute faithfulness, context precision, context recall, and say what you would fix first.</summary>
+<div class="answer">
+<p>Faithfulness \( =4/5=0.80 \); context precision \( =3/6=0.50 \); context recall \( =4/5=0.80 \). <strong>Fix first: context precision</strong> (half the context is noise, which also raises cost and confuses the LLM and likely caused the unsupported claim): add a reranker / smaller K / metadata filters; then chunking for the missing fact; then a stricter "answer only from context" prompt.</p></div></details>
+
+<details class="collapsible"><summary>P7 [5] Design. An insurer wants a claims assistant over 50,000 policy documents, with customer data. Propose the RAG variant and the key design points (retrieval, evaluation, security, latency).</summary>
+<div class="answer">
+<ul>
+<li><strong>Variant:</strong> start with hybrid Naïve RAG (BM25 + dense with reranker) — policy clauses are text and IDs matter; add a small <strong>claims knowledge graph</strong> (policy–coverage–exclusion–claim) only if multi-hop questions ("is this procedure covered under rider X after waiting period Y?") dominate; Agentic only for complex multi-source claims review.</li>
+<li><strong>Retrieval:</strong> clause-aware (recursive) chunking with overlap; metadata filters (product, jurisdiction, date); same embedding model for index and query; citations to clause IDs.</li>
+<li><strong>Evaluation:</strong> golden Q&amp;A set; RAGAS faithfulness (must be near 1 — wrong coverage statements are costly), context precision/recall, answer correctness; human review sample.</li>
+<li><strong>Security/privacy:</strong> row-level access control, PII scrubbing before indexing, audit logs, on-prem or private vector store.</li>
+<li><strong>Latency/cost:</strong> semantic caching, parallel retrieval, escalate to a human or Agentic path when confidence is below the threshold.</li>
+</ul></div></details>
+
+<details class="collapsible"><summary>P8 [3] Your RAG bot answers "Guido van Rossum" for "Who invented Python?" but RAGAS reports faithfulness 0. Explain, and say what the real problem is.</summary>
+<div class="answer">
+<p>The retrieved context did not contain the answer (wrong or irrelevant chunks), so the LLM answered from its own pre-training. The answer is <em>correct</em> but <em>not grounded</em> in the context, and RAGAS defines hallucination relative to the retrieved context — hence faithfulness 0. The real defect is in <strong>retrieval</strong> (embedding, chunking, data cleaning, or missing document), shown by low context precision/recall. Fix retrieval; don't tune the generator.</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>If the question says…</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td><strong>"Which RAG for this task and why?"</strong></td><td>Name the variant → one sentence tying the <em>task property</em> (single passage / relationships / multi-source reasoning) to the variant's mechanism → one concrete example query. Mention cost/latency if the task is simple.</td></tr>
+<tr><td><strong>"Explain the RAG architecture"</strong></td><td>Indexing: load → chunk → embed → store. Query: embed (same model) → retrieve top-K → augment prompt → generate. Add why: grounding, freshness, citations, no fine-tuning.</td></tr>
+<tr><td><strong>"Compare Naïve, Graph, Agentic"</strong></td><td>A 4-row table: retrieval method · reasoning depth · cost/latency · best for; end with "start Naïve → Graph for relations → Agentic if needed".</td></tr>
+<tr><td><strong>"Compute confidence / decide"</strong></td><td>Formula → substitution → value to 4 decimals → compare with the threshold → decision sentence.</td></tr>
+<tr><td><strong>"How does Graph RAG improve…"</strong></td><td>Entities + relations → traversal / multi-hop → connected context + explainable path → fewer missed links.</td></tr>
+<tr><td><strong>"Evaluate a RAG system"</strong></td><td>Retrieval metrics (P/R@k, context precision/recall) + generation metrics (faithfulness, answer relevancy, correctness) + human review on a golden dataset.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="memorise">
+  <span class="k">Formulas</span>
+  $$ \text{Confidence}=\frac1K\sum_{i=1}^{K}s_i \qquad \cos(q,d)=\frac{q\cdot d}{\lVert q\rVert\lVert d\rVert} \qquad \text{Faithfulness}=\frac{\text{supported claims}}{\text{claims}} $$
+  $$ \text{Ctx precision}=\frac{\text{relevant chunks}}{\text{retrieved chunks}} \qquad \text{Ctx recall}=\frac{\text{gold facts in context}}{\text{gold facts}} \qquad \#\text{chunks}=\Big\lceil\frac{N-C}{C-O}\Big\rceil+1 $$
+</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Fact</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Naïve = Vector = basic RAG</td><td>chunk → embed → vector DB → cosine top-K → generate</td></tr>
+<tr><td>Graph RAG</td><td>KG (nodes, edges, triples), Neo4j + Cypher, multi-hop, communities, local vs global query</td></tr>
+<tr><td>Agentic RAG</td><td>decompose · iterate · tools · self-correct; memory + planner; LangGraph/CrewAI/AutoGen</td></tr>
+<tr><td>Rule of thumb</td><td>Naïve first → Graph for relations → Agentic if nothing works</td></tr>
+<tr><td>Same model?</td><td>Same embedding model for index and query</td></tr>
+<tr><td>Hallucination in RAG</td><td>measured against retrieved context (faithfulness)</td></tr>
+<tr><td>Not required</td><td>research slides (GraphRAG, CRAG, LightRAG, HippoRAG)</td></tr>
+</tbody></table></div>
+
+<h2 id="flash">Self-check</h2>
+<details class="collapsible"><summary>1. Why can't you embed the whole document as one vector?</summary><div class="answer">The answer is one paragraph and the context window/cost is limited; one vector for a 1,000-page text blurs everything and retrieval cannot isolate the passage.</div></details>
+<details class="collapsible"><summary>2. What is the difference between Naïve and Graph RAG in what is stored?</summary><div class="answer">Naïve stores independent chunk vectors; Graph stores entities and relations (a knowledge graph) — often with vectors too — so traversal can follow links.</div></details>
+<details class="collapsible"><summary>3. When is Agentic RAG overkill?</summary><div class="answer">Simple single-hop lookups and strict latency/budget — extra LLM calls add cost and delay for no gain.</div></details>
+<details class="collapsible"><summary>4. Which RAGAS metric needs no ground truth?</summary><div class="answer">Faithfulness and answer relevancy (they compare the answer with the retrieved context / question).</div></details>
+<details class="collapsible"><summary>5. A confidence of 0.83 vs threshold 0.80 — decision?</summary><div class="answer">Above the threshold → answer directly with Naïve RAG.</div></details>
+
+<p style="margin-top:2rem"><strong>Next:</strong> <a href="ec2-q4-qa.html">Q4 · Question answering workbook →</a> · <a href="ec2-study-plan.html">EC2 study plan</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG519 Q3 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  /* chunk calculator */
+  function ck(){
+    var n=+$('ck-n').value,s=+$('ck-s').value,o=+$('ck-o').value,t;
+    if(!(s>0)||o>=s||n<=0){t='Need chunk size > overlap ≥ 0 and a positive length.';}
+    else{var step=s-o,c=n<=s?1:Math.ceil((n-s)/step)+1;t='Stride = '+s+' − '+o+' = '+step+' tokens.   Chunks = ⌈('+n+' − '+s+') / '+step+'⌉ + 1 = '+c+'.   Total tokens stored ≈ '+(c*s)+' (≈ '+((c*s/n)).toFixed(2)+'× the document).';}
+    $('ck-out').textContent=t;
+  }
+  ['ck-n','ck-s','ck-o'].forEach(function(x){$(x).addEventListener('input',ck);});ck();
+  /* cosine lab */
+  var DOCS=['Dr Rao supervises the PhD student Ravi Kumar at the cardiology lab.',
+    'Ravi Kumar built a model that predicts heart disease from ECG data.',
+    'The hospital in Pune uses the model built by Ravi Kumar for clinical screening.',
+    'Metformin is a drug used to treat type 2 diabetes.',
+    'Drug interactions between metformin and contrast dyes can harm the kidneys.',
+    'The cardiology lab publishes research papers on ECG analysis every year.'];
+  var STOP={the:1,a:1,an:1,is:1,are:1,of:1,in:1,on:1,at:1,by:1,to:1,for:1,that:1,and:1,from:1,what:1,who:1,which:1,between:1,can:1,across:1,every:1,uses:0};
+  function tok(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w&&!STOP[w];});}
+  function vec(ws){var v={};ws.forEach(function(w){v[w]=(v[w]||0)+1;});return v;}
+  function cos(a,b){var d=0,na=0,nb=0,k;for(k in a){na+=a[k]*a[k];if(b[k])d+=a[k]*b[k];}for(k in b)nb+=b[k]*b[k];return (na&&nb)?d/Math.sqrt(na*nb):0;}
+  $('cos-docs').textContent=DOCS.map(function(d,i){return 'D'+(i+1)+': '+d;}).join('\n');
+  var DV=DOCS.map(function(d){return vec(tok(d));});
+  function run(){
+    var q=vec(tok($('cos-q').value)),K=Math.max(1,Math.min(6,+$('cos-k').value||3)),T=+$('cos-t').value;
+    var sc=DV.map(function(v,i){return [i,cos(q,v)];}).sort(function(a,b){return b[1]-a[1];});
+    var top=sc.slice(0,K),conf=top.reduce(function(s,x){return s+x[1];},0)/K;
+    var t='Rank  Doc   cosine\n';
+    sc.forEach(function(x,i){t+=(i+1)+'.    D'+(x[0]+1)+'    '+x[1].toFixed(3)+'  '+'█'.repeat(Math.round(x[1]*30))+(i<K?'   ← top-'+K:'')+'\n';});
+    t+='\nConfidence = mean of top-'+K+' = '+top.map(function(x){return x[1].toFixed(3);}).join(' + ')+' / '+K+' = '+conf.toFixed(4)+'\n';
+    t+=conf>T?'Confidence '+conf.toFixed(3)+' > threshold '+T+'  →  answer directly with Naïve RAG.':'Confidence '+conf.toFixed(3)+' ≤ threshold '+T+'  →  invoke Agentic RAG for more retrieval / verification.';
+    $('cos-out').style.whiteSpace='pre';$('cos-out').textContent=t;
+  }
+  ['cos-q','cos-k','cos-t'].forEach(function(x){$(x).addEventListener('input',run);});
+  document.querySelectorAll('#lab-cos button[data-q]').forEach(function(b){b.addEventListener('click',function(){$('cos-q').value=b.dataset.q;run();});});
+  run();
+  /* decision helper */
+  function pick(){
+    var rel=$('pk-rel').checked,multi=$('pk-multi').checked,iter=$('pk-iter').checked,lat=$('pk-lat').checked,simple=$('pk-simple').checked,t;
+    if(multi||iter){t='AGENTIC RAG — the task needs planning, several sources/tools or self-correction. '+(lat?'Warning: a strict latency/cost limit conflicts with multi-step agents; consider a Naïve/Graph first pass and escalate to the agent only when confidence is low.':'Expect higher cost and variable latency.')+(rel?' Let the agent use a graph store as one of its tools.':'');}
+    else if(rel){t='GRAPH RAG — answers depend on relationships/multi-hop paths. '+(lat?'Pre-compute the graph and community summaries; query-time traversal is moderate.':'Budget for the graph-construction cost and quality checks.');}
+    else if(simple||lat||(!rel&&!multi&&!iter)){t='NAÏVE (VECTOR) RAG — simple single-hop lookup. Cheapest and fastest; add hybrid BM25+dense and a reranker if accuracy matters.';}
+    $('pk-out').textContent=t;
+  }
+  document.querySelectorAll('#lab-pick input').forEach(function(x){x.addEventListener('change',pick);});pick();
+  /* ragas */
+  function rg(){
+    var n=+$('rg-n').value,r=+$('rg-r').value,g=+$('rg-g').value,f=+$('rg-f').value,c=+$('rg-c').value,s=+$('rg-s').value;
+    function d(a,b){return b>0?(a/b).toFixed(3):'n/a';}
+    $('rg-out').style.whiteSpace='pre';
+    $('rg-out').textContent='Context precision = '+r+'/'+n+' = '+d(r,n)+'\nContext recall    = '+f+'/'+g+' = '+d(f,g)+'\nFaithfulness      = '+s+'/'+c+' = '+d(s,c)+'   (hallucination w.r.t. context = '+(c>0?(1-s/c).toFixed(3):'n/a')+')';
+  }
+  ['rg-n','rg-r','rg-g','rg-f','rg-c','rg-s'].forEach(function(x){$(x).addEventListener('input',rg);});rg();
+  /* scroll spy */
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
