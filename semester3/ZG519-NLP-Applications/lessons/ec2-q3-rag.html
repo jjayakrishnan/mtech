@@ -328,6 +328,25 @@
   <p>\( \cos(q,d_1)=\dfrac{1\cdot2+2\cdot1+0}{\sqrt5\,\sqrt5}=\dfrac45=0.80 \); \( \cos(q,d_2)=\dfrac{0+2+0}{\sqrt5\,\sqrt{10}}=\dfrac{2}{\sqrt{50}}\approx0.283 \). Rank: \( d_1 \) first. With \( K=1 \) only \( d_1 \) goes to the LLM.</p>
 </div>
 
+<div class="card">
+  <h4><span class="k">What she said on 20 Dec about this part</span>Confirmed from the recording</h4>
+  <p>Naïve RAG steps to know: chunking (<strong>fixed size, overlap</strong>), retrieval (<strong>dense, sparse, and hybrid with reciprocal rank fusion</strong>), append the chunks to the query, send to the LLM so the answer is grounded. <strong>The same embedding model must index the data and embed the query.</strong> She said there are <strong>no mathematical problems on RAG implementation apart from the evaluation</strong>, so the RRF sum below is practice for the concept, not a predicted question.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked example — hybrid retrieval with RRF</span><span class="pill">my addition</span> dense and sparse disagree</h4>
+  <p>A query goes to both retrievers. <strong>Dense</strong> ranking: A, B, C, D. <strong>Sparse (BM25)</strong> ranking: B, D, A, E. RRF with \( k = 60 \): \( \text{RRF}(d) = \sum_r \dfrac{1}{60 + \text{rank}_r(d)} \). A document missing from one list simply adds nothing from that list.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Doc</th><th>Dense rank</th><th>Sparse rank</th><th>Working</th><th>RRF score</th></tr></thead>
+<tbody>
+<tr class="now"><td>B</td><td>2</td><td>1</td><td>\( \frac{1}{62}+\frac{1}{61} = 0.016129+0.016393 \)</td><td><strong>0.032522</strong></td></tr>
+<tr><td>A</td><td>1</td><td>3</td><td>\( \frac{1}{61}+\frac{1}{63} = 0.016393+0.015873 \)</td><td>0.032266</td></tr>
+<tr><td>D</td><td>4</td><td>2</td><td>\( \frac{1}{64}+\frac{1}{62} = 0.015625+0.016129 \)</td><td>0.031754</td></tr>
+<tr><td>C</td><td>3</td><td>—</td><td>\( \frac{1}{63} \)</td><td>0.015873</td></tr>
+<tr><td>E</td><td>—</td><td>4</td><td>\( \frac{1}{64} \)</td><td>0.015625</td></tr>
+</tbody></table></div>
+  <p><strong>Fused order: B, A, D, C, E.</strong> B wins even though dense ranked it second, because <strong>both</strong> retrievers liked it. Documents that only one retriever found (C, E) drop to the bottom. RRF uses ranks only, so the dense and sparse scores never need to be put on the same scale. Take the top-K of this list as the chunks to send to the LLM.</p>
+</div>
+
 <div class="lab" id="lab-cos">
   <span class="k">Lab · retrieval confidence (bag-of-words toy)</span>
   <p style="font-size:0.85rem;margin:0.2rem 0">Six tiny documents (my own, for practice). Similarity here is plain word-count cosine — not a real embedding — but the <strong>confidence rule below is exactly the one in the Makeup paper</strong>.</p>
@@ -449,6 +468,53 @@
   </ul>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Worked example — "show the pipeline diagrammatically"</span>Graph RAG and Agentic RAG, as you would draw them in the exam</h4>
+  <p>She said you can draw the pipeline for naïve, graph and agentic RAG. The naïve diagram is in section 2. Copy the other two, label each box, and add a one-line role under it.</p>
+  <p><strong>Graph RAG</strong></p>
+<div class="diagram">INDEX (offline)                                    QUERY (online)
+documents ─► LLM extracts entities    query ─► extract entities / Cypher
+             and relations              │
+                  │                     ▼
+          knowledge graph     ─────► graph traversal (k hops)
+        (Neo4j: nodes + edges;         │              + optional vector search
+         vectors or strings)           ▼
+                                  related facts + relationships
+                                       │
+                         query + graph context ─► LLM ─► grounded answer</div>
+  <p><strong>Agentic RAG</strong></p>
+<div class="diagram">query ─► agent rewrites / cleans query
+          │
+          ▼
+   do I need retrieval at all? ──── no ───► LLM answers directly
+          │ yes
+          ▼
+   choose source: vector DB │ graph │ API │ code tool │ web
+          │
+          ▼
+   retrieve ─► is the context sufficient? ─── no ─► refine query, loop (max N steps)
+                      │ yes
+                      ▼
+            generate answer ─► check (LLM or human thumbs up/down)
+                      │ good                 │ bad ─► iterate again (within the cap)
+                      ▼
+                 final answer</div>
+  <p><strong>Marking pattern:</strong> one mark for the correct boxes in order, one for the decision points (agentic) or graph traversal (graph), one for saying what differs from naïve RAG. Always mark the <strong>loop cap</strong> on the agentic diagram.</p>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Worked example — real-world case study with the cost point</span>She said "mostly a real-world case study will be given"</h4>
+  <p><strong>Case.</strong> A bank wants an internal assistant for staff. Three kinds of question: (a) "What is the processing fee on a home loan?" (b) "Which companies linked to this borrower's director have defaulted in the last two years?" (c) "Prepare a comparison of our three loan products and compute the average interest paid over 10 years."</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Question</th><th>Best fit</th><th>Why (tie to the case)</th><th>Cost note</th></tr></thead>
+<tbody>
+<tr><td>(a) one fact in one document</td><td><strong>Naïve RAG</strong></td><td>Single lookup; one retrieval and one LLM call is enough</td><td>Cheapest and fastest</td></tr>
+<tr><td>(b) entities linked by relations, multi-hop</td><td><strong>Graph RAG</strong></td><td>Director → company → default is a path in a graph; flat chunk similarity cannot follow it</td><td>Graph building and maintenance cost, justified by the finance domain</td></tr>
+<tr><td>(c) several sources, a calculation, a synthesis</td><td><strong>Agentic RAG</strong></td><td>Needs decomposition, a calculator tool, and a self-check before answering</td><td>Many LLM calls, so highest cost and latency; only if the value of the report justifies it</td></tr>
+</tbody></table></div>
+  <p><strong>Close the answer with ROI.</strong> Route by question type: most traffic is type (a) and stays on the cheap path, while the agentic route is reserved for the rare complex reports. <span class="pill">illustrative</span> If one naïve call costs about 1,500 tokens and an agentic run takes 4 loops of about 2,000 tokens each (8,000), the agentic path costs more than five times as much per question, so using it for everything would not be worth it. Cap the loops, and evaluate each route with RAGAS (faithfulness first, because a bank cannot afford ungrounded answers).</p>
+</div>
+
 <h2 id="multi">6 · Multimodal RAG (slides 29–36, briefly)</h2>
 <p>When knowledge is in <strong>images, PDF charts/tables, video, audio</strong>, text-only RAG is blind. <strong>Multimodal RAG</strong> embeds every modality into <strong>one shared vector space</strong> (an image of a dog lands near the word "dog") using models like <strong>CLIP / SigLIP</strong>; a vector DB (Milvus, Pinecone, Weaviate, Qdrant) stores them; hybrid or cross-modal retrieval fetches text, images, or tables; a multimodal LLM (GPT-4o, Gemini) writes the answer. Pipeline: <em>ingest → modality-specific encoding (CLIP, OCR, ASR, VLM) → unified store → hybrid retrieval → context fusion + LLM.</em> It enables "any-to-any" search (text finds images, image finds text). Class tip: for PDFs with tables, vision models keep the relations that text extraction loses; Graph RAG also helps there.</p>
 
@@ -478,6 +544,27 @@
   </ul>
   <p>Diagnosis: <em>retrieval brings noise and misses a fact</em>, and the LLM filled the gap itself. Remedies: re-rank/filter (precision), improve chunking or raise K (recall), tighten the prompt to "answer only from context" (faithfulness).</p>
 </div>
+<div class="card green">
+  <h4><span class="k">Worked example — all five RAGAS measures on one query</span>Her Tesla over-the-air (OTA) update example, extended</h4>
+  <p><strong>Question:</strong> "Does Tesla support over-the-air updates, and what do they deliver?" <strong>Retrieved (K = 4):</strong> c1 "Tesla vehicles support OTA software updates." c2 "OTA updates can add features and fix bugs." c3 "Tesla was founded in 2003." c4 "The Model Y has a panoramic roof." <strong>Ground-truth answer has 4 facts:</strong> supports OTA; adds features; fixes bugs; can improve efficiency.</p>
+  <p><strong>Generated answer (5 claims):</strong> (1) Tesla supports OTA updates. (2) They add features. (3) They fix bugs. (4) The updates are always free. (5) Tesla was founded in 2003.</p>
+  <p><strong>Step 1 — context precision</strong> (retrieval quality, uses relevance labels): c1 and c2 are relevant, c3 and c4 are not, so \( 2/4 = \mathbf{0.50} \). Her wording: "4 retrieved, only 2 relevant, then the precision is 2 by 4".</p>
+  <p><strong>Step 2 — context recall</strong> (needs the ground truth): the chunks contain facts 1, 2 and 3 but nothing about efficiency, so \( 3/4 = \mathbf{0.75} \).</p>
+  <p><strong>Step 3 — faithfulness</strong> (generation, checked against the retrieved chunks only): claims 1, 2, 3 are in c1 and c2. Claim 5 is in c3, so it counts as <strong>supported</strong> even though it is irrelevant. Claim 4 is in no chunk. So \( 4/5 = \mathbf{0.80} \), and hallucination \( = 1 - 0.80 = 0.20 \) (\( = 1/5 \) unsupported).</p>
+  <p><strong>Step 4 — answer relevancy</strong> (question versus answer only, no context): the judge turns the answer back into questions and compares them with the original. <span class="pill">illustrative</span> Three regenerated questions with cosine similarities 0.93, 0.90 and 0.45 (the last because of the off-topic claims) average \( (0.93+0.90+0.45)/3 = \mathbf{0.76} \). Retrieved chunks play no part here, which is her point: "the RAG is not compared in answer relevancy".</p>
+  <p><strong>Step 5 — answer correctness</strong> (needs the ground truth): three of the four true facts are stated, and claim 4 is not in the truth, so correctness is partial; the fact about efficiency is missing.</p>
+  <p><strong>Diagnosis:</strong> retrieval is noisy (precision 0.5) and incomplete (recall 0.75). Faithfulness looks good (0.80) <em>only because</em> the irrelevant founding-year claim is grounded in an irrelevant chunk. Faithfulness cannot tell you the chunks were useful, which is why her second measure was needed.</p>
+  <p><strong>Four situations in one table</strong> (the pattern she walked through):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Situation</th><th>Faithfulness</th><th>Context precision / recall</th><th>Answer relevancy</th><th>What is wrong</th></tr></thead>
+<tbody>
+<tr><td>"Who invented Python?" retrieves an unrelated chunk, the LLM answers correctly from memory</td><td><strong>0</strong> (hallucination 100%)</td><td>low / low</td><td>high</td><td>Retrieval. The answer is right but not grounded</td></tr>
+<tr><td>Good chunks retrieved, the LLM ignores them and invents details</td><td>low</td><td>high / high</td><td>high</td><td>Generation: tighten the prompt to "answer only from the context"</td></tr>
+<tr><td>Chunks miss a needed fact, the LLM stays inside them</td><td>high</td><td>high / <strong>low</strong></td><td>medium</td><td>Retrieval coverage: chunking, K, hybrid search</td></tr>
+<tr><td>Good chunks, grounded and on-topic answer</td><td>high</td><td>high / high</td><td>high</td><td>Nothing; this is the target</td></tr>
+</tbody></table></div>
+</div>
+
 <div class="lab" id="lab-ragas">
   <span class="k">Calculator · RAGAS-style ratios</span>
   <label>Chunks retrieved <input type="number" id="rg-n" value="5" style="width:4rem"> relevant <input type="number" id="rg-r" value="2" style="width:4rem"></label>
