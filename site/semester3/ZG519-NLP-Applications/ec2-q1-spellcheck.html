@@ -364,6 +364,53 @@ $$ D[i][j] = \min\begin{cases} D[i-1][j] + 1 & \text{(delete)}\\ D[i][j-1] + 1 &
   <p><strong>For:</strong> no training data, no GPU, minimal memory, very fast, private (runs locally). <strong>Against:</strong> can only <em>suggest</em> — with several candidates at the same edit distance it cannot rank them; blind to real-word errors; misses new/domain words unless you extend the dictionary. That ranking gap is exactly what the statistical method fixes.</p>
 </div>
 
+<div class="card">
+  <h4><span class="k">What she said on 20 Dec about this section</span>Confirmed from the recording</h4>
+  <p>She called edit distance, prefix trees, Soundex and BK trees "<em>primarily dictionary-based techniques</em>" and asked for the <strong>error categories, the techniques and the four edit operations with examples</strong> as conceptual questions. The <strong>mathematical problem she announced is the noisy channel</strong> (section 3). A dictionary-tool sum is not promised, but the Makeup paper did ask for a trie, and a small edit-distance table is the one calculation that can appear here, so the example below practises all four tools once, with every step shown.</p>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Worked example — all four dictionary tools on one typo</span><em>wiht</em> typed, the intended word is <em>with</em></h4>
+  <p><strong>Dictionary:</strong> with, wit, wilt, wish, white, wait, width.</p>
+  <p><strong>Step 1 — is it a non-word?</strong> Look <em>wiht</em> up. It is not in the dictionary, so it is a <strong>non-word error</strong>. (If it were in the list we could not tell it was wrong without context.)</p>
+  <p><strong>Step 2 — Damerau-Levenshtein table for <em>wiht → with</em>.</strong> Rows are the prefixes of the typed word, columns the prefixes of <em>with</em>. Fill each cell with the minimum of: left + 1 (insert), up + 1 (delete), diagonal + 0 if the letters match else + 1, and \( D[i-2][j-2]+1 \) when the last two letters are swapped.</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>∅</th><th>w</th><th>i</th><th>t</th><th>h</th></tr></thead>
+<tbody>
+<tr><td><strong>∅</strong></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><td><strong>w</strong></td><td>1</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><td><strong>i</strong></td><td>2</td><td>1</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td><strong>h</strong></td><td>3</td><td>2</td><td>1</td><td>1</td><td>1</td></tr>
+<tr class="now"><td><strong>t</strong></td><td>4</td><td>3</td><td>2</td><td>1</td><td><strong>1</strong></td></tr>
+</tbody></table></div>
+  <ul>
+    <li>Diagonal cells <em>w/w</em> and <em>i/i</em> match, so they stay 0.</li>
+    <li>Last cell: the typed ending is <em>ht</em> and the target ending is <em>th</em>, a swap. So \( D[4][4] = D[2][2] + 1 = 0 + 1 = \mathbf{1} \), one transposition. With plain Levenshtein (no swap) the answer would be 2.</li>
+  </ul>
+  <p><strong>Step 3 — candidates within distance 1.</strong> Compute the distance to each dictionary word: <em>with</em> 1 (transposition), <em>wit</em> 1 (delete <em>h</em>), <em>wilt</em> 1 (substitute <em>h → l</em>); <em>wish, white, wait, width</em> are 2 and are dropped. Three candidates remain, and the dictionary alone <strong>cannot rank them</strong>. That is exactly why section 3 adds probabilities.</p>
+  <p><strong>Step 4 — Soundex (phonetic).</strong> <em>wiht</em>: keep W, drop the vowel <em>i</em>, <em>h</em> is dropped, <em>t</em> → 3, giving W3 → pad to <strong>W300</strong>. <em>with</em>: W, <em>i</em> dropped, <em>t</em> → 3, <em>h</em> dropped → <strong>W300</strong>. Same code, so they sound alike. <em>wish</em>: W, <em>s</em> → 2 → <strong>W200</strong>, a different code, so it is not a phonetic match.</p>
+  <p><strong>Step 5 — BK-tree fuzzy search.</strong> Use Levenshtein distance (a true metric). Insert in this order: hello, help, held, hero, hell, halo. Each word hangs from its parent on an edge labelled with its distance to the parent.</p>
+<div class="diagram">hello
+├─1─ hell
+└─2─ help
+      ├─1─ held
+      └─2─ hero
+            └─2─ halo</div>
+  <p>Query: <strong>herd</strong>, tolerance \( k = 1 \). At every node compute \( d \) = distance(query, node). Keep the node if \( d \le 1 \). Only follow child edges labelled between \( d-k \) and \( d+k \) (triangle inequality).</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Visit</th><th>\( d \) to <em>herd</em></th><th>Match?</th><th>Edges to follow ( \( d\pm 1 \) )</th></tr></thead>
+<tbody>
+<tr><td>hello</td><td>3</td><td>no</td><td>2, 3, 4 → follow <em>help</em> (edge 2); <strong>skip <em>hell</em></strong> (edge 1)</td></tr>
+<tr><td>help</td><td>2</td><td>no</td><td>1, 2, 3 → follow <em>held</em> and <em>hero</em></td></tr>
+<tr><td>held</td><td>1</td><td><strong>yes</strong></td><td>no children</td></tr>
+<tr><td>hero</td><td>1</td><td><strong>yes</strong></td><td>0, 1, 2 → follow <em>halo</em> (edge 2)</td></tr>
+<tr><td>halo</td><td>3</td><td>no</td><td>no children</td></tr>
+</tbody></table></div>
+  <p>Result: <strong>held, hero</strong>. We computed 5 distances instead of 6, and the saving grows with dictionary size. <em>hell</em> was never touched because its edge label (1) was outside \( [2,4] \).</p>
+  <p><strong>Step 6 — trie.</strong> Autocomplete and exact lookup are \( O(k) \) for a word of length \( k \). Typing <code>wi</code> walks root → w → i, then lists <em>wilt, wish, wit, with, width, white</em>. A wrong early letter (<em>eiht</em>) breaks the path, which is why a trie needs the edit-distance step on top.</p>
+  <p><strong>One-line exam answer:</strong> "Edit distance generates the candidates, Soundex catches sound-alikes, a trie gives fast prefix lookup, a BK-tree prunes the fuzzy search; none of them can rank candidates, so we add the noisy channel."</p>
+</div>
+
 <!-- ===================== 3. NOISY CHANNEL ===================== -->
 <h2 id="noisy">3 · The noisy-channel model (slides 7, 13–20) — the heart of Q1</h2>
 <div class="analogy">
@@ -444,6 +491,46 @@ $$ \hat{w} = \arg\max_{w \in V} P(w \mid x) = \arg\max_{w\in V} \frac{P(x \mid w
 <tr><td>thwe</td><td>ew|we</td><td>0.000003</td><td>0.00000004</td><td>0.0001</td></tr>
 </tbody></table></div>
   <p><strong>Winner: <em>the</em></strong>, because its huge prior (0.02) outweighs its tiny error probability. <span class="pill">check</span> If you multiply the rounded inputs printed on the slide you get 140 and 85.5, not 144 and 90 — the slide used unrounded values. The ranking is identical, so don't worry about the small mismatch.</p>
+</div>
+
+<div class="card">
+  <h4><span class="k">What she said on 20 Dec about this section</span>Confirmed from the recording</h4>
+  <ul>
+    <li>"<em>You can expect a simple problem on noisy channel.</em>" It will be "<em>one or two words with simple probability</em>", "<em>not computationally heavy</em>".</li>
+    <li>Either the <strong>counts</strong> are given, or the probabilities \( P(w) \) and \( P(x\mid w) \) are given directly, and you compute the posterior for the candidates. The likelihood data comes from a labelled (typo, correct) corpus, the prior from any English corpus.</li>
+    <li>She said smoothing depends on the problem: "<em>if at all anything is 0, add 1 and divide by the vocabulary</em>". Only use it when a zero appears.</li>
+    <li>Rank by likelihood × prior and take the highest; then the caveat that <strong>context is missing</strong> (<em>across</em> vs <em>actress</em>).</li>
+  </ul>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Worked example — counts given, with a zero (exam style)</span>Typed <em>thier</em></h4>
+  <p><strong>Given.</strong> Corpus size \( N = 2{,}000{,}000 \) words. Alphabet size \( |A| = 26 \). Candidates and data:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Candidate \( w \)</th><th>count\( (w) \) in corpus</th><th>Error needed to get <em>thier</em></th><th>Times that error was seen</th><th>Times the letter(s) occurred</th></tr></thead>
+<tbody>
+<tr><td>their</td><td>60,000</td><td>transposition: <em>ei</em> typed as <em>ie</em></td><td>20</td><td>50,000</td></tr>
+<tr><td>thief</td><td>300</td><td>substitution: <em>f</em> typed as <em>r</em></td><td>0</td><td>30,000</td></tr>
+<tr><td>tier</td><td>900</td><td>insertion: extra <em>h</em> after <em>t</em></td><td>5</td><td>80,000</td></tr>
+</tbody></table></div>
+  <p><strong>Step 1 — write the goal (Bayes).</strong></p>
+  $$ \hat{w} = \arg\max_w P(w\mid x) = \arg\max_w \frac{P(x\mid w)P(w)}{P(x)} = \arg\max_w P(x\mid w)\,P(w) $$
+  <p>\( P(x) \) is the same for all three candidates (same typed word), so it cancels.</p>
+  <p><strong>Step 2 — priors</strong> \( P(w) = \text{count}(w)/N \): their \( 60{,}000/2{,}000{,}000 = 0.03 \); thief \( 300/2{,}000{,}000 = 0.00015 \); tier \( 900/2{,}000{,}000 = 0.00045 \).</p>
+  <p><strong>Step 3 — likelihoods, with add-1 smoothing.</strong> <em>thief</em> has a zero count, which would make its whole product 0. So add 1 to every numerator and 26 to every denominator, for all candidates, to stay consistent:</p>
+  $$ P(x\mid w) = \frac{\text{error count} + 1}{\text{letter count} + 26} $$
+  <p>their: \( 21/50{,}026 = 4.198\times10^{-4} \); thief: \( 1/30{,}026 = 3.330\times10^{-5} \); tier: \( 6/80{,}026 = 7.498\times10^{-5} \).</p>
+  <p><strong>Step 4 — multiply.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Candidate</th><th>\( P(x\mid w) \)</th><th>\( P(w) \)</th><th>Score \( P(x\mid w)P(w) \)</th><th>Normalised posterior</th></tr></thead>
+<tbody>
+<tr class="now"><td>their</td><td>\( 4.198\times10^{-4} \)</td><td>0.03</td><td>\( 1.259\times10^{-5} \)</td><td><strong>99.69%</strong></td></tr>
+<tr><td>tier</td><td>\( 7.498\times10^{-5} \)</td><td>0.00045</td><td>\( 3.374\times10^{-8} \)</td><td>0.27%</td></tr>
+<tr><td>thief</td><td>\( 3.330\times10^{-5} \)</td><td>0.00015</td><td>\( 5.00\times10^{-9} \)</td><td>0.04%</td></tr>
+</tbody></table></div>
+  <p><strong>Step 5 — answer in a sentence.</strong> The correction is <strong><em>their</em></strong>: it has the highest score. Normalised posterior = score ÷ sum of the scores (\( 1.259\times10^{-5} + 3.374\times10^{-8} + 5.00\times10^{-9} = 1.263\times10^{-5} \)); this treats the three candidates as the whole space, so it is a ranking aid, not the true \( P(w\mid x) \).</p>
+  <p><strong>Step 6 — the caveat that earns the last mark.</strong> The model never looked at the sentence. In "<em>I saw thier</em> …" the context may favour another word, so shortlist with the noisy channel and re-rank with bigrams (section 4).</p>
+  <p><strong>If the probabilities are given directly</strong> (the other variant she described), skip steps 2 and 3: multiply the two given numbers per candidate, rank, and state the winner.</p>
 </div>
 
 <div class="lab" id="lab-nc">
