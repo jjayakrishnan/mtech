@@ -259,6 +259,18 @@
 <p><strong>Context in assistants (slide 8):</strong> <em>coreference</em> — "Book a table at Il Fornaio at 7 with my mom" … "Also send <u>her</u> an email reminder" (<em>her</em> = mom); and <em>clarification questions</em> — "Chicago pizza" → "Did you mean pizza restaurants in Chicago or Chicago-style pizza?"</p>
 
 <!-- ============ 2 DIALOGUE ============ -->
+<div class="card">
+  <h4><span class="k">What she said on 20 Dec about this topic</span>Confirmed from the recording</h4>
+  <ul>
+    <li><strong>Know the difference between question answering and conversational AI</strong> and when to use which: QA is stateless, conversation is back-and-forth and stateful. QA can sit inside a conversational system.</li>
+    <li><strong>Types of conversation</strong> (answering a question, placing a request, confirming, and so on) decide the implementation strategy. Know the <strong>challenges</strong> and how to overcome them.</li>
+    <li><strong>The journey from rule-based to corpus-based</strong>, with the pros and cons of each (rule-based, IR-based, and so on). Know how each is implemented "in one or two lines".</li>
+    <li><strong>Three components: NLU, dialogue management, generation.</strong> NLU needs intent classification, named-entity recognition and coreference. "I cannot just blindly use an LLM for each and every part": greetings can use simple rules, and generation may use a small language model. Use hybrid designs.</li>
+    <li><strong>Evaluation:</strong> the RAGAS measures apply, plus <strong>tone, coherence, user satisfaction and slot error rate</strong>, which she related to answer relevancy.</li>
+    <li><strong>"5 marks on conversational AI": mostly conceptual</strong> — which architecture is suitable, why this method, how do you fix this problem. Maths only on evaluation. No code.</li>
+  </ul>
+</div>
+
 <h2 id="chars">2 · Conversation characteristics, dialogue acts and challenges (slides 9–10)</h2>
 <p>A dialogue is a <strong>sequence of turns</strong>: C1 (customer) "I need to travel in May." A1 "What day in May did you want to travel?" C2 "I need to be there for a meeting from the 12th to the 15th." A2 "And you're flying into what city?" C3 "Seattle."</p>
 <div class="table-scroll"><table>
@@ -344,6 +356,19 @@ pattern matching        HMM, POMDP policies, CRF/SVM NLU          encoder–deco
   <h4><span class="k">Worked example</span>"Book a flight to Pune tomorrow"</h4>
   <p><strong>NLU:</strong> intent = <code>book_flight</code>; slots: destination = Pune, date = tomorrow (→ resolved to a calendar date); source = <em>missing</em>. <strong>DM:</strong> state = {intent, dest ✔, date ✔, source ✘}; policy: <em>ask for the missing slot</em>. <strong>NLG:</strong> "Sure — which city are you flying from?" Next turn the user says "Delhi": NLU fills source; DM sees all slots full → calls the booking <strong>tool/API</strong>; NLG: "Booked Delhi → Pune tomorrow." Coreference: if the user then says "Cancel <u>it</u>", the system resolves <em>it</em> = that booking.</p>
 </div>
+<div class="card green">
+  <h4><span class="k">Worked example — one multi-turn dialogue through all three blocks</span>Hotel booking, with the state after every turn</h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Turn</th><th>User says</th><th>NLU output</th><th>State after the turn</th><th>DM action and handler</th><th>NLG reply</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>"I need a hotel in Pune for 2 nights from Friday."</td><td>intent = <code>book_hotel</code>; city = Pune, nights = 2, start = Friday (a request, <em>directive</em>)</td><td>city ✔ nights ✔ start ✔ guests ✘ area ✘</td><td>ask for the missing slot (the policy checks required slots; <strong>rules or a small model</strong>)</td><td>"How many guests?"</td></tr>
+<tr><td>2</td><td>"Two adults, and near the station."</td><td>guests = 2, area = near station (<em>constative</em>)</td><td>all slots ✔</td><td>call the hotel-search <strong>tool/API</strong></td><td>"I found 3 hotels. The Metro Inn is closest."</td></tr>
+<tr><td>3</td><td>"Does <em>it</em> have free breakfast?"</td><td>intent = <code>ask_amenity</code>; <strong>coreference:</strong> "it" → Metro Inn</td><td>selected = Metro Inn</td><td>look up the hotel description: <strong>RAG</strong> over the property documents</td><td>"Yes, breakfast is included."</td></tr>
+<tr><td>4</td><td>"Great, book it."</td><td>"Great" = <em>acknowledgment</em>; "book it" = <em>directive</em>; intent = <code>confirm_booking</code>, "it" → Metro Inn</td><td>ready to book</td><td>call the booking <strong>API</strong>, then report the result</td><td>"Booked: Metro Inn, 2 nights from Friday, 2 guests."</td></tr>
+</tbody></table></div>
+  <p><strong>What to point out in an answer:</strong> (1) the <strong>state</strong> (what is known and what is missing) is what lets the system ask only for the missing slot, which is what makes the dialogue <strong>stateful</strong>, unlike one-shot question answering; (2) <strong>coreference</strong> turns "it" into the hotel in turns 3 and 4; (3) different turns use <strong>different handlers</strong>, so no single LLM call is needed for each step. A greeting such as "Hello" would go to a rule, which costs nothing; (4) the dialogue acts matter: the acknowledgment in turn 4 is a social act, the directive triggers the tool.</p>
+</div>
+
 <p><strong>Production tips from the demos:</strong> (i) <strong>memory</strong> — an LLM without history cannot answer "What is my name?"; you keep a <em>history list</em>, append each turn and cap the number of turns/tokens (summarise older turns); (ii) <strong>structured output</strong> — ask the LLM to emit <strong>JSON</strong> (intent, from, to, date) so the tool receives an exact format even if the user wrote the date in any style; (iii) <strong>temperature = 0</strong> for booking-type, non-creative tasks (deterministic, repeatable); higher temperature for creative writing; (iv) a rule-based demo can miss "6 December" if its template doesn't cover that format — exactly why structured extraction helps.</p>
 
 <!-- ============ 5 LLM ============ -->
@@ -376,6 +401,20 @@ pattern matching        HMM, POMDP policies, CRF/SVM NLU          encoder–deco
 <tr><td>6 · Hybrid (LLM + rules/APIs)</td><td>LLM + dialogue manager + tools</td><td>Best of both; robust and natural</td><td>Complex to design; integration effort</td><td>Enterprise assistants, multistep workflows, copilots</td></tr>
 </tbody></table></div>
 
+<div class="card green">
+  <h4><span class="k">Worked example — "which architecture, why, and how do you fix this problem"</span>The question shape she said to expect</h4>
+  <p><strong>Case.</strong> A bank deploys an LLM-only chatbot. Staff report four problems. For each one give the cause, the fix, and the measure that would show the fix worked.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Problem seen</th><th>Cause</th><th>Fix</th><th>How you would measure it</th></tr></thead>
+<tbody>
+<tr><td>"Hello" and "thanks" cost the same as a hard question, and responses are slow</td><td>An LLM is used for every step, including trivial ones</td><td>A <strong>small model or rules route</strong> each message: greetings and menus to rules, policy questions to RAG, free-form reasoning to the LLM (hybrid)</td><td>Cost and latency per turn; share of traffic that avoids the LLM</td></tr>
+<tr><td>It quotes a loan fee that does not exist</td><td>The model answers from memory, not from the bank's documents</td><td><strong>RAG</strong> over the policy documents; tell the model to answer only from the context</td><td><strong>Faithfulness</strong> (hallucination = 1 − faithfulness) and answer relevancy</td></tr>
+<tr><td>After 3 turns it asks again for the account type the customer already gave</td><td>No dialogue state or memory; earlier turns fell out of the context</td><td><strong>Dialogue state tracking</strong> plus a memory store; summarise older turns</td><td><strong>Slot error rate</strong> and state-tracking accuracy</td></tr>
+<tr><td>It books the wrong transfer date, and some chats never finish</td><td>Slots extracted wrongly; no check before acting; no step limit</td><td>Slot validation and a <strong>confirmation turn</strong> before the action; a step cap; a human fallback</td><td><strong>Task success rate</strong>, plus user satisfaction and coherence</td></tr>
+</tbody></table></div>
+  <p><strong>Architecture choice in one sentence:</strong> a <strong>hybrid</strong> of rules (predictable, free), RAG (grounded answers), a slot-filling dialogue manager (stateful tasks) and an LLM (fluent language), because a bank needs predictable, auditable behaviour and low cost on simple turns. Ending with the <strong>ROI</strong> point (each added component must be worth its cost and latency) matches how she framed it.</p>
+</div>
+
 <!-- ============ 6 EVAL ============ -->
 <h2 id="evalc">6 · Evaluating conversational systems (slides 33–35) — the numerical part</h2>
 <p>Four families on slide 33: <strong>RAG metrics</strong> (faithfulness, answer relevancy, context precision/recall — see the <a href="ec2-q3-rag.html">RAG workbook</a>), <strong>LLM quality metrics</strong> (BLEU/ROUGE, BERTScore, perplexity and coherence, hallucination rate), <strong>conversational metrics</strong> (turn-level coherence, <strong>task success rate</strong>, user satisfaction/CSAT, dialogue-act accuracy) and <strong>human evaluation</strong> (Likert ratings, A/B tests). Tools: RAGAS, LangSmith, TruLens, Promptfoo (red-teaming, prompt regression), OpenAI Evals. The professor deferred BLEU/ROUGE/BERTScore details to MT/summarisation; the slide-34 numerics below are the examinable core.</p>
@@ -395,6 +434,25 @@ pattern matching        HMM, POMDP policies, CRF/SVM NLU          encoder–deco
   <li><strong>Task Success Rate (TSR)</strong> — end-to-end: \( \text{TSR}=\dfrac{\#\text{dialogues that achieved the user's goal}}{\#\text{dialogues}} \) (was the right ticket booked, the right meeting added?).</li>
   <li><strong>How SER and TSR complement each other</strong> (the Makeup answer): SER is <strong>utterance-level</strong> and diagnoses NLU/slot-filling; TSR is <strong>dialogue-level</strong> and measures whether the whole system (NLU + DM + backend + NLG) completed the user's goal. A system can have a good SER and still fail the task (wrong policy, backend error), or have a mediocre SER yet succeed if a later turn corrects the slot — so together they give a complete picture.</li>
 </ul>
+<div class="card green">
+  <h4><span class="k">Worked example — SER versus TSR on five dialogues</span>Why a good SER does not guarantee a good system</h4>
+  <p>Hotel bookings. Each dialogue has a number of reference slots; errors are counted as substitutions + deletions + insertions. Task success means the correct booking was made.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Dialogue</th><th>Reference slots</th><th>Slot errors</th><th>SER</th><th>Task success?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>5</td><td>1 (area deleted)</td><td>0.200</td><td>✘</td><td>Search ignored "near the station"</td></tr>
+<tr><td>D2</td><td>4</td><td>0</td><td>0.000</td><td>✔</td><td></td></tr>
+<tr><td>D3</td><td>6</td><td>1 (nights 2 → 3, substituted)</td><td>0.167</td><td>✘</td><td>Wrong length of stay booked</td></tr>
+<tr><td>D4</td><td>5</td><td>0</td><td>0.000</td><td>✘</td><td>Slots were perfect, but the booking API call failed</td></tr>
+<tr><td>D5</td><td>4</td><td>0</td><td>0.000</td><td>✔</td><td></td></tr>
+</tbody></table></div>
+  <ul>
+    <li><strong>Corpus-level SER</strong> \( = \dfrac{1+0+1+0+0}{5+4+6+5+4} = \dfrac{2}{24} = \mathbf{0.083} \) (total errors over total reference slots). The mean of the per-dialogue SERs is \( (0.200+0+0.167+0+0)/5 = 0.073 \); say which one you computed.</li>
+    <li><strong>TSR</strong> \( = \dfrac{2}{5} = \mathbf{0.40} \).</li>
+  </ul>
+  <p><strong>Reading it:</strong> only 8% of slots were wrong, which looks excellent, yet 60% of the dialogues failed. D1 and D3 are NLU failures that SER explains. <strong>D4 is not an NLU failure at all</strong>: SER is perfect but the task failed in the dialogue manager or backend. This is exactly how SER and TSR complement each other: SER is utterance-level and diagnoses NLU, TSR is dialogue-level and checks that the whole system reached the user's goal. She linked SER to <strong>answer relevancy</strong> for the same reason: both ask whether what the user asked for is what the system produced. Add <strong>tone, coherence and user satisfaction</strong> for the parts these numbers cannot see.</p>
+</div>
+
 <div class="lab" id="lab-ser">
   <span class="k">Calculator · Slot Error Rate</span>
   <p style="font-size:0.85rem;margin:0.2rem 0">One slot per line as <code>NAME=value</code>. Leave a slot out of the system box to model a deletion; add an extra one to model an insertion.</p>
