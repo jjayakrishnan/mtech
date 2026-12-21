@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG521 Module 6 — Embeddings, Vector Databases and Retrieval (Session 6) — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG521 · Conversational AI · Mid-Sem · Module 6 — Embeddings, Vector Databases and Retrieval (Session 6)</div>
+      <h1>Embeddings, ANN Indexes (HNSW, IVF, PQ), BM25 and RRF — the Exam Workbook</h1>
+      <div class="sub">Encoder models and the BERT embedding pipeline, contrastive training, cosine / L2 / dot product, why linear search is too slow, ANN indexing (HNSW, IVF, PQ) with the IVF numericals, TF-IDF and BM25 with the worked example, dense vs sparse, Reciprocal Rank Fusion, vector databases and the enterprise retrieval pipeline. Built from the Session 6 deck (28 slides), recordings 6 and 7, both EC-2 Q2s (RRF + IVF) and her sample Q4.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg521-midsem-plan.html">ZG521 mid-sem plan</a> → <strong>M6 Embeddings and retrieval</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#enc">1 · Encoders and the BERT pipeline</a>
+<a href="#lab-pool">&nbsp;&nbsp;Pooling lab</a>
+<a href="#contrast">2 · Contrastive training and 2026 models</a>
+<a href="#sim">3 · Similarity: cosine, L2, dot</a>
+<a href="#lab-sim">&nbsp;&nbsp;Similarity lab</a>
+<a href="#linear">4 · Why linear search is too slow</a>
+<a href="#ann">5 · ANN: HNSW, IVF, PQ</a>
+<a href="#lab-ivf">&nbsp;&nbsp;IVF calculator</a>
+<a href="#lab-ivf2">&nbsp;&nbsp;IVF toy search lab</a>
+<a href="#lab-pq">&nbsp;&nbsp;PQ and memory lab</a>
+<a href="#sparse">6 · TF-IDF and BM25</a>
+<a href="#lab-bm25">&nbsp;&nbsp;BM25 lab</a>
+<a href="#hybrid">7 · Dense + sparse and RRF</a>
+<a href="#lab-rrf">&nbsp;&nbsp;RRF lab</a>
+<a href="#vdb">8 · Vector databases and the pipeline</a>
+<h4>Exam practice</h4>
+<a href="#pp1">EC-2 Set 1 · Q2 (RRF + IVF)</a>
+<a href="#pp2">EC-2 Set 2 · Q2 (RRF + IVF)</a>
+<a href="#pp3">Sample Q4 (official)</a>
+<a href="#pp4">EC-3 bonus · IVF-PQ</a>
+<a href="#practice">Extra practice (14 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg521-midsem-plan.html">← ZG521 mid-sem plan</a>
+<a href="zg521-m5-memory.html">← M5 Memory</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>This is the <strong>most examined module of the whole course</strong>. <strong>Both EC-2 papers have a Q2 that is exactly "RRF scores and ranking" + "IVF average cluster size, vectors examined and % reduction"</strong>, and her sample paper repeats RRF in Q4. These are pure arithmetic: learn the two recipes below and you can take almost all 6 marks. The theory (BERT pipeline, contrastive loss, BM25, HNSW) matters for the one-line justification parts, and for scenario questions.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (recordings 6 and 7)</span></h4>
+  <ul>
+    <li><strong>Portion:</strong> "for your exam you have portions from <strong>Session 1 to Session 7</strong>." The paper structure and a <strong>sample paper with solutions</strong> were promised (she did not share old papers because the syllabus changed).</li>
+    <li><strong>Cosine similarity:</strong> "this is the formula… <strong>you can work on the numericals on this</strong>." Cosine ranges from −1 to +1; <strong>when you normalise the dot product you get cosine</strong>; dot product is unbounded; the metrics are cosine, dot and Euclidean (L2).</li>
+    <li><strong>The running example:</strong> AcmeBot, 10 million chunks of 768 dimensions. A linear scan costs <strong>n × d = 7.68 × 10⁹ operations ≈ 7.68 s per query</strong>; ANN gets milliseconds for 95–99% recall.</li>
+    <li><strong>IVF numerical:</strong> worked in class (3 clusters, nprobe = 1, query (5,5), Euclidean distance; the answer is v3, only 2 of 6 vectors scanned). nlist rule of thumb 4√n to 16√n; nprobe about 10 gives over 90% recall.</li>
+    <li><strong>PQ:</strong> she <strong>deliberately shrank</strong> product quantization ("we have limited the discussion", "just an overall vision"). The syllabus asks only for the idea: split the vector into M sub-vectors, replace each with a 1-byte ID, so 128-d float32 (512 B) becomes 4 B (128× smaller); most systems use <strong>IVF-PQ</strong>. Detailed PQ numericals exist but she only shares them on request; <strong>treat PQ as a short-answer topic</strong>.</li>
+    <li><strong>HNSW:</strong> layered graph searched greedily from the top layer down, about O(log n) hops vs O(N). Parameters: M (connections), ef_construction (100–200, default 200), ef_search (50–500; 50 fast, 500 near 99% recall).</li>
+    <li><strong>BM25:</strong> improves TF-IDF with <strong>TF saturation (k₁), length normalisation (b), and a probabilistic basis</strong>. Her pizza-slice analogy: the 10th slice adds almost no happiness. The BM25 worked example is on the slides (score 4.159).</li>
+    <li><strong>Hybrid and RRF:</strong> dense is great at meaning, sparse at exact codes (ERR-4521). Scores are on different scales (cosine in [−1, 1], BM25 in [0, ∞)), so <strong>fuse by rank with RRF</strong>, k = 60. Her analogy: two evaluators scoring out of 10 and out of 100.</li>
+    <li><strong>Vector databases:</strong> store the vector, the original text and metadata (category, date, author). FAISS = vectors only; Milvus, Qdrant, Weaviate, Elasticsearch, Pinecone = hybrid. Re-ranking is "discussed in Session 7".</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — The giant library, the shelf map and the two librarians</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>Finding one book among ten million</h4>
+  <ul>
+    <li><strong>An embedding is a "meaning address".</strong> Every sentence is turned into a list of numbers, like GPS coordinates for <em>meaning</em>. Sentences that mean the same ("reset my VPN token" and "regenerate your VPN passcode") get nearby addresses; "cafeteria menu for Friday" gets a far-away one. <strong>Cosine similarity</strong> asks "are these two arrows pointing the same way?" (1 = same direction, 0 = unrelated, −1 = opposite).</li>
+    <li><strong>The encoder reads the whole sentence at once</strong>, looking left <em>and</em> right, so "bank" in "river bank" and in "bank account" get different addresses.</li>
+    <li><strong>Checking every address is far too slow.</strong> Ten million books × 768 numbers each is 7.68 billion multiplications for <em>every</em> question. So we cheat politely:
+      <ul>
+        <li><strong>IVF = a shelf map.</strong> Sort all the books into 100 sections. For a question, find the 4 nearest sections and search only those. <em>10,000 books, 100 sections → 100 per section → look in 4 sections → only 400 books checked (96% less work).</em> The catch: the best book might sit in a neighbouring section you skipped. Search more sections (nprobe) and you miss less but go slower.</li>
+        <li><strong>HNSW = express lift, then stairs.</strong> Start on the top floor with a few big hops, then go down a floor and take smaller hops, until you reach the ground floor next to your target.</li>
+        <li><strong>PQ = shrinking the address.</strong> Cut each long address into 4 pieces and replace each piece by a one-byte nickname from a nickname book. A 512-byte address becomes 4 bytes.</li>
+      </ul></li>
+    <li><strong>Two librarians:</strong> the <strong>meaning librarian</strong> (dense) understands "vacation days ≈ annual leave" but may fumble the exact code <strong>ERR-4521</strong>; the <strong>word-matching librarian</strong> (BM25) finds the exact code but misses paraphrases. Ask <em>both</em>.</li>
+    <li><strong>Mixing their answers fairly (RRF).</strong> One librarian scores out of 10, the other out of 100, so you cannot add the marks. Instead use <strong>rank points</strong>: 1/(60 + rank). Being 1st in one list is worth 1/61, 2nd is worth 1/62. A book that <em>both</em> librarians put near the top collects two sets of points and wins. A book that only one librarian found gets just one set.</li>
+  </ul>
+</div>
+
+<h2 id="pattern">What the exam asks from this module</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Question</th><th>Recipe</th></tr></thead>
+<tbody>
+<tr><td><strong>EC-2 Set 1 Q2A [3]</strong> (k = 60), <strong>Set 2 Q2A [3]</strong> (k = 50)</td><td>RRF scores of three documents, the full ranking of six, and one reason RRF beats averaging scores / one advantage of RRF</td><td>\( \text{RRF}(d)=\sum 1/(k+\text{rank}) \); a missing rank adds 0; sort; reason: ranks are scale-free</td></tr>
+<tr><td><strong>EC-2 Set 1 Q2B [3]</strong> (10,000 / 100 / 4), <strong>Set 2 Q2B [3]</strong> (24,000 / 200 / 5)</td><td>Average vectors per cluster; vectors examined with nprobe clusters; % reduction; one pro and one con of IVF</td><td>\( n/\text{nlist} \); \( \text{nprobe}\times n/\text{nlist} \); \( 1-\text{examined}/n \)</td></tr>
+<tr><td><strong>Sample Q4 [5]</strong></td><td>Sparse vs dense with an example each; RRF scores to 4 d.p. and ranking; why add a cross-encoder reranker and why not over the whole index</td><td>Section 7 and the solved answer</td></tr>
+<tr><td>Scenario tails</td><td>Choose HNSW / IVF / IVF-PQ for a scale and memory budget; choose hybrid vs dense; interpret cosine / BM25 numbers</td><td>Section 5 table; section 7 table</td></tr>
+<tr><td>EC-3 only (post mid-sem)</td><td>IVF-PQ index sizing (nlist ≈ 4√n, m = d/8, bytes per code, compression)</td><td>Bonus solved in section "EC-3 bonus"</td></tr>
+</tbody></table></div>
+<div class="card memorise"><h4><span class="k">Memorise</span></h4>
+<p>\( \text{RRF}(d)=\sum_r \dfrac{1}{k+\text{rank}_r(d)} \) (k = 60 unless told; missing list = 0). IVF: average per cluster \( =n/\text{nlist} \); examined \( =\text{nprobe}\times n/\text{nlist} \); reduction \( =1-\dfrac{\text{examined}}{n} \). \( \cos(A,B)=\dfrac{A\cdot B}{\|A\|\|B\|} \). BM25 term \( =\text{IDF}\cdot\dfrac{f(k_1+1)}{f+k_1(1-b+b|D|/\text{avgdl})} \).</p></div>
+
+<!-- ============ 1 ============ -->
+<h2 id="enc">1 · Encoder models and the BERT embedding pipeline (slides 4–10)</h2>
+<ul>
+  <li><strong>Encoders</strong> attend to the <em>entire input at once</em> (bidirectional). Ideal for semantic representation, classification (sentiment, intent) and <strong>embeddings for similarity search</strong>. <strong>BERT (2018)</strong> trains by <strong>Masked Language Modelling</strong> (about 15% of tokens masked, predicted from both sides; not built to generate text). <strong>GPT (2018)</strong> trains autoregressively: each token predicted from the left only, so it generates.</li>
+  <li><strong>Why encoders for embeddings:</strong> every word sees context on both sides, so the vector is <strong>contextual</strong>: "bank" in "river bank" moves toward "water, shore"; in "bank account" toward "money, deposit". Polysemy is resolved.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>What happens (example: "machine learning is fascinating")</th></tr></thead>
+<tbody>
+<tr><td><strong>1 Tokenise</strong></td><td>Lower-case (uncased), add special tokens: <code>[CLS] machine learning is fascinating [SEP]</code> → IDs [101, 3698, 4083, 2003, 17160, 102] = <strong>6 tokens</strong>. [CLS] (position 0) later summarises the sentence; [SEP] ends a segment</td></tr>
+<tr><td><strong>2 Token embeddings</strong></td><td>Each ID indexes a learned table of <strong>30,522 × 768</strong> (= 23,440,896 values): one fixed (static) vector per token, no context yet</td></tr>
+<tr><td><strong>3 Positional embeddings</strong></td><td>Add a learned 768-d position vector element-wise: input = token + position (+ segment), then LayerNorm. Needed because "dog bites man" ≠ "man bites dog"</td></tr>
+<tr><td><strong>4 12 transformer layers</strong></td><td>Each layer: self-attention \( \text{softmax}(QK^\top/\sqrt{d_k})V \) with \( d_k=64 \), Add&amp;LayerNorm, feed-forward, Add&amp;LayerNorm. Lower layers learn surface features and POS, middle layers phrases and entities, upper layers semantic roles. Output: 6 contextual 768-d vectors</td></tr>
+<tr><td><strong>5 Pooling</strong></td><td>Turn 6 vectors into ONE sentence vector (table below)</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Pooling</th><th>Rule</th><th>Used by / best for</th></tr></thead>
+<tbody>
+<tr><td><strong>CLS</strong></td><td>\( v=h_{[CLS]} \)</td><td>Default in BERT, E5; classification, sentiment, NLI</td></tr>
+<tr><td><strong>Mean</strong></td><td>\( v=\frac{1}{n}\sum_i h_i \) per dimension, ignoring padding</td><td>Sentence-BERT, BGE; <strong>semantic similarity, search, RAG</strong></td></tr>
+<tr><td><strong>Max</strong></td><td>\( v_j=\max_i h_{ij} \)</td><td>Salient features; less common</td></tr>
+</tbody></table></div>
+<div class="lab" id="lab-pool">
+  <span class="k">Lab · pooling (one token vector per line)</span>
+  <label>Token vectors, first line = [CLS] <textarea id="pl-in" rows="5" cols="40">0.2, 0.6, 0.1
+0.1, 0.6, 0.3
+0.3, 0.8, 0.2
+0.5, 0.4, 0.9</textarea></label>
+  <label>Padding rows to ignore (last N rows) <input type="number" id="pl-pad" value="0" min="0" style="width:4rem"></label>
+  <div class="out" id="pl-out"></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="contrast">2 · Contrastive training and the 2026 models (slides 11–12)</h2>
+<ul>
+  <li><strong>Objective:</strong> place similar items <em>close</em> and push dissimilar items <em>apart</em>, using (anchor, positive, negatives). Positive: "How do I reset my VPN token?" ↔ "Steps to regenerate your VPN passcode". Negative: ↔ "Cafeteria menu for Friday".</li>
+  <li><strong>InfoNCE loss:</strong> \( \mathcal{L}=-\log\dfrac{\exp(\text{sim}(a,p)/\tau)}{\exp(\text{sim}(a,p)/\tau)+\sum_n \exp(\text{sim}(a,n)/\tau)} \) with temperature \( \tau \). It is a softmax over "which candidate is the true positive". <strong>Pros:</strong> paraphrases land together, scales with paired data, in-batch negatives are cheap, weak labels (Q–A, title–body) suffice. <strong>Cons:</strong> needs careful negative sampling, hard-negative mining is tricky, sensitive to batch size, compute-heavy. Models: SBERT, DPR, SimCSE, E5, GTE, BGE, Qwen3-Embedding.</li>
+  <li><strong>2026 models (Nov 2026 specs, not examined in detail):</strong> Qwen3-Embedding (open, 1,024–4,096 d), BGE-M3 (open, 1,024 d, dense + sparse + multi-vector), text-embedding-3-large (API, 3,072 d), Gemini embedding, Cohere embed-v4, Voyage. <strong>Selection guide:</strong> start with an open model (BGE-M3, Qwen3-Embedding-0.6B) for private data; move to an API when quality justifies cost; <em>validate on your own data, not just MTEB</em>.</li>
+</ul>
+
+<!-- ============ 3 ============ -->
+<h2 id="sim">3 · Similarity: cosine, L2 and dot product (slide 13)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Cosine similarity</th><th>Euclidean (L2) distance</th><th>Dot product</th></tr></thead>
+<tbody>
+<tr><td>Formula</td><td>\( \dfrac{A\cdot B}{\|A\|\|B\|} \)</td><td>\( \sqrt{\sum_i (A_i-B_i)^2} \)</td><td>\( A\cdot B=\sum_i A_iB_i \)</td></tr>
+<tr><td>Measures</td><td>Angle between vectors</td><td>Distance between points</td><td>Angle <em>and</em> magnitude</td></tr>
+<tr><td>Range</td><td>−1 to 1 (high = similar)</td><td>0 to ∞ (low = similar)</td><td>−∞ to ∞</td></tr>
+<tr><td>Magnitude</td><td>Ignored</td><td>Highly sensitive</td><td>Sensitive</td></tr>
+<tr><td>Best for</td><td>Text embeddings (topical match)</td><td>Magnitude-aware data</td><td>Normalised vectors (then = cosine)</td></tr>
+</tbody></table></div>
+<div class="card green"><h4><span class="k">Worked example (her board numerical)</span></h4>
+<p>Query \( q=(2,4) \), document \( v=(1,3) \). Dot = 2·1 + 4·3 = 14. \( \|q\|=\sqrt{20}=4.472 \), \( \|v\|=\sqrt{10}=3.162 \). Cosine = 14 / (4.472 × 3.162) = 14 / 14.142 = <strong>0.9899</strong> (almost the same direction). L2 = \( \sqrt{(2-1)^2+(4-3)^2}=\sqrt2=1.414 \).</p>
+<p><strong>Key fact:</strong> after L2-normalising every vector (length 1), <strong>dot product = cosine</strong>, and ranking by L2 distance gives the <em>same order</em> as ranking by cosine, because \( \|A-B\|^2=2-2\cos\theta \). That is why vector databases normalise once and use the fast dot product.</p></div>
+<div class="lab" id="lab-sim">
+  <span class="k">Lab · cosine, L2 and dot; normalise and compare rankings</span>
+  <label>Query vector <input type="text" id="sm-q" value="2, 4" style="width:12rem"></label>
+  <label>Documents, one per line <textarea id="sm-in" rows="4" cols="30">1, 3
+4, 1
+20, 40</textarea></label>
+  <div class="out" id="sm-out"></div>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="linear">4 · The computational challenge (slides 14–15)</h2>
+<p>AcmeBot has <strong>10 million chunks of 768 dimensions</strong>. A <strong>linear (brute-force, exhaustive) scan</strong> compares the query with every vector: \( n\times d=10^7\times768=7.68\times10^9 \) multiply-adds per query. At \( 10^9 \) ops/s on one core that is <strong>7.68 s per query</strong>; to serve 100 queries per second you would need about <strong>768 cores</strong>. <strong>Vector indexing</strong> organises vectors so a query checks only the most promising candidates: milliseconds instead of seconds, for a small recall loss (typically 95–99%), i.e. 100–1000× faster. <strong>ANN = approximate nearest neighbour</strong>: slightly less exact than k-NN, fast enough for real-time search, RAG and recommendation. Her analogy: a librarian who knows which shelf to check.</p>
+<div class="lab" id="lab-lin">
+  <span class="k">Lab · linear scan cost</span>
+  <label>Vectors n <input type="number" id="ln-n" value="10000000" style="width:9rem"></label>
+  <label>Dimension d <input type="number" id="ln-d" value="768" style="width:5rem"></label>
+  <label>Ops per second per core <input type="number" id="ln-r" value="1000000000" style="width:9rem"></label>
+  <label>Queries per second <input type="number" id="ln-q" value="100" style="width:5rem"></label>
+  <div class="out" id="ln-out"></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="ann">5 · ANN indexing: HNSW, IVF, PQ (slides 16–25)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>1 · Graph-based: <strong>HNSW</strong></th><th>2 · Partition-based: <strong>IVF</strong></th><th>3 · Compression-based: <strong>PQ</strong></th></tr></thead>
+<tbody>
+<tr><td>Idea</td><td>Navigable graph: nodes are vectors, edges join similar vectors; layered</td><td>Cluster vectors (k-means) into partitions; search only the relevant ones</td><td>Compress each vector to short codes; search in compressed space</td></tr>
+<tr><td>Pros</td><td>Excellent recall (&gt;95%); fast (~O(log n)); no training</td><td>Balanced; scalable; works with compression</td><td>32–128× less memory; billions of vectors</td></tr>
+<tr><td>Cons</td><td>High memory; slow build; deletes are hard</td><td>Needs training (k-means); sensitive to nprobe</td><td>Lower recall (~70–90%); needs training</td></tr>
+<tr><td>Choose when</td><td>Recall and latency matter, RAM is plentiful</td><td>Large scale, moderate memory, tunable recall</td><td>RAM is the bottleneck and 90–95% recall is acceptable (usually <strong>IVF-PQ</strong>)</td></tr>
+</tbody></table></div>
+<h3>HNSW (slides 19–22)</h3>
+<ul>
+  <li><strong>Hierarchical Navigable Small World:</strong> a layered graph. Search starts at the <strong>fixed entry point on the top layer</strong> (the slide figure says "random", but only node <em>levels</em> are random), moves greedily toward the query, drops to the next layer from the best node found, and repeats until <strong>Layer 0 (the ground floor)</strong> returns the closest point. About <strong>O(log n)</strong> hops vs O(N) for brute force (her check: log₂ 1000 ≈ 10).</li>
+  <li><strong>Parameters:</strong> <strong>M</strong> = connections per node (16–64; low = less memory and faster build but lower recall; default 16); <strong>ef_construction</strong> = candidates examined while building (100–200; default 200; higher = better index, slower build); <strong>ef_search</strong> = candidates examined per query (50–500; 50 fast about 90% recall, 100 balanced, 500 about 99% recall but slow; typical 100–200).</li>
+  <li><strong>Memory</strong> \( \approx n(4d+8M) \) bytes: 1M vectors × 768-d with M = 16 → 10⁶ × (3,072 + 128) = <strong>3.2 GB</strong>.</li>
+</ul>
+<h3>IVF: inverted file index (slides 23–25)</h3>
+<ul>
+  <li><strong>Build:</strong> (1) run k-means on a representative sample to get <strong>nlist</strong> centroids (Voronoi cells); (2) assign every vector to its nearest centroid (minimum Euclidean distance); (3) build the <strong>inverted lists</strong>: for each centroid store the IDs of its vectors.</li>
+  <li><strong>Search:</strong> compare the query with all <em>nlist</em> centroids → pick the <strong>nprobe</strong> nearest clusters → scan only their vectors → return top-K. <strong>Rule of thumb for nlist: 4√n to 16√n.</strong> nprobe ≈ 10 often gives &gt;90% recall.</li>
+  <li><strong>The accuracy trade-off:</strong> the true nearest neighbour may lie in an <em>adjacent</em> cluster; with nprobe = 1 it is never scanned. Raising nprobe: <strong>recall up, search slower</strong> (nprobe = nlist is exact k-NN). Cost: \( O(\text{nlist}\cdot d+\text{nprobe}\cdot (n/\text{nlist})\cdot d) \).</li>
+  <li><strong>Pro of IVF vs exact search:</strong> far fewer distance computations (faster, scales). <strong>Con:</strong> approximate: it may miss the true nearest neighbour (lower recall), and it needs a k-means training step and tuning of nprobe.</li>
+</ul>
+<div class="card green"><h4><span class="k">Her IVF numerical (slide 25): nlist = 3, nprobe = 1, 2-D, query (5.0, 5.0)</span></h4>
+<div class="table-scroll"><table>
+<thead><tr><th>ID</th><th>x₁</th><th>x₂</th><th>Cluster</th></tr></thead>
+<tbody>
+<tr><td>v1</td><td>1.0</td><td>1.2</td><td>C1</td></tr><tr><td>v2</td><td>1.5</td><td>0.8</td><td>C1</td></tr>
+<tr><td>v3</td><td>5.0</td><td>5.1</td><td>C2</td></tr><tr><td>v4</td><td>4.8</td><td>5.4</td><td>C2</td></tr>
+<tr><td>v5</td><td>9.0</td><td>1.0</td><td>C3</td></tr><tr><td>v6</td><td>8.7</td><td>1.3</td><td>C3</td></tr>
+</tbody></table></div>
+<p>Centroids (means): C1 = (1.25, 1.00), C2 = (4.90, 5.25), C3 = (8.85, 1.15). Distances from the query: C1: \( \sqrt{3.75^2+4^2}=5.48 \); <strong>C2: \( \sqrt{0.1^2+0.25^2}=0.27 \)</strong>; C3: \( \sqrt{3.85^2+3.85^2}=5.44 \). Nearest centroid = C2, so with nprobe = 1 scan only C2: v3 at 0.10, v4 at 0.45. <strong>Result: v3; only 2 of 6 vectors scanned.</strong></p></div>
+<div class="lab" id="lab-ivf">
+  <span class="k">Lab · IVF calculator (the exam recipe)</span>
+  <label>Vectors n <input type="number" id="iv-n" value="10000" style="width:8rem"></label>
+  <label>Clusters nlist <input type="number" id="iv-l" value="100" style="width:6rem"></label>
+  <label>Clusters searched nprobe <input type="number" id="iv-p" value="4" style="width:5rem"></label>
+  <label>Dimension d (optional, for cost) <input type="number" id="iv-d" value="768" style="width:5rem"></label>
+  <div class="out" id="iv-out"></div>
+</div>
+<div class="lab" id="lab-ivf2">
+  <span class="k">Lab · IVF toy search (edit the points, query, nprobe)</span>
+  <label>Vectors: <code>id, cluster, x, y</code> per line <textarea id="i2-in" rows="7" cols="30">v1, C1, 1.0, 1.2
+v2, C1, 1.5, 0.8
+v3, C2, 5.0, 5.1
+v4, C2, 4.8, 5.4
+v5, C3, 9.0, 1.0
+v6, C3, 8.7, 1.3</textarea></label>
+  <label>Query <input type="text" id="i2-q" value="5.0, 5.0" style="width:8rem"></label>
+  <label>nprobe <input type="number" id="i2-p" value="1" min="1" style="width:4rem"></label>
+  <div class="out" id="i2-out"></div>
+</div>
+<h3>PQ: product quantisation (slide 26: short)</h3>
+<ul>
+  <li>Split each vector into <strong>M sub-vectors</strong> (e.g. 128-d → 4 × 32-d), quantise each sub-space with its own k-means codebook (<strong>k = 256</strong> centroids), and store the <strong>1-byte ID</strong> of the nearest centroid. 128-d float32 = 512 B → 4 codes × 1 B = <strong>4 B (128× smaller)</strong>. Distances come from pre-computed lookup tables (asymmetric distance computation, ADC), enabling billion-scale search in RAM.</li>
+  <li><strong>When:</strong> RAM is the bottleneck and 90–95% recall is acceptable; usually combined with IVF as <strong>IVF-PQ</strong>. She will <em>not</em> ask detailed PQ numericals (the discussion was shrunk "to the syllabus").</li>
+</ul>
+<div class="lab" id="lab-pq">
+  <span class="k">Lab · PQ compression and index memory</span>
+  <label>Vectors n <input type="number" id="pq-n" value="4000000" style="width:8rem"></label>
+  <label>Dimension d <input type="number" id="pq-d" value="512" style="width:5rem"></label>
+  <label>Sub-vectors m <input type="number" id="pq-m" value="64" style="width:5rem"></label>
+  <label>Bits per code <input type="number" id="pq-b" value="8" style="width:4rem"></label>
+  <label>HNSW M <input type="number" id="pq-M" value="16" style="width:4rem"></label>
+  <div class="out" id="pq-out"></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="sparse">6 · Sparse retrieval: TF-IDF and BM25 (slides 27–30)</h2>
+<p><strong>Why sparse at all?</strong> Priya types "ERR-4521". Dense search returns generic VPN pages and misses the exact code; sparse retrieval matches the terms directly.</p>
+<ul>
+  <li><strong>TF-IDF:</strong> \( \text{TF}(t,d)=f_{t,d}/|d| \) (count, normalised by length); \( \text{IDF}(t)=\log(N/\text{df}_t) \) (rare terms are more informative: "Qdrant" high, "the" low); score \( =\text{TF}\times\text{IDF} \).</li>
+  <li><strong>BM25</strong> fixes three weaknesses: (1) <strong>TF saturation</strong> (each extra occurrence adds less; as \( f\to\infty \) the TF part → \( k_1+1 \)); (2) <strong>document-length normalisation</strong> (a 100-page book mentions "cat" more than a one-page article); (3) a <strong>probabilistic basis</strong>.</li>
+</ul>
+$$ \text{score}(Q,D)=\sum_i \text{IDF}(q_i)\cdot\frac{f(q_i,D)\,(k_1+1)}{f(q_i,D)+k_1\left(1-b+b\frac{|D|}{\text{avgdl}}\right)},\quad \text{IDF}(q_i)=\ln\!\left[\frac{N-\text{df}_i+0.5}{\text{df}_i+0.5}+1\right] $$
+<div class="table-scroll"><table>
+<thead><tr><th>Parameter</th><th>Default</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>\( k_1 \)</td><td>1.2 (Lucene), range 1.2–2.0</td><td>TF saturation: higher = more emphasis on term frequency</td></tr>
+<tr><td>\( b \)</td><td>0.75, range 0–1</td><td>Length normalisation: 0 = none, 1 = full</td></tr>
+</tbody></table></div>
+<div class="card green"><h4><span class="k">Slide worked example: corpus N = 1,000, avgdl = 50; query "machine learning"; D has 12 terms</span></h4>
+<p>D = "Machine learning is a subset of AI: machine learning and deep learning". "machine": f = 2, df = 300; "learning": f = 3, df = 400; \( k_1=1.5,\ b=0.75 \).</p>
+<ul>
+  <li><strong>IDF:</strong> machine = ln(700.5/300.5 + 1) = ln 3.331 = <strong>1.203</strong>; learning = ln(600.5/400.5 + 1) = ln 2.499 = <strong>0.916</strong>.</li>
+  <li><strong>Length norm:</strong> 1 − 0.75 + 0.75 × 12/50 = 0.25 + 0.18 = <strong>0.43</strong>.</li>
+  <li><strong>TF part:</strong> machine = 2 × 2.5 / (2 + 1.5 × 0.43) = 5.0 / 2.645 = <strong>1.890</strong>; learning = 3 × 2.5 / (3 + 0.645) = 7.5 / 3.645 = <strong>2.058</strong>.</li>
+  <li><strong>Score</strong> = 1.203 × 1.890 + 0.916 × 2.058 = 2.274 + 1.885 = <strong>4.159</strong>.</li>
+  <li><em>Rounding:</em> the slide rounds each intermediate value, giving 4.159; the lab carries full precision and shows 4.160 (term scores 2.275 and 1.885). Both are fine; show your intermediate rounding in the exam.</li>
+</ul></div>
+<div class="lab" id="lab-bm25">
+  <span class="k">Lab · BM25 (default = the slide example; edit any value)</span>
+  <label>N <input type="number" id="bm-N" value="1000" style="width:6rem"> avgdl <input type="number" id="bm-a" value="50" style="width:5rem"> |D| <input type="number" id="bm-L" value="12" style="width:5rem"></label>
+  <label>k₁ <input type="number" id="bm-k" value="1.5" step="0.1" style="width:4rem"> b <input type="number" id="bm-b" value="0.75" step="0.05" style="width:4rem"></label>
+  <label>Query terms, one per line: <code>term, f in D, df</code> <textarea id="bm-in" rows="3" cols="30">machine, 2, 300
+learning, 3, 400</textarea></label>
+  <div class="out" id="bm-out"></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="hybrid">7 · Dense + sparse and Reciprocal Rank Fusion (slides 31–33)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Aspect</th><th>Dense (embeddings)</th><th>Sparse (BM25)</th></tr></thead>
+<tbody>
+<tr><td>Semantic understanding</td><td>Excellent</td><td>None</td></tr>
+<tr><td>Synonyms / paraphrases</td><td>Handles well</td><td>Misses (needs exact terms)</td></tr>
+<tr><td>Exact keyword match</td><td>Can miss</td><td>Strong</td></tr>
+<tr><td>Rare / unique terms</td><td>Weak</td><td>High IDF boosts them</td></tr>
+<tr><td>Numbers, codes, IDs</td><td>Poorly represented</td><td>Strong</td></tr>
+<tr><td>Out-of-domain</td><td>Depends on training</td><td>Robust (no training)</td></tr>
+</tbody></table></div>
+<p><strong>Hybrid = run both and fuse.</strong> Dense finds "reset my VPN token"; BM25 catches "ERR-4521". <strong>Why not just add the scores?</strong> Cosine is in [−1, 1] (often 0–1), BM25 is unbounded [0, ∞): different scales. Min–max normalisation is sensitive to outliers; z-score assumes a normal distribution. <strong>RRF uses ranks only</strong> (Cormack et al., 2009):</p>
+$$ \text{RRF}(d)=\sum_{r}\frac{1}{k+\text{rank}_r(d)},\qquad k=60 \text{ (default)} $$
+<p><strong>Why k = 60?</strong> Rank 1 vs 2 gives 1/61 vs 1/62, not 1/1 vs 1/2, so no single list dominates; a smaller k favours top ranks. A document missing from a list contributes 0 from it. <strong>A document ranked high in <em>both</em> lists (consensus) beats one ranked first in only one.</strong></p>
+<div class="card green"><h4><span class="k">Slide worked example (k = 60)</span></h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Doc</th><th>Dense</th><th>Sparse</th><th>RRF</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>1</td><td>2</td><td>1/61 + 1/62 = 0.016393 + 0.016129 = <strong>0.032522</strong></td><td>1</td></tr>
+<tr><td>B</td><td>3</td><td>1</td><td>1/63 + 1/61 = 0.015873 + 0.016393 = <strong>0.032266</strong></td><td>2</td></tr>
+<tr><td>C</td><td>2</td><td>5</td><td>1/62 + 1/65 = 0.016129 + 0.015385 = <strong>0.031514</strong></td><td>3</td></tr>
+<tr><td>D</td><td>5</td><td>3</td><td>1/65 + 1/63 = 0.015385 + 0.015873 = <strong>0.031258</strong></td><td>4</td></tr>
+<tr><td>E</td><td>4</td><td>–</td><td>1/64 = <strong>0.015625</strong></td><td>5 (tie)</td></tr>
+<tr><td>F</td><td>–</td><td>4</td><td>1/64 = <strong>0.015625</strong></td><td>5 (tie)</td></tr>
+</tbody></table></div></div>
+<div class="lab" id="lab-rrf">
+  <span class="k">Lab · RRF (preset or edit; use "-" for not retrieved)</span>
+  <label>Preset <select id="rf-p"><option value="s1">EC-2 Set 1 (k=60)</option><option value="s2">EC-2 Set 2 (k=50)</option><option value="q4">Sample Q4 (k=60)</option><option value="sl">Slide example (k=60)</option></select></label>
+  <label>k <input type="number" id="rf-k" value="60" style="width:4rem"></label>
+  <label>Rows: <code>doc, dense rank, sparse rank</code> <textarea id="rf-in" rows="7" cols="30"></textarea></label>
+  <div class="out" id="rf-out"></div>
+</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="vdb">8 · Vector databases and the enterprise retrieval pipeline (slides 34–36)</h2>
+<ul>
+  <li><strong>What a vector database is:</strong> a database that stores <strong>the vector, the original text and metadata</strong> (category, date, author, IDs, access-control fields) and finds items <em>close in meaning</em>, not just exact matches. A normal database matches exact keywords.</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>System</th><th>Type</th><th>ANN indexes</th><th>Hybrid (BM25 + vector)</th></tr></thead>
+<tbody>
+<tr><td><strong>FAISS</strong></td><td>Library (Meta)</td><td>Flat, IVF, PQ, HNSW; GPU</td><td>No: vectors only</td></tr>
+<tr><td><strong>Milvus</strong></td><td>Open-source DB</td><td>HNSW, IVF-PQ, DiskANN; GPU</td><td>Yes: BM25 + dense, RRF</td></tr>
+<tr><td><strong>Qdrant</strong></td><td>Open-source DB</td><td>HNSW + quantisation</td><td>Yes: sparse + dense, RRF</td></tr>
+<tr><td><strong>Weaviate</strong></td><td>Open-source DB</td><td>HNSW, flat</td><td>Yes</td></tr>
+<tr><td><strong>pgvector</strong></td><td>PostgreSQL extension</td><td>HNSW, IVFFlat</td><td>Via SQL full-text + fusion</td></tr>
+<tr><td><strong>Elasticsearch / OpenSearch</strong></td><td>Search engine</td><td>HNSW + quantisation</td><td>Yes: BM25 + kNN, RRF</td></tr>
+<tr><td><strong>Pinecone</strong></td><td>Managed service</td><td>Proprietary</td><td>Yes: sparse-dense</td></tr>
+</tbody></table></div>
+<p><strong>Where to store AcmeBot's vectors?</strong> Already on PostgreSQL or Elasticsearch → add vectors there first; billion-scale or GPU → Milvus or FAISS; zero-ops → a managed service. For enterprise RAG <strong>require hybrid search, metadata filters and access control</strong>.</p>
+<div class="card green"><h4><span class="k">The six-step enterprise pipeline (slide 35)</span></h4>
+<ol>
+  <li><strong>Ingest and chunk:</strong> connect wikis, PDFs, tickets; parse, clean, split into ~200–500-token chunks with metadata.</li>
+  <li><strong>Embed and index:</strong> encode chunks; build an ANN index (HNSW or IVF) plus a BM25 index, with ACL and date fields.</li>
+  <li><strong>Hybrid retrieve:</strong> dense + BM25 candidates (top 50–100), fused with RRF; apply permission and metadata filters.</li>
+  <li><strong>Re-rank:</strong> a cross-encoder scores each query–chunk pair; keep the top 5–10 for the LLM.</li>
+  <li><strong>Generate and cite:</strong> the LLM answers from the retrieved chunks and cites sources (RAG).</li>
+  <li><strong>Govern and evaluate:</strong> enforce access control, refresh indexes, track Recall@k, nDCG, MRR and answer faithfulness.</li>
+</ol>
+<p><strong>Retrieval quality caps answer quality: a chunk that is not retrieved cannot be used.</strong> (Chunking and RAG variants are Module 7.)</p></div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">EC-2 Set 1 · Q2 — RRF (k = 60) and IVF (10,000 / 100 / 4) [6 marks] <span class="pill">my answer</span></h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p><strong>A)</strong> Dense and sparse (BM25) results are combined with RRF, k = 60; a document not retrieved contributes 0. Ranks (dense / sparse): Doc A 2/1, Doc B 1/3, Doc C 5/2, Doc D 3/5, Doc E 4/not retrieved, Doc F not retrieved/4. (i) Compute the RRF scores of A, B, C [1.5]. (ii) Final ranking of all six [1]. (iii) Why is RRF preferred over averaging the scores? One reason [0.5].</p>
+<p><strong>B)</strong> A vector database holds 10,000 embeddings; an IVF index has 100 clusters; the search covers the top 4 nearest clusters. (i) Average vectors per cluster [1]. (ii) Vectors examined, and % reduction vs brute force [1.5]. (iii) One advantage and one disadvantage of IVF vs exact search [0.5].</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
+<p><strong>A(i)</strong> \( \text{RRF}=\frac{1}{60+r_d}+\frac{1}{60+r_s} \):</p>
+<ul>
+  <li><strong>A:</strong> 1/(60+2) + 1/(60+1) = 1/62 + 1/61 = 0.016129 + 0.016393 = <strong>0.032522</strong></li>
+  <li><strong>B:</strong> 1/61 + 1/63 = 0.016393 + 0.015873 = <strong>0.032266</strong></li>
+  <li><strong>C:</strong> 1/65 + 1/62 = 0.015385 + 0.016129 = <strong>0.031514</strong></li>
+</ul>
+<p>(for the ranking also: D = 1/63 + 1/65 = 0.031258; E = 1/64 = 0.015625; F = 1/64 = 0.015625)</p>
+<p><strong>A(ii)</strong> Ranking: <strong>A (0.032522) &gt; B (0.032266) &gt; C (0.031514) &gt; D (0.031258) &gt; E = F (0.015625, tied)</strong>. E and F tie because each is retrieved by one retriever only, at rank 4.</p>
+<p><strong>A(iii)</strong> Dense cosine scores and BM25 scores live on different scales (cosine in [−1, 1], BM25 unbounded), so averaging them lets one retriever dominate and needs normalisation that is sensitive to outliers; <strong>RRF uses only ranks, which are comparable across systems, so no normalisation is needed</strong> (and documents ranked well by both rise to the top).</p>
+<p><strong>B(i)</strong> 10,000 / 100 = <strong>100 vectors per cluster</strong>.</p>
+<p><strong>B(ii)</strong> 4 clusters × 100 = <strong>400 vectors examined</strong> (plus the 100 centroid comparisons if you count them: 500 distance computations). Reduction = (10,000 − 400)/10,000 = <strong>96%</strong> (search space is 25× smaller).</p>
+<p><strong>B(iii)</strong> Advantage: much faster / scalable because only a few clusters are scanned. Disadvantage: approximate; the true nearest neighbour may lie in an unsearched cluster (recall loss), and it needs k-means training.</p></div>
+
+<h2 id="pp2">EC-2 Set 2 · Q2 — RRF (k = 50) and IVF (24,000 / 200 / 5) [6 marks] <span class="pill">my answer</span></h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p><strong>A)</strong> RRF with <strong>k = 50</strong>. Ranks (dense / sparse): Doc P 1/4, Doc Q 3/1, Doc R 2/2, Doc S 5/3, Doc T 4/not retrieved, Doc U not retrieved/5. (i) Scores of P, Q, R [1.5]. (ii) Final ranking of all six [1]. (iii) One advantage of RRF [0.5]. <strong>B)</strong> 24,000 embeddings, 200 IVF clusters, top 5 clusters searched. (i) Average per cluster [1]. (ii) Vectors examined and % reduction [1.5]. (iii) One reason IVF is faster than exact search and one reason it may be less accurate [0.5].</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
+<ul>
+  <li><strong>P:</strong> 1/(50+1) + 1/(50+4) = 1/51 + 1/54 = 0.019608 + 0.018519 = <strong>0.038127</strong></li>
+  <li><strong>Q:</strong> 1/53 + 1/51 = 0.018868 + 0.019608 = <strong>0.038476</strong></li>
+  <li><strong>R:</strong> 1/52 + 1/52 = 0.019231 × 2 = <strong>0.038462</strong></li>
+  <li>S = 1/55 + 1/53 = 0.018182 + 0.018868 = 0.037050; T = 1/54 = 0.018519; U = 1/55 = 0.018182</li>
+</ul>
+<p><strong>(ii) Ranking: Q (0.038476) &gt; R (0.038462) &gt; P (0.038127) &gt; S (0.037050) &gt; T (0.018519) &gt; U (0.018182).</strong> Q and R differ by only 0.000014; carry at least 5 decimals or you may swap them. (Rounded to 4 d.p. Q and R look equal: 0.0385 and 0.0385; state the unrounded values.)</p>
+<p><strong>(iii)</strong> RRF needs no score normalisation and is robust to scale differences between retrievers; it rewards documents ranked well by several systems (here R is 2nd in both lists and Q is 1st in one).</p>
+<p><strong>B(i)</strong> 24,000 / 200 = <strong>120 vectors per cluster</strong>. <strong>(ii)</strong> 5 × 120 = <strong>600 examined</strong> (800 distance computations if the 200 centroid comparisons are counted). Reduction = (24,000 − 600)/24,000 = <strong>97.5%</strong>. <strong>(iii)</strong> Faster: only 5 of 200 partitions are scanned instead of all vectors. Less accurate: the true nearest neighbour may be in a cluster that was not searched (nprobe too small) or the query was assigned to the wrong cell near a boundary.</p></div>
+
+<h2 id="pp3">Her sample paper · Q4 — BM25 + DPR, RRF and the reranker [5 marks] <span class="pill">official</span></h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>The HR assistant runs BM25 and dense (DPR-style) retrieval in parallel. Ranks (dense / BM25): P 1/6, Q 3/2, R 2/not retrieved, S 5/1. (a) [1] Distinguish sparse (BM25) from dense (DPR) retrieval, with one query type where each wins. (b) [2] Fuse with RRF, k = 60: score each chunk to 4 d.p. and give the ranking. (c) [2] Justify adding a cross-encoder reranker after fusion; why not run it over the whole index?</p></div>
+<div class="card green"><h4><span class="k">Her model answer (condensed)</span> <span class="pill">official</span></h4>
+<ul>
+  <li><strong>(a)</strong> Sparse (BM25) scores exact word overlap weighted by TF and IDF using an inverted index; wins on exact codes, IDs and names ("form LTA-12 deadline"). Dense (DPR) encodes query and passage with two BERT encoders and scores by dot product; matches meaning, wins on synonyms and paraphrases ("vacation days" finds "annual leave").</li>
+  <li><strong>(b)</strong> P = 1/61 + 1/66 = 0.016393 + 0.015152 = <strong>0.0315</strong>; Q = 1/63 + 1/62 = 0.015873 + 0.016129 = <strong>0.0320</strong>; R = 1/62 = <strong>0.0161</strong>; S = 1/65 + 1/61 = 0.015385 + 0.016393 = <strong>0.0318</strong>. <strong>Ranking Q &gt; S &gt; P &gt; R.</strong> Q ranked top in neither list, but both retrievers placed it high, so it wins; R is the second-best dense hit but BM25 missed it, so it falls to last.</li>
+  <li><strong>(c)</strong> Q, S and P differ by less than 0.0005, so fusion cannot reliably say which is best; RRF uses only ranks and never reads query and chunk together. A <strong>cross-encoder</strong> (e.g. monoBERT) reads each query–chunk pair jointly, which is more precise, so the best chunk goes first in the prompt. It is not run on the whole index because it must run once per query–chunk pair at query time with nothing precomputed: far too slow for millions of chunks, so it runs only on the fused shortlist (recall first, then precision).</li>
+</ul>
+<p><strong>Marking:</strong> (a) 0.5 for the distinction + 0.5 for one correct example each; (b) all four scores within ±0.0001 and the ranking; (c) 0.5 for linking near-equal scores to the joint-reading precision + 0.5 for per-pair cost limiting it to the shortlist. A chunk missing from one list gets nothing from it (not k = 0).</p></div>
+
+<h2 id="pp4">EC-3 bonus · IVF-PQ face-embedding index [4 marks] <span class="pill">my answer</span></h2>
+<div class="card"><h4><span class="k">Question (EC-3 Set 1 Q1A, post mid-sem)</span></h4>
+<p>Clearview stores n = 4,000,000 face embeddings of d = 512 (float32) in an IVF-PQ index kept entirely in RAM. (a) Using nlist ≈ 4√n, estimate nlist [1]. (b) PQ with m = d/8 sub-quantisers: compute m, bytes per code (1 byte per sub-quantiser) and the compression vs raw float32 [2]. (c) nprobe is raised from 10 to 50: effect on recall and speed [1].</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
+<ul>
+  <li><strong>(a)</strong> nlist ≈ 4√(4,000,000) = 4 × 2,000 = <strong>8,000 clusters</strong>.</li>
+  <li><strong>(b)</strong> m = 512/8 = <strong>64 sub-vectors</strong> (each 8-d); bytes per code = 64 × 1 B = <strong>64 B</strong>. Raw = 512 × 4 B = 2,048 B, so compression = 2,048/64 = <strong>32×</strong> (index codes ≈ 4,000,000 × 64 B = 256 MB vs 8.2 GB raw).</li>
+  <li><strong>(c)</strong> Raising nprobe from 10 to 50 scans 5× more clusters: <strong>recall goes up</strong> (fewer boundary misses) and <strong>search gets slower</strong> (about 5× more vectors scanned).</li>
+</ul></div>
+
+<div class="card red"><h4><span class="k">Where marks are lost</span></h4>
+<ul>
+  <li><strong>Using k = 60 when the paper says k = 50</strong> (Set 2). Read k from the question.</li>
+  <li><strong>Giving a missing document "1/k"</strong> or dropping it. A document not retrieved contributes <strong>0</strong> from that list.</li>
+  <li><strong>Rounding RRF scores too early</strong>: Set 2's Q and R differ by 0.000014. Use 5–6 decimals and say "ties/near-ties".</li>
+  <li><strong>Averaging the scores</strong> as the "reason RRF is better" without saying <em>why</em> that fails: different scales; RRF is rank-only.</li>
+  <li><strong>IVF: examined = nprobe × (n/nlist), not nprobe × n.</strong> And % reduction is of the <em>search space</em>: 1 − examined/n.</li>
+  <li>Writing PQ as "reduces dimensions". It <strong>compresses each vector into short codes</strong> (bytes), not fewer dimensions.</li>
+  <li>Saying IVF is exact. It is <strong>approximate</strong>; only nprobe = nlist is exact.</li>
+</ul></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 14 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [3] RRF, k = 60: Doc X is dense rank 1 and sparse rank 10; Doc Y is dense rank 4 and sparse rank 4. Which wins?</summary>
+<div class="answer"><p>X = 1/61 + 1/70 = 0.016393 + 0.014286 = <strong>0.030678</strong>. Y = 1/64 + 1/64 = <strong>0.031250</strong>. <strong>Y wins</strong> although X was first in one list: consistency across both beats one strong rank.</p></div></details>
+
+<details class="collapsible"><summary>P2 [4] With k = 60, what is the largest RRF score a document can get from two lists, and the smallest (but non-zero) from two lists of 100 results?</summary>
+<div class="answer"><p>Largest = 1/61 + 1/61 = <strong>0.032787</strong> (rank 1 in both). Smallest non-zero = 1/160 + 1/160 = <strong>0.0125</strong> (rank 100 in both). A rank-1 document in one list only scores 1/61 = 0.016393, so being in both lists at moderate ranks (e.g. 1/80 + 1/80 = 0.025) beats being first in only one.</p></div></details>
+
+<details class="collapsible"><summary>P3 [3] Show with numbers why a very small k (say k = 1) favours top ranks too strongly. Compare rank 1 vs rank 2 at k = 1 and k = 60.</summary>
+<div class="answer"><p>k = 1: 1/2 = 0.5 vs 1/3 = 0.333 → rank 1 is worth <strong>1.5×</strong> rank 2. k = 60: 1/61 = 0.016393 vs 1/62 = 0.016129 → only <strong>1.016×</strong>. A large k flattens the differences, so no single retriever's top rank dominates; k = 60 is the standard compromise.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] An index has 2,000,000 vectors in 1,000 clusters; nprobe = 8. Average cluster size, vectors examined, % reduction, and distance computations including the centroid step.</summary>
+<div class="answer"><p>2,000,000 / 1,000 = <strong>2,000</strong> per cluster. Examined = 8 × 2,000 = <strong>16,000</strong>. Reduction = 1 − 16,000/2,000,000 = <strong>99.2%</strong>. Including the 1,000 centroid comparisons: 17,000 distance computations (still 99.15% fewer than 2,000,000).</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] For n = 1,000,000, what nlist range does the 4√n to 16√n rule give? If you pick nlist = 2,000, how many vectors are scanned at nprobe = 10?</summary>
+<div class="answer"><p>√n = 1,000 → <strong>4,000 to 16,000</strong> clusters (so 2,000 is below the usual range: bigger, slower clusters). With nlist = 2,000, average cluster = 500, nprobe = 10 → <strong>5,000 vectors</strong> scanned (0.5% of the data).</p></div></details>
+
+<details class="collapsible"><summary>P6 [4] Cosine similarity of q = (1, 2, 2) and d = (2, 1, 3)? Are they closer than q and e = (3, 0, 0)?</summary>
+<div class="answer"><p>q·d = 2 + 2 + 6 = 10; |q| = 3; |d| = √14 = 3.742 → cos = 10/11.225 = <strong>0.8909</strong>. q·e = 3; |e| = 3 → cos = 3/9 = <strong>0.3333</strong>. So d is much closer to q than e.</p></div></details>
+
+<details class="collapsible"><summary>P7 [3] Two vectors have cosine 0.8 after normalisation. What is their dot product and their squared L2 distance?</summary>
+<div class="answer"><p>Normalised: dot = cosine = <strong>0.8</strong>. \( \|A-B\|^2=2-2\cos\theta=2-1.6=0.4 \), so L2 = 0.632. (Same ranking as cosine: smaller L2 ⇔ larger cosine.)</p></div></details>
+
+<details class="collapsible"><summary>P8 [4] BM25 with k₁ = 1.2 and b = 0 : what happens to the TF part as the term frequency goes from 1 to 2 to 100? Why does "saturation" matter?</summary>
+<div class="answer"><p>With b = 0 the length term is 1, so TF part = f(2.2)/(f + 1.2): f = 1 → 2.2/2.2 = <strong>1.00</strong>; f = 2 → 4.4/3.2 = <strong>1.375</strong>; f = 100 → 220/101.2 = <strong>2.174</strong>, approaching the cap k₁ + 1 = <strong>2.2</strong>. Doubling the count from 1 to 2 adds 0.375, but going from 2 to 100 adds only 0.8: a document that repeats "dogs" 100 times is not 50× more relevant. TF-IDF would keep growing linearly.</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] A 100-term document and a 25-term document both contain a query term twice (avgdl = 50, k₁ = 1.2, b = 0.75). Compute the TF part for each.</summary>
+<div class="answer"><p>Long: norm = 0.25 + 0.75 × 100/50 = 1.75 → TF = 2 × 2.2 / (2 + 1.2 × 1.75) = 4.4/4.1 = <strong>1.073</strong>. Short: norm = 0.25 + 0.75 × 25/50 = 0.625 → TF = 4.4 / (2 + 0.75) = 4.4/2.75 = <strong>1.600</strong>. The shorter document scores higher for the same count: length normalisation penalises long documents.</p></div></details>
+
+<details class="collapsible"><summary>P10 [4] N = 10,000 documents. "VPN" appears in 100 documents, "the" in 9,800. Compute the BM25 IDF of each. What does it show?</summary>
+<div class="answer"><p>IDF(VPN) = ln[(10,000 − 100 + 0.5)/(100 + 0.5) + 1] = ln(98.51 + 1) = ln 99.51 = <strong>4.600</strong>. IDF(the) = ln[(10,000 − 9,800 + 0.5)/(9,800 + 0.5) + 1] = ln(0.02046 + 1) = <strong>0.0203</strong>. Rare terms carry far more weight; the "+1" keeps the IDF positive even for very common words.</p></div></details>
+
+<details class="collapsible"><summary>P11 [5] A bank searches policy documents and users type account codes like "ACC-77841" and also paraphrases such as "how do I stop my card?". Recommend a retrieval design and justify it.</summary>
+<div class="answer"><p><strong>Hybrid retrieval:</strong> BM25 for the exact code (high IDF, exact keyword match; dense embeddings represent IDs poorly) and a dense embedding model for paraphrases ("stop my card" ≈ "block my card"). <strong>Fuse by RRF (k = 60)</strong> because cosine and BM25 scores are on different scales. <strong>Rerank</strong> the top 50–100 with a cross-encoder, apply <strong>metadata and permission filters</strong>, and use an ANN index (HNSW for recall, or IVF-PQ if RAM-bound). Evaluate with Recall@k, MRR, nDCG on the bank's own queries.</p></div></details>
+
+<details class="collapsible"><summary>P12 [4] Choose an index: (a) 1M vectors, 64 GB RAM, recall 99% needed, latency critical; (b) 5B vectors, RAM-limited, 90% recall is fine.</summary>
+<div class="answer"><p>(a) <strong>HNSW</strong>: excellent recall (&gt;95–99% with higher ef_search), ~O(log n) latency, no training; memory ≈ n(4d + 8M) = 3.2 GB for 768-d, M = 16, which fits easily. (b) <strong>IVF-PQ</strong>: PQ gives 32–128× memory reduction so billions of vectors fit in RAM, IVF limits the scan; accept the 90–95% recall.</p></div></details>
+
+<details class="collapsible"><summary>P13 [4] Explain the InfoNCE loss in plain words and say what each of the temperature and the negatives does.</summary>
+<div class="answer"><p>It is a softmax over "which of these candidates is the true positive for the anchor": the numerator is exp(similarity with the positive/τ), the denominator adds exp(similarity with each negative/τ). Minimising −log of it pulls the anchor toward its positive and pushes it away from the negatives. <strong>Temperature τ</strong> scales sharpness (small τ punishes hard negatives more). <strong>Negatives</strong> (in-batch or hard-mined) provide the "apart" signal; poor negatives mean a lazy model.</p></div></details>
+
+<details class="collapsible"><summary>P14 [3] Mean pooling over three token vectors (0.2, 0.6), (0.1, 0.6), (0.3, 0.8): the sentence vector? And max pooling?</summary>
+<div class="answer"><p>Mean = ((0.2 + 0.1 + 0.3)/3, (0.6 + 0.6 + 0.8)/3) = <strong>(0.20, 0.667)</strong>. Max = (max(0.2, 0.1, 0.3), max(0.6, 0.6, 0.8)) = <strong>(0.3, 0.8)</strong>. With padding tokens present, exclude them from the mean (use the attention mask).</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Question type</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td>RRF numerical</td><td>State k and the formula \( \sum 1/(k+\text{rank}) \) → one line per document with both fractions and the sum (5–6 decimals) → table sorted high to low → mention ties → one-line insight (consensus beats a single high rank; missing = 0).</td></tr>
+<tr><td>Why RRF</td><td>Scores are on different scales (cosine ∈ [−1, 1], BM25 ∈ [0, ∞)); averaging needs fragile normalisation; RRF uses ranks only, no tuning, robust, rewards agreement.</td></tr>
+<tr><td>IVF numerical</td><td>avg = n/nlist → examined = nprobe × avg → reduction = 1 − examined/n (as %) → trade-off sentence (faster; may miss neighbour in unsearched cluster).</td></tr>
+<tr><td>Choose an index</td><td>Scale + RAM + recall target → HNSW (recall, RAM ok) / IVF (large, tunable) / IVF-PQ (RAM-bound, billions) → one parameter to tune (ef_search / nprobe).</td></tr>
+<tr><td>Dense vs sparse</td><td>Table with meaning vs exact words, example query each, failure case each, then "use hybrid + RRF".</td></tr>
+<tr><td>Cosine / BM25 calculation</td><td>Write the formula, substitute, compute step by step, interpret the result in one sentence.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="card memorise"><h4><span class="k">One page</span></h4>
+<ul>
+  <li>Encoder (BERT, bidirectional, MLM) → contextual embedding; pipeline: tokenise ([CLS]/[SEP]) → token emb (30,522 × 768) → + position → 12 layers → pooling (CLS / mean / max). Contrastive training with InfoNCE.</li>
+  <li>cos = A·B/(‖A‖‖B‖) ∈ [−1, 1]; normalised dot = cosine; L2 ranking = cosine ranking on unit vectors.</li>
+  <li>Linear scan = n × d = 7.68 × 10⁹ (10M × 768) ≈ 7.68 s; ANN: 100–1000× faster, 95–99% recall.</li>
+  <li>HNSW: layers, greedy, ~O(log n); M 16–64, ef_construction 100–200, ef_search 50–500; memory n(4d + 8M). IVF: k-means, nlist (4√n–16√n), nprobe; PQ: M sub-vectors × 1 byte, 128× smaller; IVF-PQ for RAM-bound billions.</li>
+  <li>IVF numerics: n/nlist → nprobe × that → 1 − examined/n. Toy example answer: v3, 2 of 6 scanned.</li>
+  <li>BM25 = IDF × f(k₁+1)/(f + k₁(1 − b + b|D|/avgdl)); k₁ = 1.2–2, b = 0.75; TF cap k₁ + 1; slide example 4.159.</li>
+  <li>Dense = meaning, sparse = exact words/codes; hybrid + RRF (k = 60); then cross-encoder rerank; vector DB stores vector + text + metadata.</li>
+</ul></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. What does RRF add for a document missing from one list?</summary><div class="answer">Nothing (0) from that list.</div></details>
+<details class="collapsible"><summary>2. 24,000 vectors, 200 clusters, 5 probed: examined?</summary><div class="answer">5 × 120 = 600; 97.5% reduction.</div></details>
+<details class="collapsible"><summary>3. Why is dense retrieval weak on "ERR-4521"?</summary><div class="answer">Codes and IDs are poorly represented in embeddings (rare in training); BM25's high IDF and exact match handle them.</div></details>
+<details class="collapsible"><summary>4. Dot product vs cosine?</summary><div class="answer">They are equal when vectors are L2-normalised.</div></details>
+<details class="collapsible"><summary>5. Two BM25 parameters and their roles?</summary><div class="answer">k₁ = TF saturation; b = document-length normalisation.</div></details>
+<details class="collapsible"><summary>6. Which index for RAM-limited billions of vectors?</summary><div class="answer">IVF-PQ.</div></details>
+<details class="collapsible"><summary>7. What does raising nprobe do?</summary><div class="answer">Higher recall, slower search.</div></details>
+<details class="collapsible"><summary>8. Why not run a cross-encoder on the whole index?</summary><div class="answer">It scores each query–chunk pair at query time with nothing precomputed: too slow; run it on the fused shortlist only.</div></details>
+
+<p style="margin-top:2rem"><a href="zg521-m5-memory.html">← M5 Memory</a> · <a href="zg521-midsem-plan.html">ZG521 mid-sem plan</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG521 Module 6 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  function on(ids,fn){ids.forEach(function(x){var e=$(x);e.addEventListener('input',fn);e.addEventListener('change',fn);});fn();}
+  function vec(s){return s.split(',').map(function(x){return parseFloat(x);}).filter(function(x){return !isNaN(x);});}
+  function dot(a,b){var s=0;for(var i=0;i<Math.min(a.length,b.length);i++)s+=a[i]*b[i];return s;}
+  function norm(a){return Math.sqrt(dot(a,a));}
+
+  // pooling
+  on(['pl-in','pl-pad'],function(){
+    var rows=$('pl-in').value.split('\n').map(vec).filter(function(r){return r.length;}),pad=Math.max(0,+$('pl-pad').value||0),out=$('pl-out');out.style.whiteSpace='pre';
+    if(!rows.length){out.textContent='Enter token vectors.';return;}
+    var use=rows.slice(0,Math.max(1,rows.length-pad)),d=rows[0].length,mean=[],mx=[];
+    for(var j=0;j<d;j++){var s=0,m=-Infinity;use.forEach(function(r){s+=r[j];if(r[j]>m)m=r[j];});mean.push(s/use.length);mx.push(m);}
+    function f(a){return '('+a.map(function(x){return fmt(x,3);}).join(', ')+')';}
+    out.textContent='Tokens used = '+use.length+' of '+rows.length+(pad?' (last '+pad+' padding row(s) ignored)':'')+'\nCLS pooling  = first row     = '+f(rows[0])+'\nMean pooling = average/dim   = '+f(mean)+'\nMax pooling  = maximum/dim   = '+f(mx)+'\n\nSentence-BERT and BGE use mean/CLS for search; mean pooling must ignore padding.';});
+
+  // similarity
+  on(['sm-q','sm-in'],function(){
+    var q=vec($('sm-q').value),docs=$('sm-in').value.split('\n').map(vec).filter(function(r){return r.length;}),out=$('sm-out');out.style.whiteSpace='pre';
+    if(!q.length||!docs.length){out.textContent='Enter a query and at least one document.';return;}
+    var qn=norm(q),rows=docs.map(function(v,i){var vn=norm(v),dp=dot(q,v),cs=dp/(qn*vn),d2=0;for(var k=0;k<q.length;k++)d2+=Math.pow(q[k]-(v[k]||0),2);
+      var un=dot(q.map(function(x){return x/qn;}),v.map(function(x){return x/vn;})),l2n=Math.sqrt(d2);
+      var ql=q.map(function(x){return x/qn;}),vl=v.map(function(x){return x/vn;}),dn=0;for(var k2=0;k2<ql.length;k2++)dn+=Math.pow(ql[k2]-vl[k2],2);
+      return {i:i+1,v:v,dp:dp,cs:cs,l2:Math.sqrt(d2),unit:un,l2u:Math.sqrt(dn)};});
+    var L='|q| = '+fmt(qn,4)+'\n\n';
+    rows.forEach(function(r){L+='Doc '+r.i+' ('+r.v.join(', ')+'):  dot = '+fmt(r.dp,3)+'   cosine = '+fmt(r.cs,4)+'   L2 = '+fmt(r.l2,3)+'   | after normalising: dot = '+fmt(r.unit,4)+', L2 = '+fmt(r.l2u,4)+'\n';});
+    var byCos=rows.slice().sort(function(a,b){return b.cs-a.cs;}).map(function(r){return r.i;}),byDot=rows.slice().sort(function(a,b){return b.dp-a.dp;}).map(function(r){return r.i;}),byL2=rows.slice().sort(function(a,b){return a.l2-b.l2;}).map(function(r){return r.i;}),byL2u=rows.slice().sort(function(a,b){return a.l2u-b.l2u;}).map(function(r){return r.i;});
+    L+='\nRanking by cosine            : '+byCos.join(' > ')+'\nRanking by raw dot product   : '+byDot.join(' > ')+'   (magnitude matters)\nRanking by raw L2 (closest)  : '+byL2.join(' > ')+'   (magnitude matters)\nRanking by L2 on unit vectors: '+byL2u.join(' > ')+'   (= cosine ranking)';
+    out.textContent=L;});
+
+  // linear scan
+  on(['ln-n','ln-d','ln-r','ln-q'],function(){
+    var n=+$('ln-n').value,d=+$('ln-d').value,r=+$('ln-r').value,q=+$('ln-q').value,out=$('ln-out');out.style.whiteSpace='pre';
+    var ops=n*d,t=ops/r;
+    out.textContent='Operations per query = n x d = '+fmt(n,0)+' x '+d+' = '+fmt(ops,0)+'\nTime per query = '+fmt(ops,0)+' / '+fmt(r,0)+' = '+fmt(t,3)+' s\nTo serve '+q+' queries/s you need about '+fmt(Math.ceil(t*q),0)+' cores\nANN (IVF/HNSW) typically gives 100-1000x speed-up for ~95-99% recall.';});
+
+  // IVF calculator
+  on(['iv-n','iv-l','iv-p','iv-d'],function(){
+    var n=+$('iv-n').value,l=+$('iv-l').value,p=+$('iv-p').value,d=+$('iv-d').value,out=$('iv-out');out.style.whiteSpace='pre';
+    if(!(l>0)||!(n>0)){out.textContent='n and nlist must be > 0.';return;}
+    var avg=n/l,ex=p*avg,red=(1-ex/n)*100,sq=Math.sqrt(n);
+    var L='(i)  average vectors per cluster = n / nlist = '+fmt(n,0)+' / '+fmt(l,0)+' = '+fmt(avg,2)+'\n(ii) vectors examined = nprobe x avg = '+fmt(p,0)+' x '+fmt(avg,2)+' = '+fmt(ex,2)+'\n     reduction = 1 - '+fmt(ex,2)+' / '+fmt(n,0)+' = '+fmt(red,2)+'%   (search space '+fmt(n/ex,1)+'x smaller)\n';
+    L+='     with centroid step: '+fmt(l,0)+' + '+fmt(ex,0)+' = '+fmt(l+ex,0)+' distance computations ('+fmt((1-(l+ex)/n)*100,2)+'% fewer)\n';
+    if(d>0)L+='     cost: nlist.d + nprobe.(n/nlist).d = '+fmt(l*d+ex*d,0)+' multiply-adds vs '+fmt(n*d,0)+' for linear scan\n';
+    L+='\nnlist rule of thumb 4 sqrt(n)..16 sqrt(n) = '+fmt(4*sq,0)+' .. '+fmt(16*sq,0)+(l<4*sq?'   (your nlist is below the range)':l>16*sq?'   (your nlist is above the range)':'   (your nlist is inside the range)')+'\nnprobe = '+p+(p>=l?'  -> equals nlist: this is exact search (no saving)':'  of '+fmt(l,0)+' clusters: recall rises and speed falls as nprobe grows');
+    out.textContent=L;});
+
+  // IVF toy
+  on(['i2-in','i2-q','i2-p'],function(){
+    var rows=[],out=$('i2-out'),q=vec($('i2-q').value),p=Math.max(1,+$('i2-p').value||1);out.style.whiteSpace='pre';
+    $('i2-in').value.split('\n').forEach(function(l){var s=l.split(',');if(s.length<4)return;var v=[parseFloat(s[2]),parseFloat(s[3])];if(isNaN(v[0])||isNaN(v[1]))return;rows.push({id:s[0].trim(),c:s[1].trim(),v:v});});
+    if(!rows.length||q.length<2){out.textContent='Enter vectors as: id, cluster, x, y and a query x, y.';return;}
+    var cl={};rows.forEach(function(r){(cl[r.c]=cl[r.c]||[]).push(r);});
+    var cents=Object.keys(cl).map(function(c){var m=[0,0];cl[c].forEach(function(r){m[0]+=r.v[0];m[1]+=r.v[1];});m=[m[0]/cl[c].length,m[1]/cl[c].length];return {c:c,m:m,d:Math.sqrt(Math.pow(q[0]-m[0],2)+Math.pow(q[1]-m[1],2))};});
+    cents.sort(function(a,b){return a.d-b.d;});
+    var L='Step 1: centroids (mean of each cluster) and distance to the query\n';
+    cents.forEach(function(c){L+='  '+c.c+' = ('+fmt(c.m[0],2)+', '+fmt(c.m[1],2)+')  dist = '+fmt(c.d,2)+'\n';});
+    var chosen=cents.slice(0,p),scan=[];chosen.forEach(function(c){cl[c.c].forEach(function(r){scan.push({id:r.id,d:Math.sqrt(Math.pow(q[0]-r.v[0],2)+Math.pow(q[1]-r.v[1],2))});});});
+    scan.sort(function(a,b){return a.d-b.d;});
+    L+='\nStep 2: nprobe = '+p+' -> search cluster(s): '+chosen.map(function(c){return c.c;}).join(', ')+'\nStep 3: scan only '+scan.length+' of '+rows.length+' vectors\n';
+    scan.forEach(function(s){L+='  '+s.id+'  dist = '+fmt(s.d,2)+'\n';});
+    var all=rows.map(function(r){return {id:r.id,d:Math.sqrt(Math.pow(q[0]-r.v[0],2)+Math.pow(q[1]-r.v[1],2))};}).sort(function(a,b){return a.d-b.d;});
+    L+='\nIVF result: '+scan[0].id+'   |   exact (brute force) result: '+all[0].id+(scan[0].id===all[0].id?'   -> same answer, fewer comparisons':'   -> IVF MISSED the true nearest neighbour (it was in an unsearched cluster): raise nprobe');
+    out.textContent=L;});
+
+  // PQ and memory
+  on(['pq-n','pq-d','pq-m','pq-b','pq-M'],function(){
+    var n=+$('pq-n').value,d=+$('pq-d').value,m=+$('pq-m').value,b=+$('pq-b').value,M=+$('pq-M').value,out=$('pq-out');out.style.whiteSpace='pre';
+    if(!(m>0)||!(d>0)){out.textContent='d and m must be > 0.';return;}
+    var raw=d*4,code=m*b/8,k=Math.pow(2,b),sub=d/m,cb=m*k*sub*4;
+    var L='Raw vector = d x 4 B = '+fmt(d,0)+' x 4 = '+fmt(raw,0)+' B\nSub-vector length = d/m = '+fmt(sub,2)+(Number.isInteger(sub)?'':'   (m should divide d)')+'\nCode size = m x '+b+' bits = '+fmt(code,2)+' B   (k = 2^'+b+' = '+fmt(k,0)+' centroids per codebook)\nCompression per vector = '+fmt(raw,0)+' / '+fmt(code,2)+' = '+fmt(raw/code,1)+'x\n';
+    L+='\nFor n = '+fmt(n,0)+':\n  raw float32 storage   = '+fmt(n*raw/1e9,3)+' GB\n  PQ codes              = '+fmt(n*code/1e6,1)+' MB  (+ codebooks '+fmt(cb/1e6,3)+' MB)\n  HNSW graph (4d + 8M)  = '+fmt(n*(raw+8*M)/1e9,3)+' GB  (M = '+M+')';
+    out.textContent=L;});
+
+  // BM25
+  on(['bm-N','bm-a','bm-L','bm-k','bm-b','bm-in'],function(){
+    var N=+$('bm-N').value,a=+$('bm-a').value,Ld=+$('bm-L').value,k=+$('bm-k').value,b=+$('bm-b').value,out=$('bm-out');out.style.whiteSpace='pre';
+    var nm=1-b+b*Ld/a,tot=0,L='length norm = 1 - b + b.|D|/avgdl = 1 - '+b+' + '+b+' x '+Ld+'/'+a+' = '+fmt(nm,4)+'\n\n';
+    $('bm-in').value.split('\n').forEach(function(l){var s=l.split(',');if(s.length<3)return;var t=s[0].trim(),f=parseFloat(s[1]),df=parseFloat(s[2]);if(isNaN(f)||isNaN(df))return;
+      var idf=Math.log((N-df+0.5)/(df+0.5)+1),tf=f*(k+1)/(f+k*nm);tot+=idf*tf;
+      L+=t+':  IDF = ln[('+N+' - '+df+' + 0.5)/('+df+' + 0.5) + 1] = '+fmt(idf,3)+'   TF part = '+f+' x '+fmt(k+1,2)+' / ('+f+' + '+k+' x '+fmt(nm,3)+') = '+fmt(tf,3)+'   term score = '+fmt(idf*tf,3)+'\n';});
+    L+='\nBM25(Q, D) = '+fmt(tot,3)+'\nTF part can never exceed k1 + 1 = '+fmt(k+1,2)+' (saturation).';
+    out.textContent=L;});
+
+  // RRF
+  var PRE={
+    s1:{k:60,t:'Doc A, 2, 1\nDoc B, 1, 3\nDoc C, 5, 2\nDoc D, 3, 5\nDoc E, 4, -\nDoc F, -, 4'},
+    s2:{k:50,t:'Doc P, 1, 4\nDoc Q, 3, 1\nDoc R, 2, 2\nDoc S, 5, 3\nDoc T, 4, -\nDoc U, -, 5'},
+    q4:{k:60,t:'P, 1, 6\nQ, 3, 2\nR, 2, -\nS, 5, 1'},
+    sl:{k:60,t:'A, 1, 2\nB, 3, 1\nC, 2, 5\nD, 5, 3\nE, 4, -\nF, -, 4'}};
+  function loadPre(){var p=PRE[$('rf-p').value];$('rf-k').value=p.k;$('rf-in').value=p.t;rrf();}
+  function rrf(){
+    var k=+$('rf-k').value,out=$('rf-out'),rows=[];out.style.whiteSpace='pre';
+    $('rf-in').value.split('\n').forEach(function(l){var s=l.split(',');if(s.length<3)return;var d=parseInt(s[1]),sp=parseInt(s[2]);
+      var a=isNaN(d)?0:1/(k+d),c=isNaN(sp)?0:1/(k+sp);rows.push({n:s[0].trim(),d:d,s:sp,a:a,c:c,t:a+c});});
+    if(!rows.length){out.textContent='Enter rows: doc, dense rank, sparse rank (use - for none).';return;}
+    var L='RRF = 1/(k + rank_dense) + 1/(k + rank_sparse),  k = '+k+'  (missing list adds 0)\n\n';
+    rows.forEach(function(r){L+=r.n+':  '+(isNaN(r.d)?'0':'1/'+(k+r.d))+' + '+(isNaN(r.s)?'0':'1/'+(k+r.s))+' = '+r.a.toFixed(6)+' + '+r.c.toFixed(6)+' = '+r.t.toFixed(6)+'\n';});
+    var sorted=rows.slice().sort(function(x,y){return y.t-x.t;}),pos=[];
+    var i=0;while(i<sorted.length){var j=i;while(j+1<sorted.length&&Math.abs(sorted[j+1].t-sorted[i].t)<1e-12)j++;pos.push(sorted.slice(i,j+1).map(function(r){return r.n;}).join(' = '));i=j+1;}
+    L+='\nRanking (highest first): '+pos.join('  >  ');
+    var close=[];for(var x=0;x+1<sorted.length;x++){var gap=sorted[x].t-sorted[x+1].t;if(gap>1e-12&&gap<0.0001)close.push(sorted[x].n+' vs '+sorted[x+1].n+' (gap '+gap.toFixed(6)+')');}
+    if(close.length)L+='\nNear-ties: '+close.join('; ')+' -> keep at least 5-6 decimals';
+    out.textContent=L;}
+  $('rf-p').addEventListener('change',loadPre);$('rf-k').addEventListener('input',rrf);$('rf-in').addEventListener('input',rrf);loadPre();
+
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
