@@ -260,6 +260,29 @@
 <p>Also: benchmarking and market intelligence for businesses; individuals deciding what to buy; <strong>ad placement</strong> (show an ad when someone praises a product, a competitor's ad when they criticise it); opinion search; <strong>text-driven forecasting</strong>; airlines tracking feedback trends.</p>
 
 <!-- ============ 2 LEXICON ============ -->
+<div class="card">
+  <h4><span class="k">What she said on 20 Dec about this topic</span>Confirmed from the recording</h4>
+  <ul>
+    <li><strong>Know what sentiment analysis is, the issues, where it is used, and the types:</strong> the <strong>levels (document, sentence, aspect), where each is used and its application</strong>, and aspect-based analysis.</li>
+    <li><strong>Approaches from rule-based to aspect-based</strong>, with the use cases and which approach is preferred where. "Rule based is pretty simple."</li>
+    <li><strong>Lexicons are needed everywhere</strong>: rule-based, ML-based, and even transformers and LLMs need sentiment-labelled data to train on.</li>
+    <li><strong>Maths she named:</strong> a <strong>simple rule-based sentiment score</strong>, an <strong>ML-based method (the Naive Bayes classifier)</strong>, how <strong>aspect-based scores are calculated</strong>, and <strong>evaluation measures and how suitable each is for sentiment analysis</strong>. Everything else is conceptual or application-oriented. No code or syntax.</li>
+  </ul>
+</div>
+<div class="card green">
+  <h4><span class="k">Worked example — pick the level and the approach</span>The "which one, and why" question</h4>
+  <p>For each scenario, name the level, the approach, and one reason tied to the scenario.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Scenario</th><th>Level</th><th>Approach</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>A newspaper wants one verdict (good / bad) per film review of 800 words</td><td><strong>Document</strong></td><td>Lexicon scoring or TF-IDF with Naive Bayes</td><td>One overall label is all that is needed; cheap, fast, no aspects required</td></tr>
+<tr><td>A live stream of tweets during a product launch; label each one in seconds</td><td><strong>Sentence</strong></td><td>VADER as a fast baseline; a pre-trained transformer if accuracy matters</td><td>Short single-opinion texts; VADER is tuned for social media. Warn about sarcasm: "Great, another outage!" scores positive</td></tr>
+<tr><td>A phone maker asks "which features do customers like and dislike?"</td><td><strong>Aspect</strong> (ABSA)</td><td>Extract aspects, classify polarity per aspect, aggregate (hybrid rules + ML)</td><td>One overall score hides that battery is bad and the camera is good. She noted ABSA is "most popularly used in industry"</td></tr>
+<tr><td>A hospital scans clinical notes ("<em>positive</em> biopsy")</td><td>Sentence</td><td>Domain-trained model, not a general lexicon</td><td>Lexicons are domain-blind: "positive" is good news in a review and bad news in a biopsy report</td></tr>
+</tbody></table></div>
+  <p><strong>One line to close every answer:</strong> "Whatever the approach, it needs sentiment-labelled data or a lexicon; the choice trades cost and speed (rule-based) against accuracy and context (transformer)."</p>
+</div>
+
 <h2 id="lexicon">2 · Rule (lexicon) based methods (slides 19–20)</h2>
 <div class="table-scroll"><table>
 <thead><tr><th>Step</th><th>What happens</th></tr></thead>
@@ -384,6 +407,31 @@ bad acting</textarea></label>
   <h4><span class="k">Tiny example</span>Frequency-based aspects</h4>
   <p>Of 500 phone reviews, "battery life" appears in 350, "price" in 450, "camera resolution" in 300, "screen size" in 100. With a threshold of 250 mentions the aspects are <em>price, battery life, voice clarity (325), camera resolution</em>; "screen size" is dropped as too rare. Then each aspect gets the average polarity of the sentences that mention it.</p>
 </div>
+<div class="card green">
+  <h4><span class="k">Worked example — how aspect scores are calculated, by hand</span>Hotel reviews, a new data set <span class="pill">my addition</span></h4>
+  <p><strong>Lexicon:</strong> great +3, friendly +2, clean +2, comfortable +2, good +2, noisy −2, slow −2, expensive −2, dirty −3, rude −3. <strong>Aspect cues:</strong> room (room), staff (staff, reception), price (price, expensive, cost). <strong>Rule:</strong> split each review at <em>but / and</em>; a clause belongs to the aspect whose cue it contains; add the lexicon scores in the clause.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>#</th><th>Review</th><th>Clause → aspect: score</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>The room is clean and comfortable.</td><td>room: clean +2, comfortable +2 = <strong>+4</strong></td></tr>
+<tr><td>R2</td><td>The staff is friendly but the reception is slow.</td><td>staff: friendly +2 · staff (reception): slow −2 → staff = <strong>0</strong></td></tr>
+<tr><td>R3</td><td>The room is noisy and the price is expensive.</td><td>room: noisy <strong>−2</strong> · price: expensive <strong>−2</strong></td></tr>
+<tr><td>R4</td><td>The staff is great but the room is dirty.</td><td>staff: <strong>+3</strong> · room: <strong>−3</strong></td></tr>
+<tr><td>R5</td><td>The price is good.</td><td>price: <strong>+2</strong></td></tr>
+<tr><td>R6</td><td>The staff is rude and the reception is slow.</td><td>staff: rude −3 · staff (reception): slow −2 → <strong>−5</strong></td></tr>
+<tr><td>R7</td><td>The price is great.</td><td>price: <strong>+3</strong></td></tr>
+</tbody></table></div>
+  <p><strong>Aggregate per aspect</strong> (average of the review scores, and the number of reviews that mention it):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Aspect</th><th>Review scores</th><th>Reviews</th><th>Sum</th><th>Average</th><th>Stars (3 + avg × 2/3)</th></tr></thead>
+<tbody>
+<tr><td>room</td><td>+4, −2, −3</td><td>3</td><td>−1</td><td>−0.33</td><td>2.78</td></tr>
+<tr><td>staff</td><td>0, +3, −5</td><td>3</td><td>−2</td><td>−0.67</td><td>2.56</td></tr>
+<tr class="now"><td>price</td><td>−2, +2, +3</td><td>3</td><td>+3</td><td><strong>+1.00</strong></td><td>3.67</td></tr>
+</tbody></table></div>
+  <p><strong>Read-out:</strong> price is the strongest aspect, and <strong>staff is the weakest</strong>, so that is where the hotel should act. Overall sentiment would have averaged to a bland near-zero and hidden this, which is why ABSA is used. The star mapping is a simple rescale of the −3 … +3 lexicon range to 1 … 5, so say which scale you used. <strong>State the assumptions</strong> (clause splitting, one aspect per clause, lexicon-only scoring), because a lexicon with a missing word changes the totals, as in the "drains quickly" note below.</p>
+</div>
+
 <div class="lab" id="lab-absa">
   <span class="k">Lab · aspect-based lexicon scoring (the Jun 2026 Regular question)</span>
   <p style="font-size:0.85rem;margin:0.2rem 0">Each review is split into clauses at <em>but / and / although / however</em>; a clause belongs to the aspect whose cue word it contains (a clause with none inherits the previous aspect in the same review); every lexicon word in the clause adds its score. Edit anything.</p>
@@ -466,6 +514,26 @@ display=display,screen</textarea></label>
   <tbody><tr><td>Actual Pos</td><td>50</td><td>5</td><td>5</td></tr><tr><td>Actual Neu</td><td>10</td><td>30</td><td>10</td></tr><tr><td>Actual Neg</td><td>5</td><td>5</td><td>40</td></tr></tbody></table></div>
   <p>Pos: TP 50, FP \( 10+5=15 \), FN \( 5+5=10 \) → P 0.769, R 0.833, F1 0.800. Neu: TP 30, FP 10, FN 20 → P 0.750, R 0.600, F1 0.667. Neg: TP 40, FP 15, FN 10 → P 0.727, R 0.800, F1 0.762. <strong>Macro-F1</strong> \( =(0.800+0.667+0.762)/3=0.743 \). <strong>Accuracy</strong> \( =(50+30+40)/160=0.75 \).</p>
 </div>
+<div class="card green">
+  <h4><span class="k">Worked example — which evaluation measure suits sentiment?</span>The imbalance trap, with a decision</h4>
+  <p>A support team classifies 1,000 reviews; only <strong>50 are negative</strong> (complaints), 950 are positive. <strong>Model A</strong> predicts "positive" for everything. <strong>Model B</strong> finds 40 of the 50 complaints and wrongly flags 20 positive reviews as complaints.</p>
+  <p><strong>Step 1 — the confusion matrix with "negative" as the class of interest.</strong> A: TP 0, FP 0, FN 50, TN 950. B: TP 40, FP 20, FN 10, TN 930.</p>
+  <p><strong>Step 2 — accuracy.</strong> A: \( (0+950)/1000 = \mathbf{0.95} \). B: \( (40+930)/1000 = \mathbf{0.97} \). Model A looks excellent while detecting <em>no</em> complaint at all.</p>
+  <p><strong>Step 3 — precision, recall and F1 for the negative class.</strong> A: recall \( 0/50 = 0 \), precision undefined (no predictions), F1 = 0. B: \( P = 40/60 = 0.667 \), \( R = 40/50 = 0.800 \), \( F_1 = \dfrac{2(0.667)(0.8)}{0.667+0.8} = \mathbf{0.727} \).</p>
+  <p><strong>Step 4 — MCC.</strong> A: the denominator is zero, so MCC is taken as 0. B: \( \dfrac{40\cdot930 - 20\cdot10}{\sqrt{60\cdot50\cdot950\cdot940}} = \dfrac{37{,}000}{51{,}759} = \mathbf{0.715} \).</p>
+  <p><strong>Step 5 — macro-F1 across both classes.</strong> A: positive-class F1 \( = 0.974 \), negative \( = 0 \), macro \( = 0.487 \). B: positive-class F1 \( = 0.984 \), negative \( = 0.727 \), macro \( = 0.856 \).</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Measure</th><th>Model A (always positive)</th><th>Model B</th><th>Says A is better?</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>0.95</td><td>0.97</td><td>no, but the gap is small</td></tr>
+<tr><td>Recall (negative)</td><td><strong>0</strong></td><td>0.80</td><td>no</td></tr>
+<tr><td>F1 (negative)</td><td><strong>0</strong></td><td>0.727</td><td>no</td></tr>
+<tr><td>MCC</td><td><strong>0</strong></td><td>0.715</td><td>no</td></tr>
+<tr><td>Macro-F1</td><td>0.487</td><td>0.856</td><td>no</td></tr>
+</tbody></table></div>
+  <p><strong>Decision.</strong> With imbalanced classes, report <strong>recall and F1 of the minority class, macro-F1 or MCC</strong>, not accuracy alone. If missing a complaint is costly (customer support), prioritise <strong>recall of the negative class</strong> and accept some false alarms. If false alarms are costly (each one triggers an expensive escalation), prioritise <strong>precision</strong>. Accuracy is acceptable only when the classes are roughly balanced.</p>
+</div>
+
 <div class="lab" id="lab-cm">
   <span class="k">Calculator · binary confusion matrix → all measures</span>
   <label>TP <input type="number" id="cm-tp" value="850" style="width:5rem"> FN <input type="number" id="cm-fn" value="50" style="width:5rem"> FP <input type="number" id="cm-fp" value="30" style="width:5rem"> TN <input type="number" id="cm-tn" value="520" style="width:5rem"></label>
