@@ -165,6 +165,7 @@
 <h4>Exam practice</h4>
 <a href="#pp1">Jun 2026 Regular Q2</a>
 <a href="#pp2">Jun 2026 Makeup Q2</a>
+<a href="#qbank">Case-study Q&amp;A bank (8 Qs)</a>
 <a href="#practice">Extra practice (8 Qs)</a>
 <a href="#templates">Answer templates</a>
 <a href="#cheat">Cheat sheet</a>
@@ -639,6 +640,62 @@ documents ─► LLM extracts entities    query ─► extract entities / Cypher
 </div>
 
 <!-- ============ PRACTICE ============ -->
+<h2 id="qbank">Case-study Q&amp;A bank — the question shapes she described <span class="pill">my practice questions</span></h2>
+<div class="card red">
+  <h4><span class="k">Read this first</span>What is real and what is mine</h4>
+  <ul>
+    <li><strong>Real exam questions on RAG:</strong> only the two solved above (Jun 2026 Regular Q2 and Makeup Q2). The Dec 2025 paper had no RAG question. Her sample paper and the missing RAGAS example slides were not available.</li>
+    <li><strong>At 56:30 of the 20 Dec review she gave the question shape, not a specific question:</strong> "What is RAG? Why is it useful? Which method is useful in which kind of application? <em>Mostly a real-world case study will be given and asked.</em>" For multimodal RAG: "you should just know the concept, why we need it". She said the pipeline is "more or less the same" for naïve, agentic, multimodal and graph (ingestion, embeddings, retrieval, append context), with differences in how each is implemented. She also named latency, cost and <strong>ROI</strong> as the bottlenecks.</li>
+    <li><strong>So the eight questions below are my own</strong>, written in exactly those shapes, with model answers built from her slides and her words. They are not her questions. Answer aloud first, then open.</li>
+  </ul>
+</div>
+<details class="collapsible"><summary>Q1 [4] What is RAG, and why is it useful? Give two limitations.</summary><div class="answer"><p><strong>What:</strong> Retrieval-Augmented Generation fetches the chunks most relevant to the user's query from the organisation's own data (documents, CSV or Excel, ERP databases) and appends them to the prompt, so the LLM generates an answer <strong>grounded</strong> in that data.</p>
+<p><strong>Why useful:</strong> (1) <strong>fewer hallucinations</strong>, because the answer comes from retrieved evidence and can cite it; (2) <strong>up to date without retraining</strong>, since you update the index instead of the model, which is <strong>cheaper and more dynamic than fine-tuning</strong> (she said about 90% of industry projects use RAG); (3) it can use <strong>private enterprise data</strong> the model never saw; (4) answers are traceable to a source.</p>
+<p><strong>Limitations:</strong> (1) <strong>latency and cost</strong>, because retrieval and embedding add time, and agentic loops add more; the benefit must justify them (<strong>ROI</strong>); (2) <strong>quality depends on retrieval</strong>: wrong or partial chunks, or a different embedding model for the query, give wrong answers, sometimes worse than no RAG.</p></div></details>
+<details class="collapsible"><summary>Q2 [5] Draw and explain the pipeline of Naïve RAG. What stays the same in Graph, Agentic and Multimodal RAG, and what changes?</summary><div class="answer"><p><strong>Naïve RAG (draw):</strong> documents → <em>chunk</em> (fixed size with overlap) → <em>embed</em> → <em>vector store</em> (offline); query → <em>embed with the same model</em> → <em>retrieve top-K</em> (dense, sparse or hybrid with RRF) → <em>append to the prompt</em> → <em>LLM</em> → grounded answer.</p>
+<p><strong>Same in all four</strong> (her point): ingestion, embeddings, retrieval, append the context, generate.</p>
+<div class="table-scroll"><table><thead><tr><th>Variant</th><th>What changes</th></tr></thead><tbody>
+<tr><td>Graph RAG</td><td>An LLM builds a <strong>knowledge graph</strong> (entities and relations) and retrieval is <strong>graph traversal</strong>, optionally plus vector search</td></tr>
+<tr><td>Agentic RAG</td><td>An <strong>agent decides</strong> whether to retrieve, from which source, checks sufficiency, and loops (capped)</td></tr>
+<tr><td>Multimodal RAG</td><td>Each modality gets its own <strong>encoder</strong> into one shared space; a multimodal LLM generates</td></tr>
+</tbody></table></div>
+<p><strong>Key rule:</strong> the same embedding model must index the data and embed the query.</p></div></details>
+<details class="collapsible"><summary>Q3 [6] Explain Agentic RAG with an example. When should you not use it?</summary><div class="answer"><p><strong>Idea:</strong> the LLM is an <strong>agent</strong> that decides <em>whether</em> it needs retrieval at all, <em>which</em> resource to use (vector DB, graph, API, code interpreter, web), whether the retrieved context is <strong>sufficient</strong>, and repeats if not. It can break a complex query into sub-queries, use tools, and self-correct. Components: LLM as the brain, memory, tools and an executor.</p>
+<p><strong>Example:</strong> "Compare the annual energy output of nuclear and solar in 2024." The agent decomposes the question, searches the energy reports, extracts the numbers, uses a calculator tool, checks that both figures are present, and returns a cited answer.</p>
+<p><strong>When not to use it:</strong> simple lookups such as an FAQ or "how many casual leaves do I get?". It costs many LLM calls and adds latency, so it needs <strong>ROI</strong>. Always <strong>cap the number of loops</strong>, otherwise it can run on indefinitely and burn cost without a better answer.</p></div></details>
+<details class="collapsible"><summary>Q4 [6] A law firm wants to answer "Which clauses in our contracts conflict with this regulation, and which clients are affected?" Which RAG variant, and why?</summary><div class="answer"><p><strong>Graph RAG.</strong> The question follows <strong>relationships</strong>: regulation → clause → contract → client. A knowledge graph stores these as nodes and typed edges, and traversal returns the connected path (multi-hop) with an <strong>explainable evidence trail</strong>. Flat vector search returns paragraphs that merely sound similar and cannot follow the links.</p>
+<p><strong>How:</strong> an LLM extracts entities and relations into a graph (for example Neo4j), a question is turned into a graph query (Cypher), traversal runs a few hops, and the result is passed to the LLM. A global question uses community summaries, a specific one uses local traversal.</p>
+<p><strong>Cost:</strong> building and maintaining the graph is expensive, so it is justified here because legal work depends on relationships. Add Agentic RAG only if the task also needs several tools, at higher cost.</p></div></details>
+<details class="collapsible"><summary>Q5 [6] What is Multimodal RAG and why is it needed? Describe its pipeline and give an example question.</summary><div class="answer"><p><strong>Why needed:</strong> much knowledge is in <strong>images, PDF charts and tables, video and audio</strong>. A text-only RAG is blind to it and cannot answer "Which of our products looks like this picture?", "What were the Q3 revenue trends in this chart?" or "Find where the presenter explains the architecture in the video."</p>
+<p><strong>What:</strong> it retrieves from a knowledge base with several data types and generates one answer from all of them. Each modality is encoded into <strong>one shared meaning space</strong> (an image of a dog lands near the word "dog"), which enables <strong>any-to-any search</strong>: a text query can retrieve images and the reverse.</p>
+<p><strong>Pipeline (five steps):</strong> (1) ingestion of PDF, DOCX, images, video; (2) <strong>modality-specific encoding</strong> (CLIP or SigLIP for images, OCR for scanned text, ASR for audio, a vision-language model); (3) a unified vector store; (4) hybrid, cross-modal retrieval (dense plus sparse); (5) context fusion and a <strong>multimodal LLM</strong> (GPT-4o, Gemini) writes the answer.</p>
+<p><strong>Example:</strong> a technician uploads a photo of a damaged part and asks "which part is this and what is its torque value?" The image embedding retrieves the matching manual page, the diagram and the specification table, and the LLM answers from them.</p></div></details>
+<details class="collapsible"><summary>Q6 [4] Compare classical RAG and Multimodal RAG.</summary><div class="answer"><div class="table-scroll"><table>
+<thead><tr><th></th><th>Classical RAG</th><th>Multimodal RAG</th></tr></thead>
+<tbody>
+<tr><td>Data</td><td>Text chunks only</td><td>Text, images, tables, video frames, audio</td></tr>
+<tr><td>Index</td><td>Single-modality index</td><td>Joint embedding space across modalities</td></tr>
+<tr><td>Retrieval</td><td>BM25 or dense vectors</td><td>Cross-modal retrieval (text finds images and the reverse)</td></tr>
+<tr><td>Output</td><td>Text-to-text generation</td><td>Grounded multimodal output</td></tr>
+<tr><td>Enablers</td><td>Text embedding model</td><td>CLIP or SigLIP encoders, vision-language models, multi-vector stores, instruction-tuned multimodal LLMs</td></tr>
+</tbody></table></div>
+<p>Same overall pipeline; the difference is in the encoders and the retrieval step. The cost is heavier infrastructure and more complexity, so use it only where the knowledge really sits in non-text data.</p></div></details>
+<details class="collapsible"><summary>Q7 [6] Match the application to the RAG variant and justify each: (a) a coding assistant, (b) answering student questions from a course handbook, (c) a biomedical research assistant. Add the cost point.</summary><div class="answer"><p>The pattern from her slide:</p>
+<ul>
+<li><strong>(a) Coding assistant → Agentic RAG.</strong> It must plan, call tools (search the codebase, run code), check the result and retry.</li>
+<li><strong>(b) Handbook questions → Naïve RAG.</strong> Single-hop lookups in stable text; one retrieval and one LLM call is enough, and it is the cheapest and fastest.</li>
+<li><strong>(c) Biomedical research → Graph RAG.</strong> Genes, drugs and diseases are linked, and multi-hop relations and explainable paths matter.</li>
+</ul>
+<p><strong>Cost point:</strong> an agentic design can be combined with the others "but it will involve a lot of cost", and graph building is costly too, so start with the simplest variant that works and move up only if results are poor ("start with Naïve; relations → Graph; nothing works → Agentic").</p></div></details>
+<details class="collapsible"><summary>Q8 [5] List the main challenges of deploying RAG and one fix for each.</summary><div class="answer"><div class="table-scroll"><table><thead><tr><th>Challenge</th><th>Fix</th></tr></thead><tbody>
+<tr><td><strong>Latency</strong> (retrieval and embedding add time)</td><td>Cache frequent answers, route simple turns away from the LLM, rerank only when needed</td></tr>
+<tr><td><strong>Cost</strong></td><td>A small model routes each query to the cheapest adequate path; cap agentic loops; check ROI</td></tr>
+<tr><td><strong>Wrong or partial chunks</strong></td><td>Better parsing and chunking (overlap), the same embedding model for data and query, hybrid retrieval with RRF, reranking, K tuning</td></tr>
+<tr><td><strong>Hallucination</strong></td><td>"Answer only from the context", citations, measure faithfulness with RAGAS</td></tr>
+<tr><td><strong>Privacy and security</strong></td><td>Access control on retrieval, keep data in-house or use private deployments</td></tr>
+<tr><td><strong>Evaluation</strong></td><td>RAGAS (faithfulness, answer relevancy, context precision and recall, answer correctness) on a golden test set</td></tr>
+</tbody></table></div></div></details>
+
 <h2 id="practice">Extra practice — 8 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [4] Which RAG variant (Naïve / Graph / Agentic) for each? Justify in one line. (a) HR chatbot answering "How many casual leaves do I get?" (b) Pharma R&amp;D finding genes linked to a drug's side-effect pathway. (c) A research assistant asked "Compare 2023 and 2024 revenue growth of five banks and chart it." (d) Customer FAQ bot with a strict 1-second latency and a tiny budget.</summary>
 <div class="answer"><ul>
