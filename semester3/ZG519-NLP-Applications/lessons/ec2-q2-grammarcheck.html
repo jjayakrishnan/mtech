@@ -434,6 +434,40 @@
   <p><strong>Check:</strong> the same sums with her review example (system flags 10, 8 right; 20 real errors, 14 caught) give \( P = 0.8 \), \( R = 0.7 \), \( F_{0.5} = 0.778 \).</p>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Worked example — ERRANT: score the corrector by error type</span>She listed ERRANT with the evaluation measures (27:57 – 29:35)</h4>
+  <p><strong>What she said:</strong> ERRANT "tells you the type of the error", a tool that finds what kind of error each edit is (syntax, semantics, agreement, spelling and so on). She grouped it with false positive, false negative, precision, recall and F-score. The safe reading is: <strong>know the idea, and be able to score per type with the same P, R and F0.5</strong>, which is what this example does.</p>
+  <p><strong>Source:</strong> "Yesterday he go to market and buyed apple. He recieved a gift in Sunday. She were happy."</p>
+  <p><strong>Step 1 — the gold (reference) edits, each tagged with its type</strong> (ERRANT tags are written as operation + type: <code>R:</code> replace, <code>M:</code> missing, <code>U:</code> unnecessary; the lesson's table uses the short type names):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>#</th><th>Gold edit</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>G1</td><td>go → went</td><td>VERB:TENSE</td></tr>
+<tr><td>G2</td><td>∅ → the (before <em>market</em>)</td><td>DET (missing)</td></tr>
+<tr><td>G3</td><td>buyed → bought</td><td>MORPH</td></tr>
+<tr><td>G4</td><td>∅ → an (before <em>apple</em>)</td><td>DET (missing)</td></tr>
+<tr><td>G5</td><td>recieved → received</td><td>SPELL</td></tr>
+<tr><td>G6</td><td>in → on (before <em>Sunday</em>)</td><td>PREP</td></tr>
+<tr><td>G7</td><td>were → was</td><td>VERB:SVA</td></tr>
+</tbody></table></div>
+  <p><strong>Step 2 — the system's edits (6):</strong> go → went; ∅ → the; buyed → bought; recieved → received; <strong>in → at</strong>; were → was. It never added <em>an</em> before <em>apple</em>.</p>
+  <p><strong>Step 3 — match each system edit to the gold.</strong> An edit is a TP only if the <em>span and the correction both match</em>. Five match (go→went, the, bought, received, was). <strong>in → at</strong> touches the same span as G6 but with the wrong correction, so it is an <strong>FP</strong>, and G6 (in → on) is then also missed, an <strong>FN</strong>. G4 was never attempted, another <strong>FN</strong>. Overall: TP = 5, FP = 1, FN = 2.</p>
+  <p><strong>Step 4 — per type.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Type</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F0.5</th></tr></thead>
+<tbody>
+<tr><td>VERB:TENSE</td><td>1</td><td>0</td><td>0</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>VERB:SVA</td><td>1</td><td>0</td><td>0</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>MORPH</td><td>1</td><td>0</td><td>0</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>SPELL</td><td>1</td><td>0</td><td>0</td><td>1.00</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>DET</td><td>1</td><td>0</td><td>1</td><td>1.00</td><td>0.50</td><td>\( \frac{1.25(1)(0.5)}{0.25(1)+0.5} = 0.833 \)</td></tr>
+<tr class="now"><td>PREP</td><td>0</td><td>1</td><td>1</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td><strong>All types</strong></td><td><strong>5</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td>\( 5/6 = 0.833 \)</td><td>\( 5/7 = 0.714 \)</td><td>\( \frac{1.25(0.833)(0.714)}{0.25(0.833)+0.714} = \mathbf{0.806} \)</td></tr>
+</tbody></table></div>
+  <p>The overall score uses the <strong>summed counts</strong>, not an average of the per-type scores. Dividing: \( F_{0.5} = 0.744/0.923 = 0.806 \).</p>
+  <p><strong>Step 5 — read it as a diagnosis.</strong> The system is perfect on tense, agreement, morphology and spelling, <strong>misses half the article errors</strong> (DET recall 0.50) and <strong>gets prepositions completely wrong</strong>. That is the value of ERRANT: one overall number hides this, the per-type table tells you where to improve. If asked "what does ERRANT add", answer: it classifies each edit by type so P, R and F0.5 can be reported per error type.</p>
+</div>
+
 <div class="lab" id="lab-gec">
   <span class="k">Lab · edit-level P / R / F0.5 scorer</span>
   <div style="display:flex;gap:1rem;flex-wrap:wrap">
