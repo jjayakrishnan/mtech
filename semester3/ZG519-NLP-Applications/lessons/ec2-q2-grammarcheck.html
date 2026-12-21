@@ -276,6 +276,36 @@
   </tbody></table></div>
 </div>
 
+<div class="card">
+  <h4><span class="k">What she said on 20 Dec about this section</span>Confirmed from the recording</h4>
+  <ul>
+    <li>English follows <strong>SVO</strong> (subject, verb, object), so <strong>POS tagging</strong> helps: subject and object are usually nouns, the verb is a verb. Tokenisation, POS tagging and parsing are the pre-processing steps; <strong>rule-based</strong> checking on top "does give a very good accuracy" but needs handcrafted rules, and LanguageTool ships them ready-made.</li>
+    <li><strong>Dependency</strong> and <strong>constituency</strong> parsing both help. Today most checkers use <strong>transformers or encoder-decoder</strong> models trained on incorrect and correct sentence pairs; BERT, LLMs and GECToR (token-level) were named. Customise with <strong>PEFT</strong>.</li>
+    <li>"<em>For the mid-sem you don't have to learn the tools by heart, but you should be aware what the techniques are</em>", with application-oriented questions. <strong>No code or syntax.</strong> The maths for grammar check is <strong>evaluation</strong> (section 8).</li>
+  </ul>
+  <p>So the examples below practise exactly that: apply the rule-based pipeline by hand, score a system, and choose a method for a scenario.</p>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Worked example — rule-based check by hand</span>"She have two cat."</h4>
+  <p><strong>Rules in our tiny rule book (handwritten, as she described):</strong> R1 — a third-person singular subject needs <em>has</em>, not <em>have</em>. R2 — a numeral of 2 or more needs a plural noun. R3 — the SVO order must parse as S → NP VP, NP → (Det) (Num) N, VP → V NP.</p>
+  <p><strong>Step 1 — spell check:</strong> every word is in the dictionary, so nothing flagged (grammar errors are real-word errors).</p>
+  <p><strong>Step 2 — tokenise:</strong> She · have · two · cat · .</p>
+  <p><strong>Step 3 — POS tag with features:</strong> She = PRON (3rd person, singular); have = VERB (present, base form); two = NUM; cat = NOUN (singular); "." = PUNCT.</p>
+  <p><strong>Step 4 — parse.</strong> Constituency, in brackets: <code>(S (NP (PRON She)) (VP (V have) (NP (NUM two) (N cat))))</code>. Dependency arcs: <em>She</em> —nsubj→ <em>have</em>; <em>cat</em> —obj→ <em>have</em>; <em>two</em> —nummod→ <em>cat</em>. The sentence parses as S → NP VP, so <strong>R3 passes</strong>: the structure is a valid SVO; the errors are in the word forms.</p>
+  <p><strong>Step 5 — fire the rules.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Rule</th><th>Test on the parse</th><th>Result</th><th>Suggested edit</th></tr></thead>
+<tbody>
+<tr><td>R1 agreement</td><td>nsubj = <em>She</em> (3sg), verb = <em>have</em> (base form)</td><td>mismatch ⇒ error</td><td>have → <strong>has</strong></td></tr>
+<tr><td>R2 numeral + noun</td><td>nummod <em>two</em> (≥ 2) on <em>cat</em> (singular)</td><td>mismatch ⇒ error</td><td>cat → <strong>cats</strong></td></tr>
+<tr><td>R3 SVO structure</td><td>S → NP VP, VP → V NP</td><td>valid</td><td>none</td></tr>
+</tbody></table></div>
+  <p><strong>Step 6 — output:</strong> "She <strong>has</strong> two <strong>cats</strong>." These are two edits (<code>have→has</code>, <code>cat→cats</code>), which is the form the evaluation section scores.</p>
+  <p><strong>A word-order failure, for contrast:</strong> "<em>Cat the chased dog</em>". POS: NOUN DET VERB NOUN. The rule NP → Det N needs the determiner first, but the tags give N Det, so no NP can be built from the first two words and the constituency parse fails. A failed parse is the signal "word-order error" (the suggestion would be <em>The cat chased the dog</em>).</p>
+  <p><strong>Limits (say these in an exam):</strong> every error type needs its own handwritten rule, so coverage is low; fluency and meaning errors such as "<em>She has two cats, but they is quiet</em>" need another rule each. That is why neural models are added on top.</p>
+</div>
+
 <div class="lab" id="lab-toy">
   <span class="k">Lab · toy rule-based agreement checker (tiny vocabulary — a teaching toy)</span>
   <label>Sentence <input type="text" id="toy-in" value="The price of tvs are very high" size="40"></label>
@@ -297,6 +327,19 @@
 <div class="memorise">
   <span class="k">Memorise</span>
   <p>Production systems are <strong>hybrid</strong>: rules for cheap, well-defined errors; statistics for ranking and real-word errors; neural for fluency. Even the Shakespeare question from class: <em>grammar rules have not changed — the vocabulary has</em>, so the training corpus (Gen-Z text vs Shakespeare) decides the behaviour.</p>
+</div>
+
+<div class="card green">
+  <h4><span class="k">Worked example — choose a method for a scenario</span>The "which approach, and why" question she said to expect</h4>
+  <p><strong>Scenario.</strong> A law firm wants a grammar checker for client contracts. Wrong edits could change legal meaning, the text contains terms like <em>party of the first part</em>, and documents must not leave the firm's servers.</p>
+  <ol>
+    <li><strong>Pick the family:</strong> a <strong>hybrid</strong>. Handwritten or LanguageTool-style <strong>rules</strong> for well-defined errors (agreement, articles, punctuation) because they are transparent, fast and run locally. A <strong>fine-tuned encoder or encoder-decoder model</strong> (BERT-style or GECToR) for fluency errors the rules miss.</li>
+    <li><strong>Customise:</strong> use <strong>PEFT</strong> (for example LoRA) on the firm's own contracts, so legal phrasing is not "corrected" and the whole model is not retrained.</li>
+    <li><strong>Why not a general LLM alone:</strong> it tends to suggest <strong>unnecessary edits</strong> and can rewrite meaning, and sending contracts to a third-party service breaks the privacy requirement.</li>
+    <li><strong>Keep a human in the loop:</strong> show suggestions instead of auto-replacing, because the cost of a wrong edit is high.</li>
+    <li><strong>How to measure it:</strong> edit-level precision, recall and <strong>F0.5</strong>, since precision matters more; ERRANT breaks the errors down by type.</li>
+  </ol>
+  <p><strong>Shape to copy:</strong> name the choice, give two reasons tied to the scenario, name the risk, name how you would measure it.</p>
 </div>
 
 <!-- =========== 5 =========== -->
@@ -374,6 +417,23 @@
     <li>If the system had made <em>only</em> the first two edits: TP = 2, FP = 0, FN = 1 ⇒ \( P = 1.0 \), \( R = 0.667 \), \( F_{0.5} = \dfrac{1.25\times1\times0.667}{0.25\times1+0.667} = 0.909 \) — far better than \( F_1 = 0.8 \): F0.5 <em>rewards being careful</em>.</li>
   </ul>
 </div>
+<div class="card green">
+  <h4><span class="k">Worked example — choose between two systems</span>F0.5 versus F1</h4>
+  <p>On a test set the annotators marked <strong>70 gold edits</strong>. <strong>System A</strong> proposes 40 edits, of which 34 match the gold. <strong>System B</strong> proposes 80 edits, of which 50 match the gold.</p>
+  <p><strong>Step 1 — outcomes (positive = the system proposes an edit):</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>TP</th><th>FP = proposed − TP</th><th>FN = gold − TP</th></tr></thead>
+<tbody>
+<tr><td>System A</td><td>34</td><td>40 − 34 = 6</td><td>70 − 34 = 36</td></tr>
+<tr><td>System B</td><td>50</td><td>80 − 50 = 30</td><td>70 − 50 = 20</td></tr>
+</tbody></table></div>
+  <p><strong>Step 2 — precision and recall.</strong> A: \( P = 34/40 = 0.850 \), \( R = 34/70 = 0.486 \). B: \( P = 50/80 = 0.625 \), \( R = 50/70 = 0.714 \).</p>
+  <p><strong>Step 3 — F0.5.</strong> A: \( \dfrac{1.25\times0.85\times0.486}{0.25\times0.85+0.486} = \dfrac{0.516}{0.698} = \mathbf{0.739} \). B: \( \dfrac{1.25\times0.625\times0.714}{0.25\times0.625+0.714} = \dfrac{0.558}{0.870} = \mathbf{0.641} \).</p>
+  <p><strong>Step 4 — compare with F1.</strong> A: \( 2PR/(P+R) = 0.618 \). B: \( 0.667 \).</p>
+  <p><strong>Step 5 — decide.</strong> F1 prefers B (more edits caught). <strong>F0.5 prefers A</strong> (0.739 vs 0.641) because A makes few wrong changes. For grammar correction use F0.5: an unnecessary edit that changes the writer's meaning is worse than a missed error, the exact reason she gave for weighting precision twice. B would suit a "find everything" use where a human reviews every suggestion.</p>
+  <p><strong>Check:</strong> the same sums with her review example (system flags 10, 8 right; 20 real errors, 14 caught) give \( P = 0.8 \), \( R = 0.7 \), \( F_{0.5} = 0.778 \).</p>
+</div>
+
 <div class="lab" id="lab-gec">
   <span class="k">Lab · edit-level P / R / F0.5 scorer</span>
   <div style="display:flex;gap:1rem;flex-wrap:wrap">
