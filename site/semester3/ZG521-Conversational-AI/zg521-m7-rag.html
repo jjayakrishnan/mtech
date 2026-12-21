@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG521 Module 7 — RAG and Agentic Retrieval (Session 7) — JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">ZG521 · Conversational AI · Mid-Sem · Module 7 — RAG and Agentic Retrieval (Session 7)</div>
+      <h1>RAG, Chunking, Reranking, Grounding and Agentic RAG — the Exam Workbook</h1>
+      <div class="sub">Why RAG, the pipeline (offline/online), RAG vs fine-tuning, chunking with the stride and chunk-count formula, sparse/dense/hybrid retrieval, reranking and hit rate@k, lost in the middle, grounded prompts and the token budget, debugging RAG (retrieval bug vs prompt bug), agentic RAG (routing, iteration, Self-RAG, CRAG) and the RAG family. Built from the Session 7 deck (40 slides), the end of recording 7, the agentic-RAG notebook and the RAG questions in the EC-3 papers.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <a href="zg521-midsem-plan.html">ZG521 mid-sem plan</a> → <strong>M7 RAG</strong></div>
+</header>
+<div class="wrap">
+
+<nav class="sidebar">
+<h4>Start here</h4>
+<a href="#how">How to use this page</a>
+<a href="#kids">Explain like I'm 10</a>
+<a href="#pattern">What the exam asks</a>
+<h4>Theory (slide-matched)</h4>
+<a href="#why">1 · Why RAG?</a>
+<a href="#frame">2 · The RAG framework</a>
+<a href="#lab-fc">&nbsp;&nbsp;RAG or fine-tuning lab</a>
+<a href="#chunk">3 · Chunking</a>
+<a href="#lab-chunk">&nbsp;&nbsp;Chunk-count calculator</a>
+<a href="#lab-demo">&nbsp;&nbsp;Chunking demo</a>
+<a href="#retr">4 · Retrieval (sparse, dense, hybrid)</a>
+<a href="#rerank">5 · Reranking and hit rate@k</a>
+<a href="#lab-hit">&nbsp;&nbsp;Hit-rate lab</a>
+<a href="#ground">6 · Grounding, citations, token budget</a>
+<a href="#lab-tok">&nbsp;&nbsp;Token-budget lab</a>
+<a href="#debug">7 · Debugging RAG</a>
+<a href="#lab-dbg">&nbsp;&nbsp;Which bug? lab</a>
+<a href="#agentic">8 · Agentic RAG</a>
+<a href="#lab-pat">&nbsp;&nbsp;Which pattern? lab</a>
+<a href="#family">9 · The RAG family and revision</a>
+<h4>Exam practice</h4>
+<a href="#pp1">EC-3 Q2B · chunking (legal)</a>
+<a href="#pp2">EC-3 Q2B · RAPTOR</a>
+<a href="#pp3">EC-3 Q3 · vectorless and multimodal</a>
+<a href="#pp4">Q1 7-stage: the retrieval cell</a>
+<a href="#practice">Extra practice (14 Qs)</a>
+<a href="#templates">Answer templates</a>
+<a href="#cheat">Cheat sheet</a>
+<a href="#flashcards">Self-check</a>
+<h4>Related</h4>
+<a href="zg521-midsem-plan.html">← ZG521 mid-sem plan</a>
+<a href="zg521-m6-embeddings-retrieval.html">← M6 Embeddings and retrieval</a>
+</nav>
+
+<main class="content">
+
+<h2 id="how">How to use this page</h2>
+<p>This is the <strong>last mid-sem module</strong>. The two EC-2 papers have no stand-alone RAG question, but RAG is the <em>backbone of every scenario answer</em> (the Retrieval stage of the Q1 7-stage pipeline, sample Q4(c) on rerankers) and the course closes the mid-sem portion with it. The EC-3 papers show the style (chunking for a legal RAG, RAPTOR, vectorless RAG, multimodal RAG with percentages). The one calculation she worked on the board is the <strong>chunk-count formula with overlap and stride</strong>: learn it cold.</p>
+<div class="card red">
+  <h4><span class="k">What Ma'am said (the end of recording 7, plus the exam briefing)</span></h4>
+  <ul>
+    <li><strong>The exam, in her words:</strong> "Syllabus is <strong>Session 1 to Session 7</strong>… you have <strong>5 questions, each question carries 6 marks</strong>… basic formulas you will know, like <strong>cosine similarity, Euclidean distance, softmax, sigmoid</strong>… if the formulas are very overwhelming, they will be shared in the question, so don't mug them up, but <strong>you should know how to apply</strong>. Striding and all this, all very simple… <strong>come prepared for numericals and case studies, no direct question. For sure, 100%. Given a scenario, you have to give the answer, or given the numerical, you have to solve.</strong>"</li>
+    <li><strong>RAG = an open-book exam:</strong> the question paper is the query; the Xerox/books are the documents; you retrieve the answer and rewrite it on your answer sheet. In RAG the <strong>LLM rewrites (paraphrases)</strong> the retrieved content. "RAG by hand" = pasting the Wikipedia page into the prompt: the evidence is then in the context window.</li>
+    <li><strong>Chunk-count numerical (worked on the board):</strong> chunk size 512, overlap 15% → overlap ≈ 77 tokens, <strong>stride = 512 − 77 = 435</strong>; document N = 10,000 tokens → chunks = (10,000 − 512)/435 + 1 = 21.8… → <strong>22 + 1 = 23 chunks</strong>. (She mis-spoke "535" once; the slide says 435.) A no-overlap check: 1,000 tokens in chunks of 200 → 5 chunks.</li>
+    <li><strong>Chunk size rules of thumb (her use cases):</strong> factoid QA / product catalogue / FAQ (one- or two-line answers) → <strong>small chunks</strong> (128–256 tokens); explanations, procedures, technical documents, policy handbooks (an answer is a paragraph) → <strong>about 512</strong>; summarisation, long reasoning, research papers, legal contracts → <strong>1,024+</strong>. "Small chunks are precise, big chunks carry context, <strong>every token also costs money</strong>" (retrieved tokens = chunk size × top-k fill the context window).</li>
+    <li><strong>Chunking strategies:</strong> fixed-size (split by count; may cut mid-sentence), sentence-based (chunks end on sentence boundaries; "four or five lines of Python"), recursive (try paragraph breaks first, then lines, sentences, words; "very popular first of all"), semantic (group neighbouring sentences by similarity with a threshold, e.g. start a new chunk if cosine &lt; 0.7; compute-heavy; use when one document has several topics). "Choosing the chunking algorithm is also a strategy."</li>
+    <li><strong>The embedding dimension of the query and of the stored chunks must match</strong> (her 384-d example); the online embedding must use the <em>same model</em> as the offline one.</li>
+    <li><strong>She shared three advanced-RAG papers:</strong> Self-RAG, Adaptive-RAG and Corrective RAG (CRAG) (Session-7-papers). The agentic-RAG, reranking and grounding slides were <strong>not reached in the recording</strong> ("we'll complete next week, then revision"), so study them from the slides.</li>
+    <li>The agentic-RAG notebook (Qwen 2.5 3B via Ollama; BGE + BM25 + RRF) is the class demo: Agent → Retrieval → LLM → Relevance check → loop back if failed, bounded by <code>max_iterations</code>.</li>
+  </ul>
+</div>
+
+<h2 id="kids">Explain it like I'm 10 — The open-book exam with a clever librarian</h2>
+<div class="card green">
+  <h4><span class="k">The story</span>A forgetful genius with a library card</h4>
+  <ul>
+    <li><strong>The genius (the LLM) read a huge pile of books once, then the books were taken away.</strong> It writes beautifully but (1) cannot know anything newer than its last book (<em>knowledge cut-off</em>), (2) has never seen your company's private papers, and (3) when it does not know, it often <strong>makes something up with a straight face</strong> (<em>hallucination</em>).</li>
+    <li><strong>RAG = open-book exam.</strong> Before answering, a helper <em>fetches</em> the right pages and clips them to the question. The genius answers <em>from the pages</em>. Three steps: <strong>Retrieve</strong> the pages → <strong>Augment</strong> the question with them → <strong>Generate</strong> the answer.</li>
+    <li><strong>Chunking = cutting a big book into index cards.</strong> A 200-page manual cannot be searched as one lump, so cut it into cards. Cards that are too small lose the story (precise but no context); cards too big are blurry and expensive. <strong>Overlap</strong> = let neighbouring cards share a sentence or two so a fact on the edge is not chopped in half. <strong>Stride</strong> = how far you slide to start the next card (card size − overlap).</li>
+    <li><strong>Two searchers:</strong> the <em>word-matcher</em> (BM25) and the <em>meaning-matcher</em> (embeddings). Ask both, mix their lists by rank (RRF), then a strict <strong>re-reader (cross-encoder)</strong> carefully reads the few best cards <em>together with the question</em> and picks the top 3–5.</li>
+    <li><strong>The backpack limit (token budget).</strong> Only so much fits on the desk. Rules, chat history, the answer's space and the cards must all fit; do the sums before packing.</li>
+    <li><strong>Rules of the game (grounding):</strong> "Answer only from these cards. Write the card number after every claim. If it is not on the cards, say <em>Not in the provided policy</em>." Put the <strong>best card first</strong> (the middle of a long pile gets ignored: <em>lost in the middle</em>).</li>
+    <li><strong>When the answer is wrong, find <em>which</em> step broke:</strong> if the wrong card was fetched (an old 2023 policy beat the 2025 one), it is a <strong>retrieval bug</strong>; if the right card was on the desk and the genius ignored it and used its memory, it is a <strong>prompt bug</strong>.</li>
+    <li><strong>Agentic RAG = the genius becomes a detective.</strong> It decides <em>whether</em> to search, <em>where</em> (documents or database), rewrites a bad search, searches again for the second clue, grades its own evidence, and stops after a few tries ("insufficient evidence").</li>
+  </ul>
+</div>
+
+<h2 id="pattern">What the exam asks from this module</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Question style</th><th>What you must produce</th></tr></thead>
+<tbody>
+<tr><td><strong>Numerical:</strong> chunks from N tokens, size, overlap (stride); retrieved tokens = size × top-k; token budget (window − instructions − history − answer) ÷ chunk size; hit rate@k; accuracy change in percentage points; token reduction %</td><td>Formula → substitute → ceil/floor → state the assumption</td></tr>
+<tr><td><strong>Scenario:</strong> "a legal/HR/healthcare bot gives wrong or stale answers": diagnose retrieval vs prompt bug; choose chunk size and strategy; choose RAG vs fine-tuning; add hybrid search/reranking/metadata filters</td><td>Name the failing stage → cause → fix → how to measure (hit rate@k)</td></tr>
+<tr><td><strong>Design:</strong> "design a RAG pipeline" / the Retrieval + Generation cells of the 7-stage answer</td><td>Offline (ingest, chunk, embed, index with metadata) and online (embed, search, rerank, prompt, generate, cite, verify) with the decisions justified</td></tr>
+<tr><td><strong>Agentic:</strong> when classical RAG fails and which pattern fixes it (rewrite, multi-query, HyDE, multi-hop, routing, Self-RAG, CRAG)</td><td>Match symptom → pattern → cost trade-off (more LLM calls) → loop cap</td></tr>
+</tbody></table></div>
+<div class="card memorise"><h4><span class="k">Memorise</span></h4>
+<p>overlap \( =\text{chunk size}\times\text{ratio} \); stride \( =\text{chunk size}-\text{overlap} \); chunks \( =\left\lceil\dfrac{N-\text{chunk size}}{\text{stride}}\right\rceil+1 \); retrieved tokens \( =\text{chunk size}\times\text{top-}k \); chunks that fit \( =\left\lfloor\dfrac{\text{window}-\text{instructions}-\text{history}-\text{answer}}{\text{chunk size}}\right\rfloor \); hit rate@k \( =\dfrac{\text{queries with a hit in top-}k}{\text{total queries}} \).</p></div>
+
+<!-- ============ 1 ============ -->
+<h2 id="why">1 · Why RAG? (slides 3–6)</h2>
+<ul>
+  <li><strong>The cricket story:</strong> ask who won the 2023 World Cup. (1) After the training cut-off the model says it does not know: honest but not helpful. (2) Asked again, it names a winner: fluent, confident and wrong, a <strong>hallucination</strong> (a fluent answer not supported by facts). Chat apps that browse the web bolt search on top; the model itself still lacks the new facts.</li>
+  <li><strong>Why LLMs get facts wrong:</strong> (1) <strong>built to predict the next token</strong>, not to be a fact database; (2) <strong>knowledge cut-off</strong>: weights freeze when training ends (GPT-4.1 knows nothing after June 2024); (3) <strong>no private data</strong>: it never saw your policies, tickets or contracts; (4) hallucination: it picks the most probable words, not verified facts. <strong>RAG supplies the one thing it lacks: the right facts</strong> (context engineering).</li>
+  <li><strong>"RAG by hand":</strong> find the source (the Wikipedia page), paste it into the prompt, ask again → the model answers correctly (Australia), because the evidence is now in its context window. RAG automates this for every question.</li>
+</ul>
+
+<!-- ============ 2 ============ -->
+<h2 id="frame">2 · The RAG framework (slides 7–12)</h2>
+<ul>
+  <li><strong>Definition (Lewis et al., 2020):</strong> RAG adds relevant external text to the LLM input so answers are <strong>grounded and current</strong>. Steps: <strong>Retrieve</strong> relevant passages → <strong>Augment</strong> the prompt with them → <strong>Generate</strong> a grounded answer. <strong>Two memories:</strong> parametric (model weights) + non-parametric (external index).</li>
+  <li><strong>The original RAG model:</strong> a retriever (<strong>DPR</strong>, score = inner product of query and passage encodings) and a generator (<strong>BART</strong>, reads the query plus each passage), trained end to end: \( P(y|x)\approx\sum_{z\in\text{top-}k}P(z|x)\,P(y|x,z) \). Benefits: grounding, freshness (update the index, not the weights), private data, attribution (point to the source).</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Your need</th><th>Choose RAG when…</th><th>Choose fine-tuning when…</th></tr></thead>
+<tbody>
+<tr><td><strong>Knowledge</strong></td><td>it changes often (policies, prices)</td><td>it is stable</td></tr>
+<tr><td><strong>Sources</strong></td><td>answers must be cited and audited</td><td>citations are not needed</td></tr>
+<tr><td><strong>Goal</strong></td><td>answer from documents</td><td>change style, format or tone</td></tr>
+<tr><td><strong>Access control</strong></td><td>users see different documents: filter at retrieval</td><td>all users may see the same data</td></tr>
+<tr><td><strong>Cost and risk</strong></td><td>pay per query; no retraining</td><td>pay up front; may forget old skills</td></tr>
+</tbody></table></div>
+<p><strong>They combine well:</strong> RAG decides <em>what the model knows</em>; fine-tuning decides <em>how it behaves</em>.</p>
+<div class="lab" id="lab-fc">
+  <span class="k">Lab · RAG or fine-tuning?</span>
+  <label>Knowledge changes <select id="fc-1"><option value="r">often (weekly)</option><option value="f">rarely</option></select></label>
+  <label>Answers must be cited <select id="fc-2"><option value="r">yes</option><option value="f">no</option></select></label>
+  <label>Main goal <select id="fc-3"><option value="r">answer from documents</option><option value="f">change tone/format</option></select></label>
+  <label>Users see different documents <select id="fc-4"><option value="r">yes</option><option value="f">no</option></select></label>
+  <div class="out" id="fc-out"></div>
+</div>
+<h3>The pipeline: offline and online (slides 11–12)</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>OFFLINE (runs when documents change)</th><th>ONLINE (every query: must be fast)</th></tr></thead>
+<tbody>
+<tr><td><strong>Data</strong> (docs, wikis, PDFs) → <strong>Chunk</strong> (split) → <strong>Embed</strong> (to vectors) → <strong>Vector DB</strong> (vectors + chunk text + metadata)</td><td><strong>Query</strong> → <strong>Embed</strong> (the <em>same</em> model!) → <strong>Search top-k</strong> (dense or hybrid) → <strong>Rerank</strong> to top-n → <strong>LLM prompt</strong> (rules + chunks + query) → answer</td></tr>
+</tbody></table></div>
+<p><strong>Five design choices:</strong> (1) what to index (sources, metadata id/section/version, update policy); (2) how to chunk (size, overlap, sentence/structure-aware); (3) how to retrieve (sparse, dense or hybrid with RRF); (4) how to rank (rerank a shortlist: recall first, then precision); (5) how to build the prompt (grounding rules, citations, chunk order, token budget).</p>
+
+<!-- ============ 3 ============ -->
+<h2 id="chunk">3 · Chunking (slides 13–15 and her board work)</h2>
+<ul>
+  <li><strong>Why chunk:</strong> (1) keep topics findable (one vector per document blurs its topics); (2) <strong>fit the embedder</strong> (a chunk longer than the model's limit is silently cut: all-MiniLM-L6-v2 takes 256 word pieces); (3) <strong>fit the LLM window</strong> (top-k chunks + instructions + query must fit together).</li>
+</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Strategy</th><th>Method</th><th>Pros</th><th>Cons</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><strong>Fixed-size</strong></td><td>Split by token/character count (e.g. 512)</td><td>Simple, predictable</td><td>May split mid-sentence or mix topics</td><td>Uniform documents</td></tr>
+<tr><td><strong>Sentence-based</strong></td><td>Chunks always end on a sentence boundary</td><td>Never cuts a sentence; a few lines of code</td><td>Sizes vary</td><td>Prose</td></tr>
+<tr><td><strong>Recursive</strong></td><td>Hierarchical: headers → paragraphs → sentences → characters; fall back to a smaller separator only when the piece is still too big</td><td>Respects structure</td><td>Format-dependent</td><td>Structured documents (legal, manuals)</td></tr>
+<tr><td><strong>Semantic</strong></td><td>Split where neighbouring-sentence similarity drops below a threshold (e.g. cos &lt; 0.7 starts a new chunk)</td><td>Preserves context/topic</td><td>Variable sizes; compute-heavy</td><td>Mixed content, several topics per document</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Chunk size</th><th>Retrieval</th><th>Generation</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td>128–256 tokens</td><td>precise</td><td>less context</td><td>factoid QA, FAQ, product catalogue</td></tr>
+<tr><td>512 tokens</td><td>balanced</td><td>balanced</td><td>general purpose; procedures, policy handbooks</td></tr>
+<tr><td>1,024+ tokens</td><td>diluted</td><td>rich context</td><td>summarisation, long reasoning, research papers, legal contracts</td></tr>
+</tbody></table></div>
+<div class="card green"><h4><span class="k">The formulas (slide 15) and her worked example</span></h4>
+<p>Overlap = chunk size × ratio (10–20%). Stride = chunk size − overlap. Chunks = \( \lceil (N-\text{chunk size})/\text{stride}\rceil+1 \), where N = document tokens. Retrieved tokens = chunk size × top-k.</p>
+<ul>
+  <li><strong>Example:</strong> chunk size 512, overlap ratio 0.15 → overlap = 512 × 0.15 = 76.8 ≈ <strong>77</strong>; stride = 512 − 77 = <strong>435</strong>. N = 10,000: (10,000 − 512)/435 = 9,488/435 = 21.81 → ⌈21.81⌉ = 22; <strong>22 + 1 = 23 chunks</strong>.</li>
+  <li><strong>No overlap:</strong> 1,000 tokens, chunk 200 → (1,000 − 200)/200 + 1 = 5 chunks. <strong>Fixed word chunks:</strong> 600 words in chunks of 250 words → 250, 250, 100 = 3 chunks (the last one is a short partial chunk).</li>
+  <li><strong>Cost:</strong> top-5 with 128-token chunks = 640 tokens; with 512-token chunks = 2,560 tokens (a bigger bill and a longer wait before the answer starts).</li>
+  <li><strong>Rounding rule:</strong> state whether you round the overlap (76.8 → 77) and use ⌈ ⌉ for the last partial chunk; if the paper gives its own numbers, follow them.</li>
+</ul></div>
+<div class="lab" id="lab-chunk">
+  <span class="k">Lab · chunk-count and cost calculator</span>
+  <label>Document tokens N <input type="number" id="ck-n" value="10000" style="width:7rem"></label>
+  <label>Chunk size <input type="number" id="ck-c" value="512" style="width:5rem"></label>
+  <label>Overlap ratio <input type="number" id="ck-o" value="0.15" step="0.01" style="width:5rem"></label>
+  <label>Top-k retrieved <input type="number" id="ck-k" value="5" style="width:4rem"></label>
+  <div class="out" id="ck-out"></div>
+</div>
+<div class="lab" id="lab-demo">
+  <span class="k">Lab · see the three strategies cut the same text (sizes in words; the real systems use tokens)</span>
+  <label>Text (blank line = new paragraph) <textarea id="cd-in" rows="8" cols="60">Employees may carry forward up to 10 unused leave days into the next calendar year. Days beyond the limit are encashed at basic pay.
+
+Maternity leave is 26 weeks of paid leave. It can start up to 8 weeks before the expected date of delivery.
+
+Form LTA-12 must be submitted by 15 March. Late forms are not accepted.</textarea></label>
+  <label>Chunk size (words) <input type="number" id="cd-s" value="20" style="width:4rem"></label>
+  <label>Overlap (words, fixed only) <input type="number" id="cd-ov" value="0" style="width:4rem"></label>
+  <div class="out" id="cd-out"></div>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="retr">4 · Retrieval: sparse, dense, ANN and hybrid (slides 16–20)</h2>
+<p>This repeats <a href="zg521-m6-embeddings-retrieval.html">Module 6</a> in RAG language. Ravi types <strong>"vacation days"</strong> and the manual says <strong>"annual leave"</strong>: only <em>dense</em> finds it. He types <strong>"form LTA-12 deadline"</strong>: only <em>sparse</em> (BM25) reliably finds the exact code.</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Sparse (TF-IDF / BM25)</th><th>Dense (DPR / embeddings)</th></tr></thead>
+<tbody>
+<tr><td>Matches</td><td>Shared words; rare words count more; inverted index (word → chunks)</td><td>Meaning: learned 384–768-d vectors, all non-zero</td></tr>
+<tr><td>Strong</td><td>Exact codes, IDs, names; fast; explainable</td><td>Synonyms and paraphrases</td></tr>
+<tr><td>Weak</td><td>Misses synonyms</td><td>Misses exact terms/codes</td></tr>
+<tr><td>Score</td><td>BM25 with saturation (k₁) and length normalisation (b)</td><td>Cosine or dot product; DPR = two BERT encoders, beat BM25 by 9–19 points in top-20 accuracy</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Fast search:</strong> exact (flat) search compares with every vector (perfect recall, time grows with the corpus); <strong>ANN</strong> (HNSW graphs, IVF clusters) trades a little recall for large speed-ups. <strong>Vector index</strong> (FAISS, hnswlib: a library for fast in-memory search) vs <strong>vector database</strong> (Chroma, Qdrant, Milvus, Weaviate, pgvector: index + storage + metadata filters, updates, access control).</li>
+  <li><strong>Hybrid + RRF</strong> \( \text{RRF}(d)=\sum_r 1/(k+\text{rank}_r(d)) \), k = 60. Slide example: ch12 (dense 4, BM25 2) = 1/64 + 1/62 = 0.0318 ← top; ch31 (2, 5) = 1/62 + 1/65 = 0.0315; ch7 (1, not found) = 1/61 = 0.0164. <strong>Agreement wins:</strong> ch12 is found by both retrievers, so it beats ch7, the dense top hit.</li>
+</ul>
+
+<!-- ============ 5 ============ -->
+<h2 id="rerank">5 · Reranking and hit rate@k (slides 21–22)</h2>
+<p><strong>Retrieve wide, rank narrow.</strong> The fused list has about 50 candidates, but only 3–5 fit in the prompt.</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Stage 1: retrieve</th><th>Stage 2: rerank</th></tr></thead>
+<tbody>
+<tr><td>Goal</td><td><strong>Recall</strong>: do not miss the answer</td><td><strong>Precision</strong>: best chunk first</td></tr>
+<tr><td>Reads</td><td>Query and chunk <em>separately</em> (BM25, bi-encoder)</td><td>Query and chunk <em>together</em> (cross-encoder)</td></tr>
+<tr><td>Scope</td><td>Whole index → top-k (e.g. 50)</td><td>Top-k → top-n (e.g. 3–5)</td></tr>
+<tr><td>Cost</td><td>Cheap: chunk vectors precomputed</td><td>Slow per pair: shortlist only</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Hit rate@k</strong> \( =\dfrac{\text{queries with a hit in the top-}k}{\text{total queries}} \). A query is a <em>hit</em> if any of the top-k chunks contains its answer span. <strong>No LLM calls needed</strong>, so it is cheap enough to compare chunk sizes, embedding models, or BM25 vs hybrid. <strong>"Before blaming the LLM, check: did the right chunk even come back?"</strong></li>
+</ul>
+<div class="card green"><h4><span class="k">Slide example</span></h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Query</th><th>Top-3 retrieved (✓ = holds the answer)</th><th>Hit@1</th><th>Hit@3</th></tr></thead>
+<tbody>
+<tr><td>Carry-forward limit?</td><td>ch12 ✓ · ch31 · ch7</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Encashment rule?</td><td>ch7 · ch31 ✓ · ch2</td><td>No</td><td>Yes</td></tr>
+<tr><td>Maternity leave?</td><td>ch4 · ch9 · ch2 (none)</td><td>No</td><td>No</td></tr>
+<tr><td><strong>Hit rate</strong></td><td></td><td><strong>1/3 = 33%</strong></td><td><strong>2/3 = 67%</strong></td></tr>
+</tbody></table></div>
+<p>The third query fails at retrieval: <strong>no prompt fix can recover it</strong>.</p></div>
+<div class="lab" id="lab-hit">
+  <span class="k">Lab · hit rate@k (one line per query: <code>query, rank of the first chunk holding the answer</code>; use - for never retrieved)</span>
+  <label>Queries <textarea id="ht-in" rows="5" cols="40">Carry-forward limit?, 1
+Encashment rule?, 2
+Maternity leave?, -</textarea></label>
+  <label>Also compute for k = <input type="number" id="ht-k" value="5" style="width:4rem"></label>
+  <div class="out" id="ht-out"></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="ground">6 · Grounding, citations and the token budget (slides 23–26)</h2>
+<ul>
+  <li><strong>Lost in the middle (Liu et al., 2024):</strong> accuracy is highest when the answer is at the <strong>start or end</strong> of the context and lowest in the <strong>middle</strong> (a U-shape); with the answer in the middle of 20 documents, GPT-3.5-Turbo can score <em>below its closed-book result</em>. <strong>What to do:</strong> best chunk first, question last; retrieve <em>fewer, better</em> chunks; compress or summarise long context.</li>
+  <li><strong>The grounded prompt:</strong> (1) <strong>grounding rules</strong>: answer only from the context; if it conflicts with what you know, follow the context; cite the chunk id for every claim; fixed refusal text ("Not in the provided policy."). (2) <strong>Chunks with metadata</strong> (id, heading trail, version/date) so the model can cite and prefer the newer chunk. (3) <strong>Best chunk first, question last.</strong></li>
+  <li><strong>Citation-aware responses:</strong> <strong>label</strong> every chunk with an id and source; <strong>require</strong> a citation after each claim and refuse if no chunk supports it; <strong>verify</strong> that each cited chunk really contains the claim (string match or an LLM/NLI judge); <strong>show</strong> the user the sources (title, section, version).</li>
+</ul>
+<div class="card green"><h4><span class="k">Token budget arithmetic (slide 26): Llama-3-8B-Instruct, 8K window</span></h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Item</th><th>Tokens</th></tr></thead>
+<tbody>
+<tr><td>Context window</td><td>8,192</td></tr>
+<tr><td>Instructions, rules and query</td><td>− 650</td></tr>
+<tr><td>Chat history kept</td><td>− 1,400</td></tr>
+<tr><td>Answer headroom (max_new_tokens)</td><td>− 1,000</td></tr>
+<tr><td><strong>Left for retrieved chunks</strong></td><td><strong>5,142</strong></td></tr>
+<tr><td>Average chunk size 512 → chunks that fit</td><td><strong>⌊5,142/512⌋ = 10</strong></td></tr>
+</tbody></table></div>
+<p><strong>Try the 4K window:</strong> 4,096 − 650 − 1,400 − 1,000 = 1,046 → <strong>2 chunks</strong>; history now outweighs the evidence. <strong>Reserve the answer first</strong> (if the prompt fills the window the reply is cut off), and set a truncation or summary policy for history because it grows every turn.</p></div>
+<div class="lab" id="lab-tok">
+  <span class="k">Lab · token budget</span>
+  <label>Context window <input type="number" id="tb-w" value="8192" style="width:6rem"></label>
+  <label>Instructions + query <input type="number" id="tb-i" value="650" style="width:5rem"></label>
+  <label>Chat history <input type="number" id="tb-h" value="1400" style="width:5rem"></label>
+  <label>Answer headroom <input type="number" id="tb-a" value="1000" style="width:5rem"></label>
+  <label>Chunk size <input type="number" id="tb-c" value="512" style="width:5rem"></label>
+  <div class="out" id="tb-out"></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="debug">7 · Debugging RAG: retrieval bug or prompt bug? (slides 27–28)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Failure 1: confident but wrong</th><th>Failure 2: context ignored</th></tr></thead>
+<tbody>
+<tr><td>What you see</td><td>Answer is <strong>wrong but supported</strong>: "carry forward up to 5 days [chunk 07]" (the stale 2023 chunk)</td><td>Right chunk is in the prompt, answer is <strong>wrong and not supported</strong>: "most companies allow around 5 days" (answered from memory)</td></tr>
+<tr><td>Diagnosis</td><td><strong>Retrieval bug</strong>: the old version outranked the 2025 policy</td><td><strong>Prompt bug</strong>: no grounding rules; chunk buried mid-prompt after a long history</td></tr>
+<tr><td>Fix</td><td>At indexing: remove or down-rank old versions; filter on a version/date field; better ranking (hybrid, rerank)</td><td>At the prompt: add grounding and conflict rules, put the best chunk first, trim history</td></tr>
+</tbody></table></div>
+<p><strong>A grounded, cited, wrong answer is a retrieval bug, not an LLM bug. Right chunk, wrong answer is a prompt bug.</strong> And if the right chunk was never retrieved (hit-rate failure), no prompt fix can help.</p>
+<div class="lab" id="lab-dbg">
+  <span class="k">Lab · which bug?</span>
+  <label>Was the chunk containing the answer in the retrieved set? <select id="db-r"><option value="y">yes</option><option value="n">no</option></select></label>
+  <label>Did the answer follow the retrieved chunks? <select id="db-s"><option value="y">yes (supported)</option><option value="n">no (ignored/from memory)</option></select></label>
+  <label>Is the answer correct? <select id="db-c"><option value="n">no</option><option value="y">yes</option></select></label>
+  <div class="out" id="db-out"></div>
+</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="agentic">8 · Agentic RAG (slides 29–36)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Pattern</th><th>What it does</th><th>HR example</th></tr></thead>
+<tbody>
+<tr><td><strong>Query rewriting</strong></td><td>Fixes a vague follow-up before searching</td><td>"What about the rest?" → "leave beyond the carry-forward limit"</td></tr>
+<tr><td><strong>Multi-query</strong></td><td>Searches several rewordings, merges the results</td><td>"carry forward leave" + "unused leave next year"</td></tr>
+<tr><td><strong>HyDE</strong></td><td>Drafts a <em>hypothetical answer</em>, embeds that draft, searches with it</td><td>"Employees may carry forward…" → search</td></tr>
+<tr><td><strong>Multi-hop</strong></td><td>The next search uses the previous answer</td><td>Who is my manager? → their approval rule</td></tr>
+<tr><td><strong>Routing</strong></td><td>Picks where (and whether) to search</td><td>policy → documents; leave balance → HR database</td></tr>
+<tr><td><strong>Self-check</strong></td><td>Grades the evidence; retries if weak</td><td>off-topic chunks → rewrite and retry</td></tr>
+</tbody></table></div>
+<p>Each pattern adds LLM calls: <strong>better answers, more cost and latency</strong>.</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Classical RAG</th><th>Agentic RAG</th></tr></thead>
+<tbody>
+<tr><td>Flow</td><td>Retrieve once → generate</td><td>Retrieve, check, retrieve again if needed</td></tr>
+<tr><td>Source</td><td>One vector store</td><td>Chooses where to look: vectors for text, SQL for numbers</td></tr>
+<tr><td>Who decides</td><td>You, when building the pipeline</td><td>The LLM, at run time (retrieval is a <em>tool</em>)</td></tr>
+<tr><td>Cost</td><td>Fixed and predictable</td><td>Varies: more steps, more LLM calls</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Example:</strong> "Did the leave policy change between 2024 and 2025?" Classical RAG searches once and may find one year only; agentic RAG searches 2024, then 2025, then compares. <strong>Go agentic only when questions need it, and cap the number of steps.</strong></li>
+  <li><strong>Four roles:</strong> <strong>Planner</strong> (splits into sub-queries), <strong>Router</strong> (where, and whether, to search), <strong>Executor</strong> (calls tools, handles retries), <strong>Self-checker</strong> (grounded and complete? else loop).</li>
+  <li><strong>Adaptive-RAG (routing, Jeong et al., 2024):</strong> a small classifier (T5-Large) predicts query complexity and routes: <strong>A, no retrieval</strong> ("Paris is the capital of what?"); <strong>B, single-step</strong> ("When is Michael Phelps' birthday?"); <strong>C, multi-step</strong> ("What currency is used in Billy Giles' birthplace?"). Single-step is cheap but fails multi-hop; multi-step is accurate but wasteful on easy questions; routing gets both.</li>
+  <li><strong>Iterative search loop:</strong> (1) analyse/rewrite the query and decide if data is needed; (2) retrieve with tools (vector store, database, web, API); (3) generate a draft; (4) check the answer, and if not grounded/relevant rewrite and loop. <strong>Stop rule:</strong> cap the loop (e.g. 3 rounds) then reply "insufficient evidence". (The class notebook: Agent → Retrieval → LLM → Relevance check → back to the Agent on failure, bounded by <code>max_iterations</code>.)</li>
+  <li><strong>Self-RAG (Asai et al., 2024): mid-generation revision.</strong> The model emits <strong>reflection tokens</strong> as it writes: <code>[Retrieve]</code> (should I retrieve now? yes/no/continue), <code>[IsREL]</code> (is this passage relevant?), <code>[IsSUP]</code> (does the passage support my output? fully/partially/no), <code>[IsUSE]</code> (how useful, 5…1). It retrieves only when needed, drafts one segment per passage, critiques each, keeps the best and continues; a critic labels training data offline so inference uses <strong>one model</strong>. 7B/13B Self-RAG beat ChatGPT on open-domain QA, reasoning and fact verification.</li>
+  <li><strong>Corrective RAG, CRAG (Yan et al., 2024):</strong> <em>before</em> generating, a lightweight <strong>retrieval evaluator</strong> (T5-large, 0.77B) grades each document: <strong>Correct</strong> (high score) → refine (decompose → filter → recompose); <strong>Incorrect</strong> (low) → discard, rewrite the query and <strong>web search</strong>; <strong>Ambiguous</strong> → do both and combine.</li>
+</ul>
+<div class="lab" id="lab-pat">
+  <span class="k">Lab · which pattern fixes my symptom?</span>
+  <label>Symptom <select id="pt-s">
+    <option value="0">Vague follow-up question ("what about the rest?")</option>
+    <option value="1">One wording misses relevant chunks (vocabulary mismatch)</option>
+    <option value="2">Query is short and the documents are long, formal answers</option>
+    <option value="3">Question needs two steps (answer of step 1 feeds step 2)</option>
+    <option value="4">Some questions need no search, some need a database</option>
+    <option value="5">Retrieved chunks are off-topic and the model answers anyway</option>
+    <option value="6">Model should search only when it is unsure, and check each claim</option>
+    <option value="7">Need numbers from a table plus text from documents</option>
+  </select></label>
+  <div class="out" id="pt-out"></div>
+</div>
+
+<!-- ============ 9 ============ -->
+<h2 id="family">9 · The RAG family and revision (slides 37–39)</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Group</th><th>Variants (each changes one stage of the same pipeline)</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>Naive dense RAG; Hybrid RAG (dense + sparse)</td></tr>
+<tr><td>Query-enhanced</td><td>HyDE; Adaptive-RAG (routing)</td></tr>
+<tr><td>Self-correcting</td><td>Self-RAG; CRAG</td></tr>
+<tr><td>Hierarchical and graph</td><td><strong>RAPTOR</strong> (recursive clustering and summarising of chunks into a tree, so retrieval can use summaries at several levels); <strong>GraphRAG</strong> (a knowledge graph of entities/relations)</td></tr>
+<tr><td>Agentic</td><td>Agentic RAG; Speculative RAG</td></tr>
+<tr><td>Frontier</td><td>Multimodal RAG (ColPali: page images); RL-trained search (Search-R1)</td></tr>
+<tr><td>Vectorless</td><td><strong>PageIndex</strong>: an LLM navigates a document's table-of-contents tree instead of vector search</td></tr>
+</tbody></table></div>
+<div class="card memorise"><h4><span class="k">Her six takeaways (slide 38)</span></h4>
+<p>1 <strong>Open the book</strong>: LLMs predict; RAG adds retrieved evidence at query time. 2 <strong>Chunk with care</strong>: size, overlap and structure decide what can be found. 3 <strong>Retrieve wide, rank narrow</strong>: hybrid BM25 + dense, fused by RRF, then rerank. 4 <strong>Ground and cite</strong>: rules, metadata, best chunk first; verify citations. 5 <strong>Debug by stage</strong>: wrong evidence = retrieval bug; ignored evidence = prompt bug. 6 <strong>Agentic only when needed</strong>: route, iterate, self-check, cap the steps.</p></div>
+
+<!-- ============ PAST PAPERS ============ -->
+<h2 id="pp1">EC-3 Set 1 · Q2B — chunking for a legal RAG [4 marks] <span class="pill">my answer</span></h2>
+<div class="card"><h4><span class="k">Question (EC-3, the RAG style; post mid-sem)</span></h4>
+<p>A legal firm's RAG system searches thousands of contracts, acts and judgments. Documents were split into fixed-size chunks of 1,000 tokens; users found chunks with incomplete clauses or mixed sections. The team considers <strong>recursive chunking</strong> (split by headings and paragraphs first, smaller separators only when necessary). (1) One limitation of fixed-size chunking here [1]. (2) How recursive chunking differs [1]. (3) Why it suits legal documents [1]. (4) Recommend the best strategy and justify [1].</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
+<ol>
+  <li><strong>Limitation:</strong> it cuts at an arbitrary token count regardless of meaning, so a clause can be split in half or two unrelated sections end up in one chunk; the embedding of such a chunk is blurry and retrieval returns incomplete or mixed evidence.</li>
+  <li><strong>Difference:</strong> fixed-size splits purely by count. Recursive chunking splits hierarchically along the document's own structure (headings → paragraphs → sentences → words), and falls back to a finer separator only when a piece is still above the size limit.</li>
+  <li><strong>Why it suits legal text:</strong> contracts and judgments are organised in sections, numbered clauses and paragraphs; recursive chunking keeps each clause and section intact, so each chunk is self-contained and can be cited accurately.</li>
+  <li><strong>Recommendation:</strong> recursive chunking with a moderate size (about 512–1,024 tokens), a 10–20% overlap, and heading/clause metadata (act, section, date) on each chunk; semantic chunking is an option for long mixed-topic judgments but costs more compute. Validate with hit rate@k on real queries.</li>
+</ol></div>
+
+<h2 id="pp2">EC-3 Set 2 · Q2B — RAPTOR [4 marks] <span class="pill">my answer</span></h2>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A RAG chatbot searches thousands of reports; questions needing information from multiple documents get answers from individual chunks and miss the overall context. The team plans to use <strong>RAPTOR</strong>. (1) The problem of the current system [1]. (2) How RAPTOR solves it [1]. (3) Why are hierarchical summaries useful [1]. (4) Recommend it? One reason [1].</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (the deck only names RAPTOR; the mechanism is from the original paper)</span></h4>
+<ol>
+  <li>Flat chunk retrieval returns isolated passages, so questions that need <strong>synthesis across many chunks or documents</strong> (themes, comparisons) lose the big picture.</li>
+  <li>RAPTOR <strong>embeds and clusters the chunks, summarises each cluster with an LLM, then repeats on the summaries</strong>, building a tree from leaf chunks up to a root summary. At query time it can retrieve from any level.</li>
+  <li>Higher-level summaries capture <strong>broad context and cross-document themes</strong>, while leaves keep the detail, so both overview and specific questions can be answered.</li>
+  <li><strong>Yes</strong>, for this multi-document use: it supplies the missing global context. Trade-off to mention: extra indexing cost (LLM summarisation) and the need to refresh the tree when documents change.</li>
+</ol></div>
+
+<h2 id="pp3">EC-3 · Q3 — vectorless RAG and multimodal RAG (numerical parts) <span class="pill">my answer</span></h2>
+<div class="card"><h4><span class="k">Questions</span></h4>
+<p><strong>Set 2 Q3A [2]:</strong> a legal-tech vector RAG uses 24,000 tokens per query; vectorless RAG uses 6,000. Compute the token reduction % and explain why vectorless RAG suits long legal documents. <strong>Set 1 Q3A(i) [3]:</strong> a hospital has 200,000 documents (50% scanned prescriptions, 30% images/charts, 20% plain text). OCR-based retrieval answers 620 of 1,000 queries correctly; Multimodal RAG answers 810. Explain why multimodal RAG suits it and compute accuracy before, after and the improvement in percentage points. <strong>Set 1 Q3A(ii) [2]:</strong> LLM ₹2.50 vs SLM ₹0.70 per interaction, 20,000 interactions per day: daily saving.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
+<ul>
+  <li><strong>Vectorless:</strong> reduction = (24,000 − 6,000)/24,000 = 18,000/24,000 = <strong>75%</strong>. Long contracts have a table-of-contents/section structure; an LLM can navigate the tree (PageIndex style) and read only the relevant clause, with no chunk-boundary errors, no embedding drift on legal jargon, and an auditable path (section 7.2 → clause 7.2.3), so far fewer tokens reach the LLM.</li>
+  <li><strong>Multimodal:</strong> 80% of the corpus (prescriptions 50% + images/charts 30%) is not clean text; OCR loses handwriting, layout, tables and image content. Multimodal RAG embeds the page/image itself (ColPali style) so such evidence is retrievable. Accuracy before = 620/1,000 = <strong>62%</strong>; after = 810/1,000 = <strong>81%</strong>; improvement = 81 − 62 = <strong>19 percentage points</strong> (about 30.6% relative).</li>
+  <li><strong>SLM saving:</strong> LLM = 2.50 × 20,000 = ₹50,000; SLM = 0.70 × 20,000 = ₹14,000; saving = <strong>₹36,000 per day</strong> (72%). Suitable if accuracy on the hospital's queries is validated (a tablet assistant needs low latency and privacy; route hard cases to the LLM).</li>
+</ul></div>
+
+<h2 id="pp4">The Retrieval and Generation cells of the Q1 7-stage answer</h2>
+<div class="card green"><h4><span class="k">How to write them (links to <a href="zg521-m1-foundations.html#lifecycle">Module 1</a>)</span></h4>
+<p><strong>Retrieval:</strong> hybrid search (BM25 for exact codes/IDs, dense for paraphrases) over the policy/knowledge base, fused with RRF, then rerank to the top 3–5; filter by metadata (version/date, access rights); name the index (HNSW or IVF). <strong>Generation:</strong> a grounded prompt (answer only from the context, cite chunk ids, refusal text if absent), best chunk first, within the token budget; verify citations; if evidence is weak, rewrite the query and retry within a loop cap, else say "insufficient evidence". Add one safety line (do not retrieve documents the user is not allowed to see).</p></div>
+<div class="card red"><h4><span class="k">Where marks are lost</span></h4>
+<ul>
+  <li><strong>Chunk-count slips:</strong> using N/chunk size and ignoring overlap; forgetting the "+1"; not rounding up the last partial chunk; using overlap as the stride.</li>
+  <li><strong>Calling a grounded-but-wrong answer an LLM problem.</strong> If the cited chunk is the stale one, it is a retrieval bug.</li>
+  <li><strong>Saying RAG "trains" the model.</strong> RAG changes the <em>input</em>, not the weights; that is why updates are cheap.</li>
+  <li><strong>Different embedding models offline and online</strong> (vectors are not comparable; dimensions must match).</li>
+  <li><strong>"More chunks is always better".</strong> It costs tokens, hits the lost-in-the-middle problem and can exceed the window.</li>
+  <li><strong>Going agentic for everything.</strong> The deck's rule: agentic only when needed, cap the steps (cost and latency vary).</li>
+</ul></div>
+
+<!-- ============ PRACTICE ============ -->
+<h2 id="practice">Extra practice — 14 questions <span class="pill">my addition</span></h2>
+<details class="collapsible"><summary>P1 [3] A 25,000-token manual, chunk size 400, overlap 20%. Overlap, stride, number of chunks.</summary>
+<div class="answer"><p>Overlap = 400 × 0.20 = <strong>80</strong>; stride = 400 − 80 = <strong>320</strong>. Chunks = ⌈(25,000 − 400)/320⌉ + 1 = ⌈24,600/320⌉ + 1 = ⌈76.875⌉ + 1 = 77 + 1 = <strong>78 chunks</strong>.</p></div></details>
+
+<details class="collapsible"><summary>P2 [3] Same manual with no overlap: chunk count? What does overlap cost?</summary>
+<div class="answer"><p>Stride = chunk size = 400, so chunks = ⌈(25,000 − 400)/400⌉ + 1 = ⌈61.5⌉ + 1 = 62 + 1 = <strong>63</strong> (the last one is partial; same as ⌈25,000/400⌉). Overlap raised it to 78: <strong>+15 chunks (+24%)</strong> more vectors to store and search, in return for boundary facts staying whole.</p></div></details>
+
+<details class="collapsible"><summary>P3 [3] Top-k = 6 with 512-token chunks versus top-k = 3 with 256-token chunks. Retrieved tokens and the difference?</summary>
+<div class="answer"><p>6 × 512 = <strong>3,072</strong>; 3 × 256 = <strong>768</strong>. The first is 4× bigger: a larger bill, a longer wait before the first output token, more risk of lost-in-the-middle. The second is cheaper and more precise but may lack context.</p></div></details>
+
+<details class="collapsible"><summary>P4 [4] 16K window; instructions 800; history 2,200; answer headroom 1,500; chunks of 512. How many chunks fit? What if history grows to 6,000?</summary>
+<div class="answer"><p>16,384 − 800 − 2,200 − 1,500 = <strong>11,884</strong> → ⌊11,884/512⌋ = <strong>23 chunks</strong>. With 6,000 history: 16,384 − 800 − 6,000 − 1,500 = 8,084 → ⌊8,084/512⌋ = <strong>15 chunks</strong>. Action: summarise or truncate history; retrieve fewer, better chunks (23 chunks would hit lost-in-the-middle anyway).</p></div></details>
+
+<details class="collapsible"><summary>P5 [4] Five test queries; the correct chunk is at rank 1, 3, 2, not retrieved, 6. Compute hit rate@1, @3, @5.</summary>
+<div class="answer"><p>@1: only the rank-1 query → <strong>1/5 = 20%</strong>. @3: ranks 1, 3, 2 → <strong>3/5 = 60%</strong>. @5: ranks 1, 3, 2 (rank 6 is outside) → <strong>3/5 = 60%</strong>. The rank-6 and not-retrieved queries need better retrieval (hybrid, larger k then rerank), not a better prompt.</p></div></details>
+
+<details class="collapsible"><summary>P6 [5] An HR bot answers "10 days carry-forward" for a 2023 employee but the 2025 policy says 15. The cited chunk is the 2023 one. Diagnose and fix.</summary>
+<div class="answer"><p>Answer is <strong>wrong but supported</strong> by its (stale) chunk → <strong>retrieval bug</strong>: an outdated version outranks the current one. Fixes: store <strong>version/effective-date metadata</strong> and filter or boost the latest (or the version matching the employee's date); remove or archive superseded chunks at indexing; add the date to the prompt and a conflict rule ("prefer the newest chunk"); measure with hit rate@k on version-sensitive test queries.</p></div></details>
+
+<details class="collapsible"><summary>P7 [4] The right chunk is in the prompt (rank 8 of 10, mid-prompt) but the bot answers from memory. Diagnose and give three fixes.</summary>
+<div class="answer"><p><strong>Prompt bug</strong> (context ignored; plausibly lost in the middle). Fixes: (1) add grounding rules ("answer only from the context; cite chunk ids; if absent say Not in the provided policy"); (2) put the best chunk <strong>first</strong>, question last, and send fewer chunks (rerank to 3–5); (3) trim or summarise long history; optionally add citation verification to reject unsupported answers.</p></div></details>
+
+<details class="collapsible"><summary>P8 [5] Choose RAG, fine-tuning or both: (a) a tax-rules assistant updated every quarter with citations; (b) a bot that must answer in a brand's playful tone; (c) a support bot for private manuals that also needs a consistent style.</summary>
+<div class="answer"><p>(a) <strong>RAG</strong>: frequently changing knowledge, citations needed. (b) <strong>Fine-tuning</strong> (or a system prompt): the need is style/behaviour, not knowledge. (c) <strong>Both</strong>: RAG supplies private, current knowledge with access control; fine-tuning shapes the behaviour. "RAG decides what the model knows; fine-tuning decides how it behaves."</p></div></details>
+
+<details class="collapsible"><summary>P9 [4] Why must the online query embedding use the same model (and dimension) as the offline chunk embeddings?</summary>
+<div class="answer"><p>Embedding models define their own coordinate systems; vectors from different models are not comparable, and a different dimension cannot even be compared (e.g. 384-d query vs 768-d index). Similarity scores would be meaningless, so retrieval would return wrong chunks. If you change the embedding model, <strong>re-embed and rebuild the whole index</strong>.</p></div></details>
+
+<details class="collapsible"><summary>P10 [4] "What currency is used in Billy Giles' birthplace?" Why does single-step RAG fail and what fixes it?</summary>
+<div class="answer"><p>It is a <strong>multi-hop</strong> question: the first hop finds Billy Giles' birthplace; only then can you search that place's currency. One search with the whole question retrieves neither reliably. Fix: <strong>multi-step/agentic retrieval</strong> (the answer of hop 1 feeds hop 2), chosen by <strong>Adaptive-RAG routing</strong> (class C: multi-step). Cap the loop (e.g. 3 rounds).</p></div></details>
+
+<details class="collapsible"><summary>P11 [5] Compare Self-RAG and CRAG: when does each act, and what does each output?</summary>
+<div class="answer"><p><strong>CRAG</strong> acts <em>before generation</em>: an external retrieval evaluator grades each document (Correct → refine; Incorrect → discard, rewrite, web search; Ambiguous → both), so it fixes <em>bad evidence</em>. <strong>Self-RAG</strong> acts <em>during generation</em>: the model emits reflection tokens ([Retrieve], [IsREL], [IsSUP], [IsUSE]) to decide when to retrieve and to critique each segment for relevance, support and usefulness, so it fixes <em>unsupported claims</em>. Self-RAG is one model trained with a critic's labels; CRAG adds a small evaluator.</p></div></details>
+
+<details class="collapsible"><summary>P12 [4] An agentic RAG notebook allows max_iterations = 3, top_k = 4, and each iteration makes 3 LLM calls (rewrite, answer, judge). Maximum LLM calls for one question? What does a classical pipeline use?</summary>
+<div class="answer"><p>Worst case 3 × 3 = <strong>9 LLM calls</strong> (the first iteration does not need a rewrite, so 8 in practice). Classical RAG uses <strong>1</strong> generation call. Agentic RAG buys accuracy on hard questions with up to ~9× the calls, cost and latency: hence "agentic only when needed" and a loop cap.</p></div></details>
+
+<details class="collapsible"><summary>P13 [4] Give two reasons to rerank after hybrid retrieval and two reasons not to rerank the whole index.</summary>
+<div class="answer"><p><strong>Why rerank:</strong> (1) fused scores of the top candidates are nearly equal, so the order is unreliable; (2) a cross-encoder reads query and chunk together, so it judges relevance more precisely and puts the best chunk first (also helps lost-in-the-middle). <strong>Why not the whole index:</strong> (1) it must run once per query–chunk pair at query time with nothing precomputed; (2) latency and cost would explode for millions of chunks. So retrieve wide (top 50) then rerank narrow (top 3–5).</p></div></details>
+
+<details class="collapsible"><summary>P14 [6] Design a RAG pipeline for a bank's policy assistant: offline and online steps, with the main parameters.</summary>
+<div class="answer"><p><strong>Offline:</strong> ingest policy PDFs/wikis; parse and clean; <strong>recursive chunking</strong> at ~512 tokens with 15% overlap (stride 435) and heading/version/date/access-level metadata; embed with one embedding model; build an HNSW index plus a BM25 index. <strong>Online:</strong> embed the query (same model); <strong>hybrid retrieve</strong> top 50 (dense + BM25) fused with RRF (k = 60); apply permission and version filters; <strong>cross-encoder rerank</strong> to top 5; build a <strong>grounded prompt</strong> (rules, chunks with ids first, question last) within the token budget (window − instructions − history − answer headroom); generate with citations; <strong>verify</strong> that cited chunks contain the claims; refuse with a fixed text if unsupported. <strong>Govern:</strong> hit rate@k and faithfulness tests, index refresh, no PII in logs.</p></div></details>
+
+<!-- ============ TEMPLATES ============ -->
+<h2 id="templates">Answer templates</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Question type</th><th>Write this</th></tr></thead>
+<tbody>
+<tr><td>Chunk-count numerical</td><td>overlap = size × ratio (round) → stride = size − overlap → chunks = ⌈(N − size)/stride⌉ + 1 → one line on what overlap costs/benefits → assumption on rounding.</td></tr>
+<tr><td>Token budget</td><td>window − instructions − history − answer = space → ⌊space / chunk size⌋ chunks → comment: reserve the answer first, summarise history, fewer better chunks.</td></tr>
+<tr><td>Diagnose a bad answer</td><td>Was the right chunk retrieved? No → retrieval bug (cause, fix: hybrid, rerank, metadata, chunking). Yes but ignored → prompt bug (grounding rules, order, trim history). Then say how you would measure (hit rate@k, faithfulness).</td></tr>
+<tr><td>Choose a chunking strategy</td><td>Document type → strategy (fixed / sentence / recursive / semantic) → size (small for factoids, ~512 procedures, 1,024+ summarisation) → overlap 10–20% → metadata.</td></tr>
+<tr><td>RAG vs fine-tuning</td><td>Four-row comparison (change rate, citations, goal, access control) then "combine: RAG for knowledge, fine-tuning for behaviour".</td></tr>
+<tr><td>Agentic RAG</td><td>Why one search fails (vague, multi-hop, wrong source, weak evidence) → pattern (rewrite, multi-query, HyDE, routing, Self-RAG, CRAG) → loop cap and the cost trade-off.</td></tr>
+</tbody></table></div>
+
+<h2 id="cheat">Cheat sheet</h2>
+<div class="card memorise"><h4><span class="k">One page</span></h4>
+<ul>
+  <li>RAG = Retrieve → Augment → Generate; open-book exam; grounded, fresh, private data, attributable; weights unchanged. Offline: chunk → embed → index (+metadata). Online: embed (same model) → search → rerank → prompt → generate → cite.</li>
+  <li>Chunking: fixed / sentence / recursive / semantic. Size: 128–256 factoid, ~512 procedures, 1,024+ summarisation. Overlap 10–20%. stride = size − overlap; chunks = ⌈(N − size)/stride⌉ + 1 (512, 15%, 10,000 → 435 → 23). Retrieved tokens = size × top-k.</li>
+  <li>Sparse (exact codes) + dense (meaning) → RRF → cross-encoder rerank (top 50 → top 3–5). Hit rate@k = queries with a hit / total.</li>
+  <li>Lost in the middle: best chunk first, question last, fewer better chunks. Grounded prompt: answer only from context, cite ids, fixed refusal text. Token budget: window − instructions − history − answer → ÷ chunk size.</li>
+  <li>Debug: right chunk missing/stale → retrieval bug; right chunk ignored → prompt bug.</li>
+  <li>Agentic: rewrite, multi-query, HyDE, multi-hop, routing (Adaptive-RAG A/B/C), self-check; Self-RAG ([Retrieve], [IsREL], [IsSUP], [IsUSE]); CRAG (Correct / Incorrect / Ambiguous); cap the loop. Family: RAPTOR, GraphRAG, multimodal (ColPali), vectorless (PageIndex).</li>
+</ul></div>
+
+<h2 id="flashcards">Self-check</h2>
+<details class="collapsible"><summary>1. What are the three steps of RAG?</summary><div class="answer">Retrieve, augment the prompt, generate.</div></details>
+<details class="collapsible"><summary>2. Chunks for N = 10,000, size 512, 15% overlap?</summary><div class="answer">Overlap 77, stride 435, ⌈9,488/435⌉ + 1 = 23.</div></details>
+<details class="collapsible"><summary>3. Right chunk retrieved but answer from memory: which bug?</summary><div class="answer">A prompt bug (add grounding rules, reorder, trim history).</div></details>
+<details class="collapsible"><summary>4. Why rerank only a shortlist?</summary><div class="answer">A cross-encoder scores each query–chunk pair at query time: too slow for the whole index.</div></details>
+<details class="collapsible"><summary>5. Hit rate@3 if 2 of 3 queries have the answer in the top 3?</summary><div class="answer">2/3 = 67%.</div></details>
+<details class="collapsible"><summary>6. What does CRAG do on an "Incorrect" verdict?</summary><div class="answer">Discard the documents, rewrite the query and use web search.</div></details>
+<details class="collapsible"><summary>7. Which chunk size for FAQ answers, and for contracts?</summary><div class="answer">Small (128–256) for FAQs; 1,024+ for contracts/summarisation.</div></details>
+<details class="collapsible"><summary>8. RAG or fine-tuning for frequently changing, citable knowledge?</summary><div class="answer">RAG.</div></details>
+
+<p style="margin-top:2rem"><a href="zg521-m6-embeddings-retrieval.html">← M6 Embeddings and retrieval</a> · <a href="zg521-midsem-plan.html">ZG521 mid-sem plan</a></p>
+</main>
+</div>
+<footer class="page-footer">
+  <span>JK Learn — MTech AI/ML, Semester 3 · ZG521 Module 7 workbook</span>
+  <a href="/">← Back to course home</a>
+</footer>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function fmt(n,d){return Number(n).toLocaleString('en-US',{maximumFractionDigits:d===undefined?2:d});}
+  function on(ids,fn){ids.forEach(function(x){var e=$(x);e.addEventListener('input',fn);e.addEventListener('change',fn);});fn();}
+
+  // RAG or fine-tuning
+  on(['fc-1','fc-2','fc-3','fc-4'],function(){
+    var v=[1,2,3,4].map(function(i){return $('fc-'+i).value;}),r=v.filter(function(x){return x==='r';}).length,out=$('fc-out');out.style.whiteSpace='pre-wrap';
+    var rec=r===4?'RAG.':r===0?'Fine-tuning (or just a system prompt).':r>=3?'RAG, optionally plus light fine-tuning for style.':r===2?'Both: RAG for knowledge, fine-tuning for behaviour.':'Mostly fine-tuning; add RAG only for the document-facing part.';
+    out.textContent='Signals for RAG: '+r+' of 4\nRecommendation: '+rec+'\n\nRule: RAG decides what the model knows; fine-tuning decides how it behaves. Changing, citable, access-controlled knowledge -> RAG.';});
+
+  // chunk count
+  on(['ck-n','ck-c','ck-o','ck-k'],function(){
+    var N=+$('ck-n').value,c=+$('ck-c').value,o=+$('ck-o').value,k=+$('ck-k').value,out=$('ck-out');out.style.whiteSpace='pre';
+    var ov=Math.round(c*o),st=c-ov;
+    if(!(c>0)||!(st>0)){out.textContent='Chunk size must be > 0 and overlap < chunk size.';return;}
+    var n=N<=c?1:Math.ceil((N-c)/st)+1,n0=N<=c?1:Math.ceil((N-c)/c)+1;
+    out.textContent='overlap = '+c+' x '+o+' = '+fmt(c*o,2)+' -> '+ov+' tokens (rounded)\nstride = '+c+' - '+ov+' = '+st+'\nchunks = ceil(('+fmt(N,0)+' - '+c+') / '+st+') + 1 = ceil('+fmt((N-c)/st,2)+') + 1 = '+n+'\nwithout overlap: '+n0+' chunks  (overlap adds '+(n-n0)+' chunks, +'+fmt((n/n0-1)*100,1)+'%)\n\nretrieved tokens per query = '+c+' x '+k+' = '+fmt(c*k,0)+'  (all of these are paid for and must fit the window)';});
+
+  // chunking demo
+  function words(s){return s.split(/\s+/).filter(Boolean);}
+  on(['cd-in','cd-s','cd-ov'],function(){
+    var t=$('cd-in').value,size=Math.max(3,+$('cd-s').value||20),ov=Math.max(0,Math.min(size-1,+$('cd-ov').value||0)),out=$('cd-out');out.style.whiteSpace='pre-wrap';
+    var w=words(t),fixed=[],i=0;while(i<w.length){fixed.push(w.slice(i,i+size).join(' '));if(i+size>=w.length)break;i+=size-ov;}
+    var sents=t.replace(/\n+/g,' ').split(/(?<=[.!?])\s+/).filter(Boolean),sc=[],cur=[];
+    sents.forEach(function(s){var n=words(cur.join(' ')).length+words(s).length;if(cur.length&&n>size){sc.push(cur.join(' '));cur=[];}cur.push(s);});if(cur.length)sc.push(cur.join(' '));
+    var paras=t.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(Boolean),rc=[];
+    paras.forEach(function(p){if(words(p).length<=size){rc.push(p);return;}
+      var ss=p.split(/(?<=[.!?])\s+/),cu=[];ss.forEach(function(s){var n=words(cu.join(' ')).length+words(s).length;if(cu.length&&n>size){rc.push(cu.join(' '));cu=[];}cu.push(s);});if(cu.length)rc.push(cu.join(' '));});
+    function show(a){return a.map(function(x,j){return '  ['+(j+1)+'] ('+words(x).length+' words) '+x;}).join('\n');}
+    out.textContent='FIXED-SIZE ('+fixed.length+' chunks; cuts by count, can split a sentence):\n'+show(fixed)+'\n\nSENTENCE-BASED ('+sc.length+' chunks; always ends on a sentence):\n'+show(sc)+'\n\nRECURSIVE ('+rc.length+' chunks; paragraph first, then sentences only if a paragraph is too big):\n'+show(rc);});
+
+  // hit rate
+  on(['ht-in','ht-k'],function(){
+    var qs=[],out=$('ht-out'),K=Math.max(1,+$('ht-k').value||5);out.style.whiteSpace='pre';
+    $('ht-in').value.split('\n').forEach(function(l){var i=l.lastIndexOf(',');if(i<0)return;var r=parseInt(l.slice(i+1));qs.push({q:l.slice(0,i).trim(),r:isNaN(r)?0:r});});
+    if(!qs.length){out.textContent='Enter lines: query, rank (or -).';return;}
+    var ks=[1,3,K].filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;}),L='';
+    qs.forEach(function(q){L+=q.q+': '+(q.r?'answer chunk at rank '+q.r:'never retrieved')+'\n';});
+    L+='\n';ks.forEach(function(k){var h=qs.filter(function(q){return q.r>0&&q.r<=k;}).length;L+='hit rate@'+k+' = '+h+'/'+qs.length+' = '+fmt(h/qs.length*100,1)+'%\n';});
+    var miss=qs.filter(function(q){return !q.r||q.r>K;}).length;
+    L+='\n'+miss+' quer'+(miss===1?'y':'ies')+' miss even at k = '+K+': fix retrieval (hybrid, chunking, embeddings), not the prompt.';
+    out.textContent=L;});
+
+  // token budget
+  on(['tb-w','tb-i','tb-h','tb-a','tb-c'],function(){
+    var w=+$('tb-w').value,i=+$('tb-i').value,h=+$('tb-h').value,a=+$('tb-a').value,c=+$('tb-c').value,out=$('tb-out');out.style.whiteSpace='pre';
+    var left=w-i-h-a;
+    out.textContent='Left for chunks = '+fmt(w,0)+' - '+fmt(i,0)+' - '+fmt(h,0)+' - '+fmt(a,0)+' = '+fmt(left,0)+' tokens\n'+(left>0&&c>0?'Chunks that fit = floor('+fmt(left,0)+' / '+fmt(c,0)+') = '+Math.floor(left/c)+'\nEvidence share of the window = '+fmt(Math.floor(left/c)*c/w*100,1)+'%\nHistory vs evidence: '+fmt(h,0)+' vs '+fmt(Math.floor(left/c)*c,0)+(h>Math.floor(left/c)*c?'  <- history outweighs the evidence: summarise or truncate':''):'NOTHING LEFT for chunks: shrink history/instructions or use a bigger window.')+'\nRule: reserve the answer first, or the reply is cut off.';});
+
+  // which bug
+  on(['db-r','db-s','db-c'],function(){
+    var r=$('db-r').value,s=$('db-s').value,c=$('db-c').value,out=$('db-out'),t;out.style.whiteSpace='pre-wrap';
+    if(c==='y')t='Answer is correct. Still check citations and that the evidence supports each claim (a lucky guess is not a pass).';
+    else if(r==='n')t='RETRIEVAL BUG (hit-rate failure): the evidence never reached the prompt, so no prompt fix can help. Fix: chunking, hybrid search (BM25 + dense + RRF), better embeddings, larger k then rerank, metadata/version filters, query rewriting.';
+    else if(s==='y')t='RETRIEVAL BUG (wrong or stale evidence): the answer followed its chunk, but the chunk was the wrong one (e.g. the 2023 policy outranked 2025). Fix: version/date metadata and filters, remove old versions at indexing, rerank.';
+    else t='PROMPT BUG (context ignored): the right chunk was there but the model answered from memory. Fix: grounding and conflict rules, best chunk first and question last, fewer better chunks, trim history, verify citations.';
+    out.textContent=t;});
+
+  // pattern chooser
+  var PT=[
+    ['Query rewriting','Rewrite the vague follow-up into a standalone query using the chat history ("leave beyond the carry-forward limit") before searching.'],
+    ['Multi-query','Generate several rewordings of the question, search each, merge the results (RRF) to cover vocabulary mismatch.'],
+    ['HyDE','Have the LLM write a hypothetical answer and embed that draft: it looks more like the documents than the short query does.'],
+    ['Multi-hop / iterative search','Search, read, then search again using the first answer (agentic loop with a step cap).'],
+    ['Routing (Adaptive-RAG)','A classifier routes: no retrieval, single-step, or multi-step; choose vector store vs SQL per query.'],
+    ['Self-check / CRAG','Grade the retrieved evidence before generating (Correct: refine; Incorrect: discard, rewrite, web search; Ambiguous: both).'],
+    ['Self-RAG','The model emits [Retrieve], [IsREL], [IsSUP], [IsUSE] tokens to retrieve only when needed and critique each segment.'],
+    ['Agentic RAG with routing and tools','The router sends numeric questions to a SQL/table tool and text questions to the vector store; the executor merges both.']];
+  on(['pt-s'],function(){var p=PT[+$('pt-s').value],out=$('pt-out');out.style.whiteSpace='pre-wrap';out.textContent='Pattern: '+p[0]+'\n'+p[1]+'\n\nTrade-off: every pattern adds LLM calls (cost and latency). Go agentic only when needed and cap the steps.';});
+
+  var links=[].slice.call(document.querySelectorAll('nav.sidebar a[href^="#"]'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+120,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy);spy();
+})();
+</script>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
