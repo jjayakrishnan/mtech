@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crash practice sheet: ZG549 and ZG519 | JK Learn</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { typeset: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div><div class="tag">ZG549 and ZG519 · Mid-Sem · last three days</div>
+      <h1>Crash practice sheet</h1>
+      <div class="sub">Answer on paper first, then open. Practice questions are made up for revision, not predictions.</div></div>
+    <div class="hdr-actions"><button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button></div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → Semester 3 → <strong>Crash sheet</strong></div>
+</header>
+<div class="wrap">
+<nav class="sidebar"><h4>On this page</h4>
+<a href="#plan">Plan</a>
+<a href="#proto">Proto file</a>
+<a href="#rest">REST endpoints</a>
+<a href="#apiq">API questions</a>
+<a href="#nlp">NLP numericals</a>
+</nav>
+<main class="content">
+<h2 id="plan">Plan</h2><div class="memorise"><span class="k">Tonight 9–10 PM: API Driven</span><p>9:00–9:35: write the proto file and endpoint list below from memory. 9:35–10:00: <a href="../ZG549-API-Cloud-Native/zg549-sample-paper.html">sample paper</a> Q1–Q3. Then sleep.</p></div>
+<div class="table-scroll"><table><thead><tr><th>Friday 25</th><th>Do</th></tr></thead><tbody><tr><td>8–9</td><td>ZG549 sample paper Q4, Q5; proto file again</td></tr><tr><td>9–11</td><td>ZG549 one pages: <a href="../ZG549-API-Cloud-Native/zg549-m2-one-page.html">M2</a>, <a href="../ZG549-API-Cloud-Native/zg549-m4-one-page.html">M4</a>, <a href="../ZG549-API-Cloud-Native/zg549-m5-one-page.html">M5</a></td></tr><tr><td>11–12</td><td><a href="../ZG549-API-Cloud-Native/zg549-m3-one-page.html">M3</a>, skim <a href="../ZG549-API-Cloud-Native/zg549-m6-one-page.html">M6</a></td></tr><tr><td>1–3:30</td><td>NLP sums N1–N8 below</td></tr><tr><td>3:30–5:30</td><td>NLP sums N9–N13 below</td></tr><tr><td>5:30–7:30</td><td>NLP one pages: <a href="../ZG519-NLP-Applications/ec2-q1-one-page.html">Q1</a>, <a href="../ZG519-NLP-Applications/ec2-q2-one-page.html">Q2</a>, <a href="../ZG519-NLP-Applications/ec2-q3-one-page.html">Q3</a>, <a href="../ZG519-NLP-Applications/ec2-q4-one-page.html">Q4</a>, <a href="../ZG519-NLP-Applications/ec2-q5-one-page.html">Q5</a>, <a href="../ZG519-NLP-Applications/ec2-q6-one-page.html">Q6</a></td></tr><tr><td>8:30–9:30</td><td>ZG549 recall only (A1–A10 below)</td></tr></tbody></table></div>
+<p><strong>Saturday:</strong> ZG549 one pages and one proto file in the morning; exam 1–3 PM. Afterwards, the <a href="../ZG519-NLP-Applications/ec2-sample-paper.html">NLP sample paper</a>. <strong>Sunday 6:30–7:45:</strong> <a href="../ZG519-NLP-Applications/ec2-evaluation-formulas.html">NLP formula sheet</a> only; exam 9–11 AM.</p>
+<h2 id="proto">API: the gRPC proto file (6 marks in past papers)</h2><p>Always four parts: <code>syntax</code>, <code>service</code> with an <code>rpc</code>, request message, response message. Number every field from 1.</p><div class="diagram">syntax = &quot;proto3&quot;;
+package foodordering;
+
+service FoodOrdering {
+  rpc PlaceOrder (OrderRequest) returns (OrderResponse);
+}
+
+message OrderRequest {
+  string restaurant_id = 1;
+  string food_item_id  = 2;
+  int32  quantity      = 3;
+}
+
+message OrderResponse {
+  double total_price             = 1;
+  int32  estimated_delivery_time = 2;   // minutes
+}</div>
+<div class="card"><strong>Practise:</strong> a cab app sends <code>rider_id, pickup, drop, ride_type (MINI, SEDAN)</code> and gets <code>fare, eta_minutes</code>. Write the proto file.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer"><div class="diagram">syntax = &quot;proto3&quot;;
+package cabbooking;
+
+service CabBooking {
+  rpc BookRide (RideRequest) returns (RideResponse);
+}
+
+enum RideType {
+  RIDE_TYPE_UNSPECIFIED = 0;   // first enum value must be 0
+  MINI  = 1;
+  SEDAN = 2;
+}
+
+message RideRequest {
+  string   rider_id  = 1;
+  string   pickup    = 2;
+  string   drop      = 3;
+  RideType ride_type = 4;
+}
+
+message RideResponse {
+  double fare        = 1;
+  int32  eta_minutes = 2;
+}</div></div></details>
+
+<h2 id="rest">API: REST endpoints (6 marks in past papers)</h2><p>Nouns in the URL, the verb is the HTTP method, put the version in the path, id for one item, body only for POST and PUT.</p>
+<div class="card"><strong>Practise:</strong> a student API, version 2.0.0, base <code>/api/students</code>, fields <code>studentId, name, course</code>. Add, update, delete and fetch a student.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer"><div class="table-scroll"><table><thead><tr><th>Action</th><th>Method and URI</th><th>Body</th><th>Success</th></tr></thead><tbody><tr><td>Add</td><td>POST /api/v2.0.0/students</td><td>{"studentId":7,"name":"Ravi","course":"AIML"}</td><td>201 Created</td></tr><tr><td>Update</td><td>PUT /api/v2.0.0/students/7</td><td>{"name":"Ravi","course":"DSE"}</td><td>200 OK</td></tr><tr><td>Delete</td><td>DELETE /api/v2.0.0/students/7</td><td>none</td><td>204 No Content</td></tr><tr><td>Fetch</td><td>GET /api/v2.0.0/students/7</td><td>none</td><td>200 OK</td></tr></tbody></table></div><p>Errors: 400 bad input, 401 not logged in, 403 not allowed, 404 not found.</p></div></details>
+
+<h2 id="apiq">API: quick questions</h2>
+<div class="card"><strong>A1.</strong> Semantic versioning: what do MAJOR.MINOR.PATCH mean?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">MAJOR: breaking change (field removed, 1.5.0 → 2.0.0). MINOR: new backward-compatible feature (1.6.0). PATCH: bug fix (1.5.1).</div></details>
+
+<div class="card"><strong>A2.</strong> Synchronous vs asynchronous?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Synchronous: caller waits for the reply (REST call). Asynchronous: caller sends a message and carries on (Kafka, SQS).</div></details>
+
+<div class="card"><strong>A3.</strong> REST vs GraphQL vs gRPC?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">REST: resources and HTTP verbs, public APIs. GraphQL: one query, client picks fields, mobile screens. gRPC: Protobuf over HTTP/2, fast internal calls.</div></details>
+
+<div class="card"><strong>A4.</strong> Cloud-based vs cloud-native?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Cloud-based: existing app moved to the cloud without redesign. Cloud-native: built for the cloud with microservices, containers, orchestration and CI/CD.</div></details>
+
+<div class="card"><strong>A5.</strong> Monolith vs microservices?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Monolith: one codebase and deployment; simple, but any change redeploys everything. Microservices: independent services, deployed and scaled separately; more operational work.</div></details>
+
+<div class="card"><strong>A6.</strong> Vertical vs horizontal scaling? Elasticity?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Vertical: a bigger machine. Horizontal: more machines. Elasticity: adding and removing capacity automatically with demand.</div></details>
+
+<div class="card"><strong>A7.</strong> DataOps vs MLOps?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">DataOps delivers reliable data (quality checks, pipelines). MLOps deploys, monitors and retrains models. Both use version control, CI/CD and automation.</div></details>
+
+<div class="card"><strong>A8.</strong> Data drift vs concept drift?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Data drift: the inputs change (average income rises). Concept drift: the link between inputs and outcome changes (same applicant now defaults).</div></details>
+
+<div class="card"><strong>A9.</strong> Retry and idempotency?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Retry temporary faults (network, rate limit), not bad data or bugs. Idempotent: running again gives the same result, with no duplicate rows.</div></details>
+
+<div class="card"><strong>A10.</strong> Underfitting vs overfitting?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Underfit: low training and test scores (high bias). Overfit: high training, much lower test (high variance).</div></details>
+
+<h2 id="nlp">NLP: numericals</h2><p>Write the formula first, then substitute. That earns marks even if the arithmetic slips.</p><div class="memorise"><span class="k">The base formulas</span>$$P=\frac{TP}{TP+FP}\quad R=\frac{TP}{TP+FN}\quad F_1=\frac{2PR}{P+R}\quad F_{0.5}=\frac{1.25PR}{0.25P+R}$$</div>
+<h3>N1. Spell check</h3><div class="card">A checker flags 12 words; 9 are real errors. The text has 15 errors. Find P, R, F1, F0.5.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">TP=9, FP=3, FN=6. \(P=9/12=0.75\), \(R=9/15=0.60\), \(F_1=0.667\), \(F_{0.5}=0.714\).</div></details>
+
+<h3>N2. Grammar edits</h3><div class="card">TP=4, FP=1, FN=3 edits. Find P, R, F0.5.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">\(P=4/5=0.80\), \(R=4/7=0.571\), \(F_{0.5}=0.741\).</div></details>
+
+<h3>N3. Noisy channel</h3><div class="card">Typo "teh". N=100,000. count(the)=5000, P(teh|the)=0.001. count(ten)=200, P(teh|ten)=0.002. Which correction?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">$$\hat w=\arg\max_w P(x|w)P(w)$$ the: \(0.001\times 0.05=5\times10^{-5}\). ten: \(0.002\times0.002=4\times10^{-6}\). Choose <strong>the</strong>.</div></details>
+
+<h3>N4. Add-1 channel probability</h3><div class="card">An error was seen 4 times, the correct letters 974 times. Smoothed probability over 26 letters?</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">\((4+1)/(974+26)=0.005\).</div></details>
+
+<h3>N5. P@k, R@k, AP</h3><div class="card">Top 5 relevance = 1,0,1,0,1. There are 4 relevant documents in all.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">\(P@5=3/5=0.60\), \(R@5=3/4=0.75\), \(F_1=0.667\). \(AP=(1/1+2/3+3/5)/4=0.567\).</div></details>
+
+<h3>N6. MRR and Hits@k</h3><div class="card">First correct rank for 4 queries: 1, 3, not found, 2.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">\(MRR=(1+0.333+0+0.5)/4=0.458\). Hits@1 = 1/4 = 0.25. Hits@3 = 3/4 = 0.75.</div></details>
+
+<h3>N7. nDCG</h3><div class="card">Grades in rank order: 3, 1, 2. Find nDCG@3.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">$$DCG=\sum \frac{rel_i}{\log_2(i+1)}$$ \(DCG=3+1/1.585+2/2=4.631\). Ideal 3,2,1: \(IDCG=3+2/1.585+1/2=4.762\). \(nDCG=0.972\).</div></details>
+
+<h3>N8. Exact match and token F1</h3><div class="card">Gold "New Delhi". Answer "the city of New Delhi".</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">EM=0. \(P=2/5\), \(R=2/2\), \(F_1=0.571\). If "the" is removed first: \(P=2/4\), \(F_1=0.667\). Say which you did.</div></details>
+
+<h3>N9. RAG metrics</h3><div class="card">5 of 6 claims supported; 3 of 5 chunks relevant; 2 of 4 gold facts retrieved.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Faithfulness \(=5/6=0.833\) (hallucination 0.167). Context precision \(=3/5=0.60\). Context recall \(=2/4=0.50\).</div></details>
+
+<h3>N10. Conversational AI</h3><div class="card">8 reference slots: 1 wrong, 1 missing, 1 extra. 3 of 5 dialogues reach the goal.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">$$SER=\frac{S+D+I}{N}$$ \(SER=3/8=0.375\). Task success rate \(=3/5=0.60\).</div></details>
+
+<h3>N11. Confusion matrix</h3><div class="card">TP=40, FN=10, FP=5, TN=45. Accuracy, P, R, F1, specificity, MCC.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">Accuracy 0.85, \(P=40/45=0.889\), \(R=0.80\), \(F_1=0.842\), specificity 0.90. $$MCC=\frac{TP\,TN-FP\,FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}=0.704$$</div></details>
+
+<h3>N12. Naive Bayes sentiment</h3><div class="card">Priors 0.5 each. Vocabulary 6; 10 words per class. Counts: good 4 (pos), 1 (neg); movie 2, 2. Classify "good movie" with add-1.</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">$$P(w|c)=\frac{count(w,c)+1}{count(c)+|V|}$$ pos: \(0.5\times\frac{5}{16}\times\frac{3}{16}=0.0293\). neg: \(0.5\times\frac{2}{16}\times\frac{3}{16}=0.0117\). <strong>Positive.</strong></div></details>
+
+<h3>N13. Macro F1 and rule-based score</h3><div class="card">(a) Class F1 values 0.9, 0.6, 0.3. (b) good=+2, great=+3, "very" multiplies by 1.5, "not" flips. Score "very good but not great".</div>
+<details class="collapsible"><summary>Show answer</summary><div class="answer">(a) Macro F1 \(=(0.9+0.6+0.3)/3=0.60\). (b) \(2\times1.5-3=0\), neutral.</div></details>
+
+</main>
+</div>
+<footer class="page-footer"><span>JK Learn — MTech AI/ML, Semester 3</span><a href="/">← Back to course home</a></footer>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-icon').textContent = next === 'dark' ? 'Light' : 'Dark';
+}
+(function() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (saved === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+document.addEventListener('DOMContentLoaded', function () {
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+});
+window.addEventListener('load', function () {
+  if (window.MathJax && window.MathJax.typesetPromise) { MathJax.typesetPromise(); }
+});
+</script>
+</body>
+</html>
