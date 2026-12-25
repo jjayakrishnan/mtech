@@ -125,7 +125,10 @@
     details.collapsible summary { line-height:1.5; }
     .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
     .lab label { margin:0.35rem 0; }
-</style>
+    .card.exam p { margin: 0.5rem 0; }
+    .xp { display: flex; justify-content: space-between; gap: 1rem; margin: 0.6rem 0; }
+    .xp .mk { white-space: nowrap; }
+  </style>
 </head>
 <body>
 <header class="hdr">
@@ -155,8 +158,8 @@
 <p><button class="theme-toggle" style="background:var(--navy)" id="openall">Open all answers</button></p>
 <div class="memorise"><span class="k">The pattern that earns marks</span><p>Name the concept → say why → tie it to the example in the question. Give as many distinct points as there are marks.</p></div>
 <h2 id="q1">Question 1 — Communication styles and APIs [6]</h2>
+<div class="card exam"><div class="xp xh"><strong>Question 01.</strong><strong class="mk">[6 Marks]</strong></div><div class="xp"><span>a. Differentiate Synchronous and Asynchronous communication with respect to caller behaviour, waiting time, and suitable use cases. Give one example for each.</span><span class="mk">[2]</span></div><div class="xp"><span>b. Compare REST, GraphQL and gRPC based on their communication style and typical application areas.</span><span class="mk">[2]</span></div><div class="xp"><span>c. Explain why selecting one API technology for every type of interaction may not always be a good architecture decision.</span><span class="mk">[2]</span></div></div>
 <h3 id="q1a">1(a) Synchronous vs asynchronous <span class="pill">2 marks</span></h3>
-<div class="card">Differentiate synchronous and asynchronous communication with respect to caller behaviour, waiting time, and suitable use cases. Give one example for each.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>The question names three axes: behaviour, waiting, use case. Make those your table rows.</li><li>Add one example per side. The question asks for it, so it carries marks.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><div class="table-scroll"><table><thead><tr><th></th><th>Synchronous</th><th>Asynchronous</th></tr></thead><tbody><tr><td>Caller behaviour</td><td>Sends a request and is blocked until the response arrives</td><td>Sends a message and carries on; the reply or result comes later, if at all</td></tr><tr><td>Waiting time</td><td>Caller waits for the whole processing time, including any downstream calls</td><td>Caller waits only for the message to be accepted</td></tr><tr><td>Suitable for</td><td>The answer is needed now to continue</td><td>Long-running work, spikes in load, several consumers, loose coupling</td></tr><tr><td>Example</td><td>App calls <code>GET /balance</code> and shows the balance</td><td>Order service publishes <code>OrderCreated</code> to Kafka/SQS; the email service sends the confirmation later</td></tr></tbody></table></div></div>
@@ -164,7 +167,6 @@
 </div></details>
 
 <h3 id="q1b">1(b) REST vs GraphQL vs gRPC <span class="pill">2 marks</span></h3>
-<div class="card">Compare REST, GraphQL and gRPC based on their communication style and typical application areas.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Two columns are asked for: style and application area.</li><li>For each, give one identifying fact: REST = resources and HTTP verbs; GraphQL = client picks the fields; gRPC = remote procedure call, Protocol Buffers over HTTP/2.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><div class="table-scroll"><table><thead><tr><th></th><th>Communication style</th><th>Typical use</th></tr></thead><tbody><tr><td>REST</td><td>Resources at URIs, HTTP verbs (GET, POST, PUT, DELETE), usually JSON, request–response</td><td>Public and browser-facing APIs, simple create/read/update/delete</td></tr><tr><td>GraphQL</td><td>Client sends one query to one endpoint and names exactly the fields it wants</td><td>Mobile or front-end screens combining data from many sources</td></tr><tr><td>gRPC</td><td>Calls a remote method defined in a <code>.proto</code> file; binary Protobuf over HTTP/2; supports streaming</td><td>Fast internal service-to-service calls, real-time streams</td></tr></tbody></table></div></div>
@@ -172,7 +174,6 @@
 </div></details>
 
 <h3 id="q1c">1(c) Why not one API technology for everything? <span class="pill">2 marks</span></h3>
-<div class="card">Explain why selecting one API technology for every type of interaction may not always be a good architecture decision.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Give the reason: interactions have different needs.</li><li>Show it with one system that needs two or three styles, using 1(a) and 1(b).</li><li>Add the balancing point: every extra technology has a cost.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p>Interactions differ in who calls, how much data is needed, how fast it must be and whether the caller can wait. Forcing one style gives a poor fit somewhere: REST can over-fetch or need several round trips on a mobile screen; gRPC has limited browser support; a synchronous call for a long job blocks the caller and lets one slow service stall the chain.</p><p>Example: in food ordering, use <strong>REST</strong> for the public menu API, <strong>GraphQL</strong> for the app's home screen, <strong>gRPC</strong> between order and pricing services, and a <strong>message queue</strong> for notifications. Choose per interaction, but add a technology only when the benefit justifies the extra tooling and skills.</p></div>
@@ -180,8 +181,8 @@
 </div></details>
 
 <h2 id="q2">Question 2 — Data science, DataOps, MLOps [6]</h2>
+<div class="card exam"><div class="xp xh"><strong>Question 02.</strong><strong class="mk">[6 Marks]</strong></div><div class="xp"><span>a. Explain the difference between Data Science, DataOps and MLOps in terms of their primary responsibility.</span><span class="mk">[3]</span></div><div class="xp"><span>b. Explain why the following statement is incomplete:</span><span class="mk">[2]</span></div><p>“If a data-processing program executes successfully, the data pipeline is successful.”</p><p>Explain why this statement may not always be correct. Give one suitable example.</p><div class="xp"><span>c. Give one example each of a metric that may be monitored for:</span><span class="mk">[1]</span></div><ul><li>a DataOps pipeline</li><li>a deployed ML model</li></ul></div>
 <h3 id="q2a">2(a) Primary responsibility of each <span class="pill">3 marks</span></h3>
-<div class="card">Explain the difference between Data Science, DataOps and MLOps in terms of their primary responsibility.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>3 marks, 3 terms: one solid point each.</li><li>Phrase each as "responsible for …" and name its output.</li><li>Finish with how they connect.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><div class="table-scroll"><table><thead><tr><th>Discipline</th><th>Primary responsibility</th><th>Output</th></tr></thead><tbody><tr><td>Data Science</td><td>Explore data, find patterns and build models that answer a business question</td><td>Insights and a trained model</td></tr><tr><td>DataOps</td><td>Deliver reliable, timely, good-quality data through automated and monitored pipelines</td><td>Trusted datasets</td></tr><tr><td>MLOps</td><td>Deploy, version, monitor and retrain models so they keep working in production</td><td>A dependable model service</td></tr></tbody></table></div><p>Flow: DataOps supplies the data → Data Science builds the model → MLOps runs it. DataOps and MLOps both borrow DevOps practices (version control, CI/CD, automation, monitoring).</p></div>
@@ -189,7 +190,6 @@
 </div></details>
 
 <h3 id="q2b">2(b) "It ran successfully, so the pipeline succeeded" <span class="pill">2 marks</span></h3>
-<div class="card">Explain why this statement may not always be correct: "If a data-processing program executes successfully, the data pipeline is successful." Give one suitable example.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Separate two things: the <em>code</em> ran, and the <em>data</em> is right.</li><li>Think of a failure that raises no error: empty, partial, stale or duplicated data.</li><li>Say what else to check.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p>Successful execution only shows the code raised no error. A pipeline succeeds when its output is complete, correct, on time and fit for use.</p><p>Example: the supplier file arrives half-empty. The script loads the 500 rows without error, instead of the usual 10,000, and the dashboard shows sales down 95%. Job status: success. Data: wrong.</p><p>So add quality gates (schema, completeness, validity, uniqueness) and observability (freshness, row volume, distribution) before publishing.</p></div>
@@ -197,7 +197,6 @@
 </div></details>
 
 <h3 id="q2c">2(c) One metric for each <span class="pill">1 mark</span></h3>
-<div class="card">Give one example each of a metric that may be monitored for a DataOps pipeline and for a deployed ML model.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>One mark: two short lines. Make each metric specific to its side.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><ul><li><strong>DataOps pipeline:</strong> data freshness (minutes between expected and actual arrival). Also valid: row count, null rate, pipeline success rate.</li><li><strong>Deployed model:</strong> recall on confirmed outcomes. Also valid: data drift, accuracy, prediction latency.</li></ul></div>
@@ -205,8 +204,8 @@
 </div></details>
 
 <h2 id="q3">Question 3 — DataOps workflow for a retail chain [6]</h2>
+<div class="card exam"><div class="xp xh"><strong>Question 03.</strong><strong class="mk">[6 Marks]</strong></div><p>A retail chain receives daily information from:</p><ul><li>billing systems,</li><li>warehouse inventory,</li><li>online orders,</li><li>supplier files.</li></ul><p>Recently, the analytics team has experienced the following problems:</p><ul><li>one source occasionally arrives several hours late;</li><li>product codes sometimes contain missing values;</li><li>duplicate transactions appear;</li><li>an input file occasionally changes its column structure;</li><li>management dashboards are sometimes updated before these problems are detected.</li></ul><p>Design a DataOps-based workflow for this organization.</p></div>
 <h3 id="q3full">3 Design the workflow <span class="pill">6 marks</span></h3>
-<div class="card">A retail chain receives daily data from billing systems, warehouse inventory, online orders and supplier files. Problems: one source sometimes arrives hours late; product codes are sometimes missing; duplicate transactions appear; an input file sometimes changes its column structure; management dashboards are sometimes updated before these problems are detected. <strong>Design a DataOps-based workflow.</strong></div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>List the five problems. Each needs a named control; that is where the marks are likely to be.</li><li>Put the controls in pipeline order: arrive → check structure → check rows → transform → check totals → publish.</li><li>Fix the dashboard problem with a gate: publish <em>only after</em> checks pass.</li><li>Add the DataOps wrapper: orchestration, version control and CI/CD, monitoring, ownership.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p><strong>1. Workflow</strong></p><div class="diagram">billing   inventory   online orders   supplier files
@@ -225,10 +224,9 @@
 </div></details>
 
 <h2 id="q4">Question 4 — Choosing a maintenance model [6]</h2>
-<div class="table-scroll"><table><thead><tr><th>Model</th><th>Training accuracy</th><th>Test accuracy</th><th>Recall</th><th>Train − test gap (my column)</th></tr></thead><tbody><tr><td>P</td><td>61%</td><td>59%</td><td>55%</td><td>2 points</td></tr><tr><td>Q</td><td>98%</td><td>70%</td><td>62%</td><td>28 points</td></tr><tr><td>R</td><td>88%</td><td>86%</td><td>84%</td><td>2 points</td></tr></tbody></table></div>
-<div class="memorise"><span class="k">Read any such table in two steps</span><p>1. Is <em>training</em> accuracy low? Then underfitting (high bias). 2. Is there a large gap, \( \text{training} - \text{test} \)? Then overfitting (high variance).</p></div>
+<div class="card exam"><div class="xp xh"><strong>Question 04.</strong><strong class="mk">[6 Marks]</strong></div><p>Three candidate models are evaluated for predicting whether a machine requires preventive maintenance.</p><div class="table-scroll"><table><thead><tr><th>Model</th><th>Training Accuracy</th><th>Test Accuracy</th><th>Recall</th></tr></thead><tbody><tr><td>P</td><td>61%</td><td>59%</td><td>55%</td></tr><tr><td>Q</td><td>98%</td><td>70%</td><td>62%</td></tr><tr><td>R</td><td>88%</td><td>86%</td><td>84%</td></tr></tbody></table></div><div class="xp"><span>a. Which model appears to have difficulty learning the underlying pattern? Explain.</span><span class="mk">[2]</span></div><div class="xp"><span>b. Which model appears to be learning the training data much better than it generalises to unseen data? Explain.</span><span class="mk">[2]</span></div><div class="xp"><span>c. Which model would you investigate further for deployment? Give reasons based on the available evidence.</span><span class="mk">[2]</span></div></div>
+<div class="memorise"><span class="k">Read any such table in two steps</span><p>1. Is <em>training</em> accuracy low? Then underfitting (high bias). 2. Is there a large gap, \( \text{training} - \text{test} \)? Then overfitting (high variance). Gaps here: P 2 points, Q 28 points, R 2 points.</p></div>
 <h3 id="q4a">4(a) Which model struggles to learn the pattern? <span class="pill">2 marks</span></h3>
-<div class="card">Which model appears to have difficulty learning the underlying pattern? Explain.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>"Difficulty learning" means poor even on the data it trained on.</li><li>Find the low training score.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p><strong>Model P: underfitting (high bias).</strong> Training accuracy is only 61% and test 59%; both are low and close, so it has not captured the pattern even in the training data. Possible remedies: a more expressive model, better features, less regularisation.</p></div>
@@ -236,7 +234,6 @@
 </div></details>
 
 <h3 id="q4b">4(b) Which model learns the training data much better than it generalises? <span class="pill">2 marks</span></h3>
-<div class="card">Which model appears to be learning the training data much better than it generalises to unseen data? Explain.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Compute training minus test for each model.</li><li>Pick the large one and name it.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p><strong>Model Q: overfitting (high variance).</strong> Training 98% but test 70%, a gap of \( 98-70=28 \) points. It has memorised details and noise of the training set. Possible remedies: more data, regularisation, a simpler model, cross-validation.</p></div>
@@ -244,7 +241,6 @@
 </div></details>
 
 <h3 id="q4c">4(c) Which would you investigate for deployment? <span class="pill">2 marks</span></h3>
-<div class="card">Which model would you investigate further for deployment? Give reasons based on the available evidence.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Compare test accuracy, recall and the gap.</li><li>Ask what recall means here: of the machines that really need maintenance, how many were caught.</li><li>Note the wording "investigate further": say what you still need to know.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p><strong>Model R.</strong> It has the highest test accuracy (86%) and recall (84%), and a small gap (2 points), so it generalises well.</p><p>Before deploying: recall 84% still misses about 16 of every 100 machines that need maintenance. Check precision and the confusion matrix (false alarms), the class balance, the cost of a missed failure against an unnecessary visit, the decision threshold, and performance on newer data. After deployment, monitor for drift.</p></div>
@@ -252,9 +248,8 @@
 </div></details>
 
 <h2 id="q5">Question 5 — Orchestrating the evening energy report [6]</h2>
-<div class="card">An energy-analytics team does this by hand every evening: <strong>Download meter data → Validate → Clean → Calculate consumption → Generate report</strong>. They want to automate it with an orchestrator such as Prefect. In one run, Validate Data fails because some meter readings are negative.</div>
+<div class="card exam"><div class="xp xh"><strong>Question 05.</strong><strong class="mk">[6 Marks]</strong></div><p>An energy-analytics team manually performs the following process every evening:</p><p>Download meter data → Validate → Clean → Calculate consumption → Generate report</p><p>They want to automate the workflow using an orchestration platform such as Prefect.</p><p>During one execution, Validate Data fails because some meter readings contain negative values.</p><p>Explain:</p><div class="xp"><span>a. How the activities could be represented using Tasks and a Flow.</span><span class="mk">[2]</span></div><div class="xp"><span>b. What should normally happen to the downstream Clean, Calculate and Generate Report activities after the validation task fails? Why?</span><span class="mk">[2]</span></div><div class="xp"><span>c. Explain how run history, logs and monitoring would help an engineer diagnose what happened.</span><span class="mk">[1]</span></div><div class="xp"><span>d. Why is orchestration more than simply scheduling the Python scripts to run at 8 PM?</span><span class="mk">[1]</span></div></div>
 <h3 id="q5a">5(a) Tasks and a Flow <span class="pill">2 marks</span></h3>
-<div class="card">How could the activities be represented using Tasks and a Flow?</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Each arrow-separated activity becomes one <code>@task</code>.</li><li>The whole chain is one <code>@flow</code> that calls them in order, passing each output to the next.</li><li>A small code sketch shows both ideas quickly.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p>Each step is a <strong>task</strong> (a unit of work with its own state, logs and retries). The <strong>flow</strong> is the whole workflow and fixes the order through the data passed between tasks.</p><div class="diagram">from prefect import flow, task
@@ -297,7 +292,6 @@ if __name__ == &quot;__main__&quot;:
 </div></details>
 
 <h3 id="q5b">5(b) What happens downstream after validation fails? <span class="pill">2 marks</span></h3>
-<div class="card">What should normally happen to the downstream Clean, Calculate and Generate Report activities after the validation task fails? Why?</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>State the behaviour: they do not run; the flow run is marked Failed.</li><li>Give the reason: they depend on validated data.</li><li>Say what to do next, and why retrying does not help.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p>They should <strong>not run</strong>. The exception from Validate stops the flow and the run is marked <strong>Failed</strong>. Each later step depends on valid input, so continuing would produce wrong consumption figures and a report people might trust.</p><p>Do not retry blindly: the same readings fail again. Alert the owner, quarantine the bad readings, correct them at source and re-run. (Check the rule too: a site exporting solar power may record negative net values legitimately.)</p></div>
@@ -305,7 +299,6 @@ if __name__ == &quot;__main__&quot;:
 </div></details>
 
 <h3 id="q5c">5(c) How do run history, logs and monitoring help? <span class="pill">1 mark</span></h3>
-<div class="card">Explain how run history, logs and monitoring would help an engineer diagnose what happened.</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Three words in the question, one short line each.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><ul><li><strong>Run history:</strong> which run and which task failed, when, and whether earlier runs passed.</li><li><strong>Logs:</strong> the error message, here the number of negative readings and which meters.</li><li><strong>Monitoring:</strong> alerts on failure and shows trends, such as one meter repeatedly sending bad values.</li></ul></div>
@@ -313,7 +306,6 @@ if __name__ == &quot;__main__&quot;:
 </div></details>
 
 <h3 id="q5d">5(d) Why is orchestration more than scheduling at 8 PM? <span class="pill">1 mark</span></h3>
-<div class="card">Why is orchestration more than simply scheduling the Python scripts to run at 8 PM?</div>
 <details class="collapsible"><summary>Try it first, then open the step-by-step answer</summary><div class="answer">
 <p><strong>How to think it through</strong></p><ol><li>Scheduling answers only <em>when</em>. List what else is managed.</li></ol>
 <div class="card green"><h4><span class="k">What to write</span></h4><p>A scheduler only starts a script at a time. An orchestrator also manages <strong>dependencies</strong> between steps, <strong>state</strong> of every run, <strong>retries</strong> and timeouts, <strong>logs</strong>, history and <strong>alerts</strong>, so a failed validation stops the report instead of going unnoticed.</p></div>
