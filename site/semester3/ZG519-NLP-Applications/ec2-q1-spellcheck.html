@@ -461,6 +461,45 @@ $$ \hat{w} = \arg\max_{w \in V} P(w \mid x) = \arg\max_{w\in V} \frac{P(x \mid w
 </div>
 
 <h3>3.3 Full worked example — <em>acress</em> (slides 10 and 20)</h3>
+<div class="card" id="acress-simple">
+<h4><span class="k">Start here</span>acress in simple words</h4>
+<p><strong>The question.</strong> Someone typed <em>acress</em>, which is not a real word. Which word did they mean? Give every possible word a score; the highest score wins.</p>
+<p><strong>Two things decide the score.</strong> (1) How common is the word? That is \( P(w) \). (2) If someone meant that word, how likely is the slip that gives <em>acress</em>? That is \( P(x\mid w) \). Here \( x \) is what was typed and \( w \) is the guess.</p>
+<p><strong>The formula.</strong></p>
+<div class="eqbox" style="overflow-x:auto">$$ P(w\mid x)=\frac{P(x\mid w)\,P(w)}{P(x)} \qquad\Rightarrow\qquad \text{score}(w)=P(x\mid w)\times P(w) $$</div>
+<p>\( P(x) \), the chance of seeing <em>acress</em>, is the same for every guess, so it cannot change the winner. Drop it.</p>
+<p><strong>Step 1: list real words that are one mistake away.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Meant</th><th>Typed</th><th>What went wrong</th></tr></thead>
+<tbody>
+<tr><td>ac<strong>t</strong>ress</td><td>acress</td><td>left out t</td></tr>
+<tr><td>cress</td><td><strong>a</strong>cress</td><td>added a at the start</td></tr>
+<tr><td><strong>ca</strong>ress</td><td><strong>ac</strong>ress</td><td>swapped ca to ac</td></tr>
+<tr><td>ac<strong>c</strong>ess</td><td>ac<strong>r</strong>ess</td><td>typed r instead of c</td></tr>
+<tr><td>acr<strong>o</strong>ss</td><td>acr<strong>e</strong>ss</td><td>typed e instead of o</td></tr>
+<tr><td>acres</td><td>acre<strong>s</strong>s</td><td>added s after e</td></tr>
+<tr><td>acres</td><td>acres<strong>s</strong></td><td>added s after s</td></tr>
+</tbody></table></div>
+<p>"acres" appears twice because the extra s could have been typed in either place.</p>
+<p><strong>Step 2: how common is each word, \( P(w) \).</strong> Times the word appears ÷ total words (404,253,213). For example "actress" appears about 9,321 times:</p>
+<div class="eqbox" style="overflow-x:auto">$$ P(\text{actress})=\frac{9321}{404253213}=0.0000231 $$</div>
+<p><strong>Step 3: how likely is the slip, \( P(x\mid w) \).</strong> Times this slip happened ÷ times it could have happened, from a list of real typing mistakes. In this example the slide <em>gives</em> these numbers.</p>
+<p><strong>Step 4: multiply, then multiply every score by \( 10^9 \)</strong> (move the decimal 9 places right) so the numbers are readable. The order does not change.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>\( P(x\mid w) \)</th><th>\( P(w) \)</th><th>Product</th><th>Product \( \times 10^9 \)</th></tr></thead>
+<tbody>
+<tr><td>actress</td><td>0.000117</td><td>0.0000231</td><td>0.0000000027</td><td>2.7</td></tr>
+<tr><td>cress</td><td>0.00000144</td><td>0.000000544</td><td>0.00000000000078</td><td>0.00078</td></tr>
+<tr><td>caress</td><td>0.00000164</td><td>0.00000170</td><td>0.0000000000028</td><td>0.0028</td></tr>
+<tr><td>access</td><td>0.000000209</td><td>0.0000916</td><td>0.000000000019</td><td>0.019</td></tr>
+<tr><td><strong>across</strong></td><td>0.0000093</td><td>0.000299</td><td>0.0000000028</td><td><strong>2.8</strong></td></tr>
+<tr><td>acres (after e)</td><td>0.0000321</td><td>0.0000318</td><td>0.0000000010</td><td>1.0</td></tr>
+<tr><td>acres (after s)</td><td>0.0000342</td><td>0.0000318</td><td>0.0000000011</td><td>1.0 (as on the slide)</td></tr>
+</tbody></table></div>
+<p><strong>Step 5: write the answer.</strong> "The correction is <em>across</em> because it has the highest \( P(x\mid w)\,P(w) \). <em>actress</em> is very close. The model ignores the sentence, so context (bigrams) is needed to decide." In "a famous acress won the award" you can tell it is <em>actress</em>; this method never reads the sentence.</p>
+<p><strong>Remember:</strong> list → \( P(w) \) → \( P(x\mid w) \) → multiply → pick the biggest → mention context.</p>
+</div>
+
 <p><strong>Step 1 — candidates within edit distance 1</strong> (slide 10). Compare with the four edit types:</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Candidate (intended)</th><th>Error that produced "acress"</th><th>x|w (typed | intended)</th></tr></thead>
@@ -477,7 +516,7 @@ $$ \hat{w} = \arg\max_{w \in V} P(w \mid x) = \arg\max_{w\in V} \frac{P(x \mid w
 <thead><tr><th>Candidate</th><th>\( P(x\mid w) \)</th><th>\( P(w) \)</th><th>\( 10^9\times P(x\mid w)P(w) \)</th></tr></thead>
 <tbody>
 <tr><td>actress</td><td>0.000117</td><td>0.0000231</td><td>2.7</td></tr>
-<tr><td>cress</td><td>0.000000144</td><td>0.00000544</td><td>0.00078</td></tr>
+<tr><td>cress</td><td>0.00000144</td><td>0.000000544</td><td>0.00078</td></tr>
 <tr><td>caress</td><td>0.00000164</td><td>0.00000170</td><td>0.0028</td></tr>
 <tr><td>access</td><td>0.000000209</td><td>0.0000916</td><td>0.019</td></tr>
 <tr class="now"><td>across</td><td>0.0000093</td><td>0.000299</td><td><strong>2.8</strong></td></tr>
@@ -1477,7 +1516,7 @@ It covers why it still matters in the Agentic-AI era, the error types, <strong>d
 
   /* ---------- noisy channel solver ---------- */
   var PRE={
-    acress:{x:'acress',rows:[['actress',0.000117,0.0000231],['cress',0.000000144,0.00000544],['caress',0.00000164,0.0000017],['access',0.000000209,0.0000916],['across',0.0000093,0.000299],['acres (es|e)',0.0000321,0.0000318],['acres (ss|s)',0.0000342,0.0000318]]},
+    acress:{x:'acress',rows:[['actress',0.000117,0.0000231],['cress',0.00000144,0.000000544],['caress',0.00000164,0.0000017],['access',0.000000209,0.0000916],['across',0.0000093,0.000299],['acres (es|e)',0.0000321,0.0000318],['acres (ss|s)',0.0000342,0.0000318]]},
     thew:{x:'thew',rows:[['the',0.000007,0.02],['thew',0.95,0.00000009],['thaw',0.001,0.0000007],['threw',0.000008,0.000004],['thwe',0.000003,0.00000004]]},
     makeup:{x:'recieve',rows:[['recipe',0.01,0.0008],['receive',0.10,0.0020],['relieve',0.005,0.0003]]},
     dec25:{x:'recieved',rows:[['received',0.0004,0.0000247],['receive',0.0002,0.0000197],['receiver',0.00006,0.0000091],['deceived',0.00003,0.0000043]]}
