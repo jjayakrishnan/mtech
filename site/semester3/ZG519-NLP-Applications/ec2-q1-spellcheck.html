@@ -554,6 +554,42 @@ $$ \hat{w} = \arg\max_{w \in V} P(w \mid x) = \arg\max_{w\in V} \frac{P(x \mid w
   </ul>
 </div>
 
+<div class="card" id="thier-simple">
+<h4><span class="k">Start here</span>thier in simple words</h4>
+<p><strong>The question.</strong> Someone typed <em>thier</em>. Which word did they mean: <em>their</em>, <em>thief</em> or <em>tier</em>? Same method as <em>acress</em>; the one new thing is that one count is <strong>zero</strong>.</p>
+<p><strong>What you are given</strong> (made-up practice numbers, 2,000,000 words in the collection):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Meant</th><th>What went wrong to give "thier"</th><th>Word count</th><th>Times this slip happened</th><th>Times it could have happened</th></tr></thead>
+<tbody>
+<tr><td>their</td><td>swapped ei to ie</td><td>60,000</td><td>20</td><td>50,000</td></tr>
+<tr><td>thief</td><td>typed r instead of f</td><td>300</td><td><strong>0</strong></td><td>30,000</td></tr>
+<tr><td>tier</td><td>added h after t</td><td>900</td><td>5</td><td>80,000</td></tr>
+</tbody></table></div>
+<p><strong>Step 1: formula.</strong></p>
+<div class="eqbox" style="overflow-x:auto">$$ \text{score}(w)=P(x\mid w)\times P(w) $$</div>
+<p><strong>Step 2: how common is each word,</strong> \( P(w)=\text{word count}/2{,}000{,}000 \): their 0.03, thief 0.00015, tier 0.00045.</p>
+<p><strong>Step 3: how likely is each slip.</strong> Normally slip count ÷ times it could have happened. For <em>thief</em> that is 0, which says the mistake is impossible, when we just have not seen it yet. The fix is <strong>add-1 smoothing</strong>:</p>
+<div class="eqbox" style="overflow-x:auto">$$ P(x\mid w)=\frac{\text{slip count}+1}{\text{times it could have happened}+26} $$</div>
+<p>The +1 pretends every slip was seen one extra time. The +26 is there because there are 26 letters and each got that extra 1. Apply it to <strong>all three</strong> words so the comparison is fair:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>Working</th><th>\( P(x\mid w) \)</th></tr></thead>
+<tbody>
+<tr><td>their</td><td>21 / 50,026</td><td>0.000420</td></tr>
+<tr><td>thief</td><td>1 / 30,026</td><td>0.000033</td></tr>
+<tr><td>tier</td><td>6 / 80,026</td><td>0.000075</td></tr>
+</tbody></table></div>
+<p><strong>Step 4: multiply.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>\( P(x\mid w) \times P(w) \)</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td><strong>their</strong></td><td>0.000420 × 0.03</td><td><strong>0.0000126</strong></td></tr>
+<tr><td>tier</td><td>0.000075 × 0.00045</td><td>0.000000034</td></tr>
+<tr><td>thief</td><td>0.000033 × 0.00015</td><td>0.000000005</td></tr>
+</tbody></table></div>
+<p><strong>Step 5: percentages</strong> (only if the posterior is asked). Divide each score by the total, 0.00001263: their 99.69%, tier 0.27%, thief 0.04%.</p>
+<p><strong>Step 6: write the answer.</strong> "The correction is <em>their</em> because it has the highest \( P(x\mid w)\,P(w) \). Add-1 smoothing was used because one count was zero. The model ignores the sentence, so context (bigrams) should confirm it."</p>
+</div>
+
 <div class="card green">
   <h4><span class="k">Worked example — counts given, with a zero (exam style)</span>Typed <em>thier</em></h4>
   <p><strong>Given.</strong> Corpus size \( N = 2{,}000{,}000 \) words. Alphabet size \( |A| = 26 \). Candidates and data:</p>
