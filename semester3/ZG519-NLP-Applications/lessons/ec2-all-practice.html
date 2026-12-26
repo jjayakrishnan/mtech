@@ -689,37 +689,117 @@
 
 <div class="card">
   <h4><span class="k">Question</span></h4>
-  <p><strong>Part 1.</strong> A customer-support system processes <strong>8,000</strong> daily tickets: English 55%, German 30%, Italian 15%. Accuracy — NER: EN 82%, DE 76%, IT 70%; Text classification: EN 90%, DE 83%, IT 78%. Calculate (a) total correct NER results per day (1.5) and (b) overall text-classification accuracy and the improvement needed to reach 87% (1.5).</p>
-  <p><strong>Part 2.</strong> A grammar checker analyses <strong>6,000</strong> technical reports:</p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Error type</th><th>Frequency %</th><th>Detection %</th><th>Correction %</th></tr></thead>
-  <tbody><tr><td>Subject-Verb Agreement</td><td>18</td><td>72</td><td>68</td></tr><tr><td>Article Usage</td><td>10</td><td>78</td><td>70</td></tr><tr><td>Tense Consistency</td><td>14</td><td>65</td><td>60</td></tr><tr><td>Word Order</td><td>22</td><td>68</td><td>62</td></tr></tbody></table></div>
-  <p>(c) Errors detected and corrected for each type (2). (d) If SVA detection improves to 88% and correction to 82%, find the additional corrections (1.5). (e) Which error type needs the most ML training? Justify (1.5).</p>
+<p><strong>Part 1: customer-support system, 8,000 tickets a day</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Language</th><th>Share of tickets</th><th>NER accuracy</th><th>Text classification accuracy</th></tr></thead>
+<tbody>
+<tr><td>English</td><td>55%</td><td>82%</td><td>90%</td></tr>
+<tr><td>German</td><td>30%</td><td>76%</td><td>83%</td></tr>
+<tr><td>Italian</td><td>15%</td><td>70%</td><td>78%</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Find</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>(a)</td><td>Total correct NER results per day</td><td>1.5</td></tr>
+<tr><td>(b)</td><td>Overall text classification accuracy, and the improvement needed to reach 87%</td><td>1.5</td></tr>
+</tbody></table></div>
+<p><strong>Part 2: grammar checker on 6,000 technical reports</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Error type</th><th>Frequency %</th><th>Detection %</th><th>Correction %</th></tr></thead>
+<tbody>
+<tr><td>Subject-verb agreement</td><td>18</td><td>72</td><td>68</td></tr>
+<tr><td>Article usage</td><td>10</td><td>78</td><td>70</td></tr>
+<tr><td>Tense consistency</td><td>14</td><td>65</td><td>60</td></tr>
+<tr><td>Word order</td><td>22</td><td>68</td><td>62</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Find</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>(c)</td><td>Errors detected and corrected for each type</td><td>2</td></tr>
+<tr><td>(d)</td><td>Additional corrections if SVA detection becomes 88% and correction 82%</td><td>1.5</td></tr>
+<tr><td>(e)</td><td>Which error type needs the most ML training, with a reason</td><td>1.5</td></tr>
+</tbody></table></div>
 </div>
 <div class="card green">
   <h4><span class="k">Solution — Part 1</span></h4>
-  <p><strong>Tickets per language:</strong> EN \( 8000\times0.55 = 4400 \); DE \( 8000\times0.30 = 2400 \); IT \( 8000\times0.15 = 1200 \).</p>
-  <p><strong>(a) Correct NER per day:</strong></p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Language</th><th>Tickets</th><th>× NER</th><th>Correct</th></tr></thead>
-  <tbody><tr><td>English</td><td>4400</td><td>0.82</td><td>3608</td></tr><tr><td>German</td><td>2400</td><td>0.76</td><td>1824</td></tr><tr><td>Italian</td><td>1200</td><td>0.70</td><td>840</td></tr><tr class="now"><td><strong>Total</strong></td><td>8000</td><td></td><td><strong>6272</strong> (78.4%)</td></tr></tbody></table></div>
-  <p><strong>(b) Text classification:</strong> EN \( 4400\times0.90 = 3960 \); DE \( 2400\times0.83 = 1992 \); IT \( 1200\times0.78 = 936 \). Total correct \( = 6888 \), so overall accuracy \( = 6888/8000 = \mathbf{86.1\%} \).</p>
-  <p><strong>Improvement to reach 87%:</strong> target correct \( = 0.87\times8000 = 6960 \); gap \( = 6960-6888 = \mathbf{72} \) more correct tickets per day, i.e. <strong>+0.9 percentage points</strong> (86.1% → 87.0%). <em>Note:</em> a weighted average of the three accuracies (weights 0.55, 0.30, 0.15) gives the same 86.1%. The language mix matters — English dominates — so even large gains on Italian barely move the total.</p>
+<p><strong>Formulas</strong></p>
+<div class="eqbox">$$ \text{Tickets}_{lang}=\text{total}\times\text{share}\qquad \text{Correct}=\text{Tickets}_{lang}\times\text{accuracy}\qquad \text{Overall accuracy}=\frac{\sum\text{Correct}}{\text{total}} $$</div>
+<p><strong>Step 1: tickets per language</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Language</th><th>8000 × share</th><th>Tickets</th></tr></thead>
+<tbody>
+<tr><td>English</td><td>\( 8000\times0.55 \)</td><td>4400</td></tr>
+<tr><td>German</td><td>\( 8000\times0.30 \)</td><td>2400</td></tr>
+<tr><td>Italian</td><td>\( 8000\times0.15 \)</td><td>1200</td></tr>
+</tbody></table></div>
+<p><strong>Step 2 (part a): correct NER results</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Language</th><th>Tickets × NER accuracy</th><th>Correct</th></tr></thead>
+<tbody>
+<tr><td>English</td><td>\( 4400\times0.82 \)</td><td>3608</td></tr>
+<tr><td>German</td><td>\( 2400\times0.76 \)</td><td>1824</td></tr>
+<tr><td>Italian</td><td>\( 1200\times0.70 \)</td><td>840</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>6272</strong> (78.4%)</td></tr>
+</tbody></table></div>
+<p><strong>Step 3 (part b): correct classifications</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Language</th><th>Tickets × accuracy</th><th>Correct</th></tr></thead>
+<tbody>
+<tr><td>English</td><td>\( 4400\times0.90 \)</td><td>3960</td></tr>
+<tr><td>German</td><td>\( 2400\times0.83 \)</td><td>1992</td></tr>
+<tr><td>Italian</td><td>\( 1200\times0.78 \)</td><td>936</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>6888</strong></td></tr>
+</tbody></table></div>
+<p><strong>Step 4: overall accuracy and gap to 87%</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>What</th><th>Working</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Overall accuracy</td><td>\( 6888/8000 \)</td><td><strong>86.1%</strong></td></tr>
+<tr><td>Correct needed for 87%</td><td>\( 0.87\times8000 \)</td><td>6960</td></tr>
+<tr><td>Extra correct tickets</td><td>\( 6960-6888 \)</td><td><strong>72 per day</strong></td></tr>
+<tr><td>Improvement in points</td><td>\( 87.0-86.1 \)</td><td><strong>+0.9</strong></td></tr>
+</tbody></table></div>
+<p>Note: English dominates the mix, so even a large gain on Italian barely moves the total.</p>
 </div>
 <div class="card green">
   <h4><span class="k">Solution — Part 2</span></h4>
-  <p><strong>Assumptions (write these first — the paper asks for it):</strong> the frequency % is the share of the 6,000 reports' error instances of that type (so error count = 6000 × frequency %); detection % and correction % are both measured against all errors of that type (consistent with correction % ≤ detection % in every row).</p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Error type</th><th>Errors \( = 6000\times f \)</th><th>Detected</th><th>Corrected</th><th>Still wrong (uncorrected)</th></tr></thead>
-  <tbody>
-  <tr><td>Subject-verb agreement</td><td>1080</td><td>777.6 ≈ 778</td><td>734.4 ≈ 734</td><td>345.6</td></tr>
-  <tr><td>Article usage</td><td>600</td><td>468</td><td>420</td><td>180</td></tr>
-  <tr><td>Tense consistency</td><td>840</td><td>546</td><td>504</td><td>336</td></tr>
-  <tr class="now"><td>Word order</td><td>1320</td><td>897.6 ≈ 898</td><td>818.4 ≈ 818</td><td><strong>501.6</strong></td></tr>
-  </tbody></table></div>
-  <p><strong>(d) Improvement for SVA:</strong> new corrected \( = 1080\times0.82 = 885.6 \); old corrected \( = 734.4 \); additional \( = 885.6-734.4 = \mathbf{151.2 \approx 151} \) corrections. (New detections \( = 1080\times0.88 = 950.4 \), i.e. +172.8.)</p>
-  <p><span class="pill">alternative reading</span> If your course notes treat correction % as "of the <em>detected</em> errors", then old corrected \( = 777.6\times0.68 = 528.8 \), new \( = 950.4\times0.82 = 779.3 \), additional \( \approx 250.6 \). Either is acceptable <em>if the assumption is stated</em>; the first is the cleaner one.</p>
-  <p><strong>(e) Which type needs the most ML training?</strong> Use the amount you can still gain: <em>uncorrected errors = errors × (1 − correction %)</em>. <strong>Word order</strong> leaves 501.6 errors unfixed — the most — because it is the most frequent type (22%) <em>and</em> its correction rate (62%) is mediocre; word order also depends on long-range structure that rules cannot easily cover, which is exactly what a neural sequence model learns. Runner-ups: SVA (345.6) and tense (336). If instead you rank by <em>rate</em>, <strong>tense consistency</strong> is weakest (60% correction, 65% detection) — and tense needs document-level context. State your criterion; both justifications earn the marks, but the volume-based answer (word order) is the one that gains the most per unit of training effort.</p>
+<p><strong>Step 0: write the assumptions first</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Assumption</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Frequency %</td><td>Share of 6,000 for that error type, so errors = 6000 × frequency</td></tr>
+<tr><td>Detection % and correction %</td><td>Both measured against all errors of that type</td></tr>
+</tbody></table></div>
+<p><strong>Formulas</strong></p>
+<div class="eqbox">$$ \text{errors}=N\times f\quad \text{detected}=\text{errors}\times d\quad \text{corrected}=\text{errors}\times c\quad \text{uncorrected}=\text{errors}\times(1-c) $$</div>
+<p><strong>Steps 1 to 4 (part c)</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Error type</th><th>Errors (6000 × f)</th><th>Detected (errors × d)</th><th>Corrected (errors × c)</th><th>Uncorrected</th></tr></thead>
+<tbody>
+<tr><td>Subject-verb agreement</td><td>6000 × 0.18 = 1080</td><td>1080 × 0.72 = 777.6 ≈ 778</td><td>1080 × 0.68 = 734.4 ≈ 734</td><td>345.6</td></tr>
+<tr><td>Article usage</td><td>6000 × 0.10 = 600</td><td>600 × 0.78 = 468</td><td>600 × 0.70 = 420</td><td>180</td></tr>
+<tr><td>Tense consistency</td><td>6000 × 0.14 = 840</td><td>840 × 0.65 = 546</td><td>840 × 0.60 = 504</td><td>336</td></tr>
+<tr><td>Word order</td><td>6000 × 0.22 = 1320</td><td>1320 × 0.68 = 897.6 ≈ 898</td><td>1320 × 0.62 = 818.4 ≈ 818</td><td><strong>501.6</strong></td></tr>
+</tbody></table></div>
+<p><strong>Step 5 (part d): improvement for subject-verb agreement</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>What</th><th>Old</th><th>New</th><th>Extra</th></tr></thead>
+<tbody>
+<tr><td>Corrected</td><td>\( 1080\times0.68=734.4 \)</td><td>\( 1080\times0.82=885.6 \)</td><td><strong>151.2 ≈ 151</strong></td></tr>
+<tr><td>Detected</td><td>\( 1080\times0.72=777.6 \)</td><td>\( 1080\times0.88=950.4 \)</td><td>172.8</td></tr>
+</tbody></table></div>
+<p><span class="pill">alternative reading</span> If correction % means "of the detected errors": old 777.6 × 0.68 = 528.8, new 950.4 × 0.82 = 779.3, extra about 250.6. Acceptable if you state it; the first reading is cleaner.</p>
+<p><strong>Step 6 (part e): which needs the most ML training?</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Error type</th><th>Uncorrected</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td>Word order</td><td>501.6</td><td><strong>1</strong></td></tr>
+<tr><td>Subject-verb agreement</td><td>345.6</td><td>2</td></tr>
+<tr><td>Tense consistency</td><td>336</td><td>3</td></tr>
+<tr><td>Article usage</td><td>180</td><td>4</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> <strong>word order</strong>: it leaves the most errors unfixed, because it is the most frequent type (22%), its correction rate (62%) is mediocre, and it depends on long-range structure that rules cannot easily cover.</p>
+<p>If you rank by rate instead, tense consistency is weakest (60% correction, 65% detection). State which criterion you used.</p>
 </div>
 
 <p><a href="ec2-q2-grammarcheck.html#pp1">Open the interactive calculator on the workbook page →</a></p>
@@ -728,12 +808,25 @@
 <h3 id="q2-pp2">Jun 2026 papers — the grammar parts</h3>
 
 <div class="card green">
-  <h4><span class="k">Regular Q1(b)</span> "I want to buy a samsumg tv" / "The price of tvs are very high"</h4>
-  <p>(i) <em>samsumg</em> — non-word spelling error. (ii) <em>"tvs are"</em> — <strong>syntactic error</strong>: subject–verb agreement (the head noun <em>price</em> is singular, so the verb should be <em>is</em>); nothing is misspelled. Marks: 1 each. See the Q1 workbook for the rest.</p>
+  <h4><span class="k">Regular Q1(b)</span>"I want to buy a samsumg tv" / "The price of tvs are very high"</h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Text</th><th>Error</th><th>Type</th><th>Reason</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>"samsumg"</td><td>Misspelling</td><td>Non-word spelling error</td><td>Not a dictionary word</td><td>1</td></tr>
+<tr><td>"The price of tvs are"</td><td>"are" should be "is"</td><td>Syntactic: subject-verb agreement</td><td>Head noun "price" is singular; nothing is misspelled</td><td>1</td></tr>
+</tbody></table></div>
 </div>
 <div class="card green">
-  <h4><span class="k">Makeup Q1(a)</span> Precision vs recall for insurance documents</h4>
-  <p>Precision should have priority: a wrong "correction" (to a policy number or a legal phrase) can cause wrong claim processing, so corrections must be accurate. In GEC terms this is why the community uses <strong>F0.5</strong>.</p>
+  <h4><span class="k">Makeup Q1(a)</span>Precision vs recall for insurance documents</h4>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{TP}{TP+FP}\qquad F_{0.5}=\frac{1.25\,PR}{0.25P+R} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Point</th></tr></thead>
+<tbody>
+<tr><td>1. Priority</td><td><strong>Precision</strong></td></tr>
+<tr><td>2. Why</td><td>A wrong "correction" to a policy number or legal phrase can cause wrong claim processing</td></tr>
+<tr><td>3. Metric</td><td>F0.5, which weights precision more than recall</td></tr>
+</tbody></table></div>
 </div>
 
 
@@ -741,46 +834,140 @@
 
 <details class="collapsible"><summary>P1 [3] Classify each: (a) "He don't like coffee." (b) "I saw the the movie." (c) "The report was submited late." (d) "Colorless green ideas sleep furiously." (e) "She is taller then me."</summary>
 <div class="answer">
-<ul>
-<li>(a) <strong>Syntactic — subject–verb agreement</strong> (<em>doesn't</em>). All words valid.</li>
-<li>(b) <strong>Syntactic / repeated word</strong> (extra "the"; ERRANT would tag an unnecessary DET).</li>
-<li>(c) <strong>Non-word spelling error</strong> (submited → submitted).</li>
-<li>(d) <strong>Semantic</strong> — grammatical but meaningless.</li>
-<li>(e) <strong>Real-word error</strong> (then → than): the word exists, wrong in context; a comparison needs <em>than</em>.</li>
-</ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Sentence</th><th>Is every word real?</th><th>Error type</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>(a) He don't like coffee</td><td>Yes</td><td><strong>Syntactic: subject-verb agreement</strong></td><td>doesn't</td></tr>
+<tr><td>(b) I saw the the movie</td><td>Yes</td><td><strong>Syntactic: repeated word</strong> (unnecessary DET)</td><td>remove one "the"</td></tr>
+<tr><td>(c) The report was submited late</td><td>No</td><td><strong>Non-word spelling</strong></td><td>submitted</td></tr>
+<tr><td>(d) Colorless green ideas sleep furiously</td><td>Yes</td><td><strong>Semantic</strong>: grammatical but meaningless</td><td>-</td></tr>
+<tr><td>(e) She is taller then me</td><td>Yes, but wrong in context</td><td><strong>Real-word error</strong></td><td>than</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P2 [4] Walk "The students plays football" through the pipeline and name the error.</summary>
 <div class="answer">
-<p>Spell check passes. Tokens: The · students · plays · football. POS: DET, NOUN(plural), VERB(3rd-sg present), NOUN. Dependency: <em>students</em> = nsubj of <em>plays</em>. Rule: plural subject needs the base verb form; <em>plays</em> is singular ⇒ <strong>subject–verb agreement error</strong>; suggest <em>plays → play</em>. A statistical checker would reach the same via low probability of "students plays"; a neural model would simply output "The students play football".</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Stage</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Spell check</td><td>Passes</td></tr>
+<tr><td>2</td><td>Tokenize</td><td>The, students, plays, football</td></tr>
+<tr><td>3</td><td>POS tag</td><td>DET, NOUN (plural), VERB (3rd singular), NOUN</td></tr>
+<tr><td>4</td><td>Dependency parse</td><td>"students" is the subject of "plays"</td></tr>
+<tr><td>5</td><td>Detect</td><td>Plural subject needs the base verb: <strong>subject-verb agreement error</strong></td></tr>
+<tr><td>6</td><td>Correct</td><td>"The students play football"</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Approach</th><th>How it finds it</th></tr></thead>
+<tbody>
+<tr><td>Rule-based</td><td>Agreement rule</td></tr>
+<tr><td>Statistical</td><td>Low probability of "students plays"</td></tr>
+<tr><td>Neural</td><td>Outputs the corrected sentence</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P3 [4] Edit-level scoring. A corrector's output is compared with gold. Gold has 5 edits; the system makes 4 edits, 3 of which match gold. Compute P, R, F1 and F0.5, and say which the community prefers and why.</summary>
 <div class="answer">
-<p>TP = 3, FP = 4 − 3 = 1, FN = 5 − 3 = 2. \( P = 3/4 = 0.75 \); \( R = 3/5 = 0.60 \). \( F_1 = 2(0.75)(0.6)/(1.35) = 0.667 \). \( F_{0.5} = 1.25(0.75)(0.6)/(0.25\times0.75+0.6) = 0.5625/0.7875 = 0.714 \). The community reports <strong>F0.5</strong> because an unnecessary or wrong edit is worse than a missed one — it corrupts correct text and erodes user trust; since P &gt; R here, F0.5 &gt; F1.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{TP}{TP+FP}\quad R=\frac{TP}{TP+FN}\quad F_1=\frac{2PR}{P+R}\quad F_{0.5}=\frac{1.25\,PR}{0.25P+R} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. TP</td><td>matching edits</td><td>3</td></tr>
+<tr><td>2. FP</td><td>\( 4-3 \)</td><td>1</td></tr>
+<tr><td>3. FN</td><td>\( 5-3 \)</td><td>2</td></tr>
+<tr><td>4. Precision</td><td>\( 3/4 \)</td><td>0.75</td></tr>
+<tr><td>5. Recall</td><td>\( 3/5 \)</td><td>0.60</td></tr>
+<tr><td>6. F1</td><td>\( 2(0.75)(0.60)/1.35 \)</td><td>0.667</td></tr>
+<tr><td>7. F0.5</td><td>\( 1.25(0.75)(0.60)/(0.25\times0.75+0.60)=0.5625/0.7875 \)</td><td><strong>0.714</strong></td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the community prefers <strong>F0.5</strong>: a wrong edit is worse than a missed one, because it damages correct text and user trust.</p>
 </div></details>
 
 <details class="collapsible"><summary>P4 [5] A grammar checker is run on 4,000 emails. Article errors occur in 12% of emails (count each as one error); detection is 75%, correction 70% (of all article errors). Tense errors occur in 8%; detection 60%, correction 50%. (a) Errors, detected and corrected per type. (b) If article correction improves by 10 percentage points, how many more corrections? (c) Which type has more remaining uncorrected errors?</summary>
 <div class="answer">
 <p><strong>Assumption:</strong> detection and correction % are of all errors of that type.</p>
-<p>(a) Articles: \( 4000\times0.12 = 480 \) errors; detected \( 480\times0.75 = 360 \); corrected \( 480\times0.70 = 336 \). Tense: \( 4000\times0.08 = 320 \); detected 192; corrected 160.</p>
-<p>(b) New correction 80%: \( 480\times0.80 = 384 \); additional \( = 384-336 = \mathbf{48} \).</p>
-<p>(c) Uncorrected: articles \( 480-336 = 144 \); tense \( 320-160 = 160 \) ⇒ <strong>tense</strong> (160) has more remaining, even though articles are more frequent — because tense correction rate is much lower (50%).</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{errors}=N\times f\quad \text{detected}=\text{errors}\times d\quad \text{corrected}=\text{errors}\times c\quad \text{uncorrected}=\text{errors}-\text{corrected} $$</div>
+<p><strong>(a) Per type</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Type</th><th>Errors</th><th>Detected</th><th>Corrected</th><th>Uncorrected</th></tr></thead>
+<tbody>
+<tr><td>Article</td><td>4000 × 0.12 = 480</td><td>480 × 0.75 = 360</td><td>480 × 0.70 = 336</td><td>480 − 336 = 144</td></tr>
+<tr><td>Tense</td><td>4000 × 0.08 = 320</td><td>320 × 0.60 = 192</td><td>320 × 0.50 = 160</td><td>320 − 160 = 160</td></tr>
+</tbody></table></div>
+<p><strong>(b) Article correction goes from 70% to 80%</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>New corrected</th><th>Old corrected</th><th>Extra</th></tr></thead>
+<tbody>
+<tr><td>480 × 0.80 = 384</td><td>336</td><td><strong>48</strong></td></tr>
+</tbody></table></div>
+<p><strong>(c) Most uncorrected errors</strong></p>
+<p><strong>Tense</strong> (160 against 144): articles are more frequent, but tense has a much lower correction rate (50%).</p>
 </div></details>
 
 <details class="collapsible"><summary>P5 [4] A product team must add grammar check to a <em>real-time chat</em> app with 50 ms latency budget and no GPU. Choose between a rule engine, T5, and GECToR. Justify and propose a hybrid.</summary>
 <div class="answer">
-<p><strong>Choice:</strong> a rule engine (LanguageTool-style) as the always-on first line, with a <strong>small distilled tagger (GECToR-like)</strong> for broader coverage when a CPU can afford it; T5 is too slow for 50 ms and may hallucinate. <strong>Hybrid:</strong> (1) spell check by dictionary + noisy channel; (2) rules for agreement, articles, punctuation (transparent, microseconds); (3) neural tagger for the rest, behind a confidence threshold; (4) show suggestions rather than silently rewriting; (5) an LLM only offline or on an explicit "rewrite" button. <strong>Evaluate</strong> with ERRANT P / R / F0.5 per error type, favouring precision.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Option</th><th>Speed (50 ms, no GPU)</th><th>Coverage</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Rule engine (LanguageTool style)</td><td>Very fast</td><td>Limited to written rules</td><td><strong>Use as first line</strong></td></tr>
+<tr><td>Small distilled tagger (GECToR-like)</td><td>Feasible on CPU</td><td>Broader</td><td><strong>Add if the budget allows</strong></td></tr>
+<tr><td>T5</td><td>Too slow</td><td>Broad, may hallucinate</td><td>Not in real time</td></tr>
+</tbody></table></div>
+<p><strong>Proposed hybrid</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Component</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Spell check: dictionary + noisy channel</td></tr>
+<tr><td>2</td><td>Rules for agreement, articles, punctuation</td></tr>
+<tr><td>3</td><td>Neural tagger for the rest, behind a confidence threshold</td></tr>
+<tr><td>4</td><td>Show suggestions, do not rewrite silently</td></tr>
+<tr><td>5</td><td>LLM only offline or on an explicit "rewrite" button</td></tr>
+<tr><td>6</td><td>Evaluate with ERRANT P, R, F0.5 per error type, favouring precision</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P6 [3] Why does a grammar corrector need an encoder–decoder while a spell corrector can use an encoder only? What does GECToR do differently?</summary>
 <div class="answer">
-<p>Grammar correction maps a <strong>variable-length erroneous sentence to a variable-length corrected sentence</strong> (insertions and deletions change the length), so a decoder must generate output. Spell correction replaces one word given its context — a per-position classification, so an encoder (BERT) suffices. <strong>GECToR</strong> avoids generation: an encoder predicts, for each token, an <em>edit tag</em> (keep, delete, replace by X, append Y), which is faster and more interpretable but limited for large rewrites.</p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Spell correction</th><th>Grammar correction</th></tr></thead>
+<tbody>
+<tr><td>Task</td><td>Replace one word using context</td><td>Rewrite a whole sentence</td></tr>
+<tr><td>Length</td><td>Same number of positions</td><td>Can change (insert, delete)</td></tr>
+<tr><td>Model</td><td>Encoder only (BERT)</td><td>Encoder-decoder (T5, BART)</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>GECToR step</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Encoder reads the sentence</td></tr>
+<tr><td>2</td><td>Predicts an edit tag per token: keep, delete, replace, append</td></tr>
+<tr><td>3</td><td>Applies the tags, without generating a new sentence</td></tr>
+<tr><td>Trade-off</td><td>Faster and easier to interpret, but limited for large rewrites</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P7 [3] Give three reasons grammar/spell check still matters in an agentic-AI pipeline, and one place in the pipeline where it should <em>not</em> be applied blindly.</summary>
 <div class="answer">
-<p>(1) Clean prompts give correct intent and retrieval (a misspelled query embeds badly in RAG). (2) Tool-call arguments and structured outputs (JSON) must be exact. (3) Polished generated emails/reports and reduced API token cost from re-asking. <strong>Not blindly:</strong> on <em>identifiers, code, names, quoted text and domain terms</em> (HbA1c, SKU codes) — auto-correcting those corrupts the data; use a protected-term list and prefer suggestions over silent rewrites.</p>
+<p><strong>Why it still matters in an agentic-AI pipeline</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>No.</th><th>Reason</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Clean prompts give the correct intent and retrieval</td><td>A misspelled query embeds badly in RAG</td></tr>
+<tr><td>2</td><td>Tool-call arguments and JSON must be exact</td><td>One wrong character breaks the call</td></tr>
+<tr><td>3</td><td>Polished generated output and lower cost</td><td>Better emails and reports; fewer tokens spent re-asking</td></tr>
+</tbody></table></div>
+<p><strong>Where it should not be applied blindly</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Protect</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Identifiers and SKU codes</td><td>Order IDs, SKU codes</td></tr>
+<tr><td>Code</td><td>Variable names, commands</td></tr>
+<tr><td>Names</td><td>People, products</td></tr>
+<tr><td>Quoted text</td><td>Must stay as written</td></tr>
+<tr><td>Domain terms</td><td>HbA1c</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> auto-correcting these corrupts data. Use a protected-term list and prefer suggestions over silent rewrites.</p>
 </div></details>
 
 
