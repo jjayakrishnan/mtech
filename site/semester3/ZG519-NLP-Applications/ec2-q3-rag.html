@@ -1110,46 +1110,153 @@ Based on these texts, answer this question: What year was the premiere of The Ma
 
 <h2 id="practice">Extra practice — 8 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [4] Which RAG variant (Naïve / Graph / Agentic) for each? Justify in one line. (a) HR chatbot answering "How many casual leaves do I get?" (b) Pharma R&amp;D finding genes linked to a drug's side-effect pathway. (c) A research assistant asked "Compare 2023 and 2024 revenue growth of five banks and chart it." (d) Customer FAQ bot with a strict 1-second latency and a tiny budget.</summary>
-<div class="answer"><ul>
-<li>(a) <strong>Naïve</strong> — single fact in one policy passage; cheapest and fastest.</li>
-<li>(b) <strong>Graph</strong> — gene–protein–drug–side-effect links need multi-hop traversal and explainable paths.</li>
-<li>(c) <strong>Agentic</strong> — decomposes into per-bank sub-queries, retrieves figures from several documents, computes growth with a tool, and assembles a table/chart.</li>
-<li>(d) <strong>Naïve</strong> — meets latency and budget; add caching.</li>
-</ul></div></details>
+<div class="answer">
+<p><strong>Method:</strong> find the clue in the question, match it to what the variant is good at, justify in one line.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Case</th><th>Clue in the question</th><th>What it needs</th><th>Variant</th></tr></thead>
+<tbody>
+<tr><td>(a) HR leave chatbot</td><td>"How many casual leaves"</td><td>One fact from one policy passage</td><td><strong>Naïve</strong></td></tr>
+<tr><td>(b) Drug side-effect pathway</td><td>"genes linked to ... pathway"</td><td>Multi-hop links: gene, protein, drug, side effect; an explainable path</td><td><strong>Graph</strong></td></tr>
+<tr><td>(c) Compare five banks and chart</td><td>"Compare ... and chart it"</td><td>Sub-queries, several documents, a calculation tool, a chart</td><td><strong>Agentic</strong></td></tr>
+<tr><td>(d) FAQ bot, 1 s, tiny budget</td><td>"strict latency", "tiny budget"</td><td>Cheapest and fastest; add caching</td><td><strong>Naïve</strong></td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] Confidence rule. Retrieval returns 5 scores: 0.91, 0.88, 0.64, 0.52, 0.40. Confidence = mean of the top-K. (a) K = 3 (b) K = 5 (c) Threshold 0.75 — what happens in each case, and what does the difference teach you?</summary>
 <div class="answer">
-<p>(a) \( (0.91+0.88+0.64)/3 = 2.43/3 = 0.81 \) → above 0.75 → Naïve RAG answers. (b) \( (0.91+0.88+0.64+0.52+0.40)/5 = 3.35/5 = 0.67 \) → below 0.75 → invoke Agentic RAG. <strong>Lesson:</strong> the metric depends on K; averaging in weak tail documents drags the confidence down. Choose K to match how many chunks you actually pass to the LLM, and tune the threshold on a validation set. A cleaner signal is often the <em>top-1 score</em> or the gap between the first and second.</p></div></details>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Confidence}=\frac{1}{K}\sum_{i=1}^{K}s_i \qquad \text{if confidence}\ge 0.75:\ \text{Naïve answers, else Agentic} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>K = 3</th><th>K = 5</th></tr></thead>
+<tbody>
+<tr><td>1. Take the top K scores</td><td>0.91, 0.88, 0.64</td><td>0.91, 0.88, 0.64, 0.52, 0.40</td></tr>
+<tr><td>2. Add them</td><td>2.43</td><td>3.35</td></tr>
+<tr><td>3. Divide by K</td><td>\( 2.43/3=0.81 \)</td><td>\( 3.35/5=0.67 \)</td></tr>
+<tr><td>4. Compare with 0.75</td><td>0.81 is above</td><td>0.67 is below</td></tr>
+<tr><td>5. Action</td><td><strong>Naïve RAG answers</strong></td><td><strong>Invoke Agentic RAG</strong></td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the same retrieval gives different decisions because the metric depends on K; weak tail documents pull the average down. Set K to the number of chunks actually passed to the LLM and tune the threshold on a validation set. The top-1 score, or the gap between first and second, is often a cleaner signal.</p>
+</div></details>
 
 <details class="collapsible"><summary>P3 [3] A 3,000-token document is split into 500-token chunks with 100-token overlap. (a) How many chunks? (b) Why overlap? (c) What is the cost of more overlap?</summary>
 <div class="answer">
-<p>(a) The window moves by \( 500-100=400 \) tokens. Chunk starts: 0, 400, 800, 1200, 1600, 2000, 2400, 2800 → the last chunk covers tokens 2800–3000 (shorter). <strong>8 chunks.</strong> (Formula: \( \lceil (3000-500)/400\rceil+1 = 8 \).) Use the calculator above. (b) A sentence cut at a boundary still appears whole in a neighbour; context is preserved. (c) More chunks to embed, store and search (index size/cost), and duplicated content in retrieved results — MMR or dedup helps.</p></div></details>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{step}=\text{size}-\text{overlap} \qquad N=\left\lceil\frac{L-\text{size}}{\text{step}}\right\rceil+1 $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. Note the values</td><td>L = 3000, size = 500, overlap = 100</td><td>-</td></tr>
+<tr><td>2. Step size</td><td>\( 500-100 \)</td><td>400</td></tr>
+<tr><td>3. Substitute</td><td>\( \lceil (3000-500)/400\rceil+1=\lceil 6.25\rceil+1 \)</td><td>\( 7+1 \)</td></tr>
+<tr><td>4. Number of chunks</td><td>(a)</td><td><strong>8 chunks</strong></td></tr>
+</tbody></table></div>
+<p><strong>Check by listing the chunks</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Chunk</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td>0</td><td>400</td><td>800</td><td>1200</td><td>1600</td><td>2000</td><td>2400</td><td>2800</td></tr>
+<tr><td>End</td><td>500</td><td>900</td><td>1300</td><td>1700</td><td>2100</td><td>2500</td><td>2900</td><td>3000 (shorter)</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>(b) Why overlap?</td><td>A sentence cut at one boundary still appears whole in a neighbouring chunk, so context is kept</td></tr>
+<tr><td>(c) Cost of more overlap</td><td>More chunks to embed, store and search (bigger index, more cost) and repeated text in results; use MMR or de-duplication</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [3] Cosine retrieval. \( q=(2,0,1) \); \( d_1=(1,1,1) \); \( d_2=(4,0,2) \); \( d_3=(0,3,0) \). Rank by cosine similarity. What do you notice about \( d_2 \)?</summary>
 <div class="answer">
-<p>\( \cos(q,d_1)=\dfrac{2+0+1}{\sqrt5\sqrt3}=\dfrac{3}{3.873}=0.775 \). \( \cos(q,d_2)=\dfrac{8+0+2}{\sqrt5\sqrt{20}}=\dfrac{10}{10}=1.0 \). \( \cos(q,d_3)=0 \). Ranking: \( d_2 > d_1 > d_3 \). <strong>\( d_2 \) is exactly \( 2q \)</strong>: cosine ignores vector length and measures direction only — same "topic", different magnitude.</p></div></details>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \cos(q,d)=\frac{q\cdot d}{\lVert q\rVert\,\lVert d\rVert}=\frac{\sum_i q_i d_i}{\sqrt{\sum_i q_i^2}\,\sqrt{\sum_i d_i^2}} $$</div>
+<p><strong>Step 1: length of the query</strong> \( \lVert q\rVert=\sqrt{2^2+0^2+1^2}=\sqrt5 \)</p>
+<p><strong>Step 2: score each document</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Document</th><th>Dot product \( q\cdot d \)</th><th>Length \( \lVert d\rVert \)</th><th>Cosine</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td>\( d_1=(1,1,1) \)</td><td>\( 2\cdot1+0\cdot1+1\cdot1=3 \)</td><td>\( \sqrt3 \)</td><td>\( 3/(\sqrt5\sqrt3)=3/3.873=0.775 \)</td><td>2</td></tr>
+<tr><td>\( d_2=(4,0,2) \)</td><td>\( 2\cdot4+0\cdot0+1\cdot2=10 \)</td><td>\( \sqrt{20} \)</td><td>\( 10/(\sqrt5\sqrt{20})=10/10=1.0 \)</td><td><strong>1</strong></td></tr>
+<tr><td>\( d_3=(0,3,0) \)</td><td>\( 2\cdot0+0\cdot3+1\cdot0=0 \)</td><td>\( 3 \)</td><td>\( 0 \)</td><td>3</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> ranking \( d_2>d_1>d_3 \). \( d_2=2q \), so its cosine is exactly 1: cosine ignores vector length and measures direction only.</p>
+</div></details>
 
 <details class="collapsible"><summary>P5 [3] Hybrid retrieval. Dense ranks A, B, C; sparse ranks B, C, A. Use RRF with \( k=60 \) (formula given: \( \sum 1/(k+\text{rank}) \)). What is the fused order and why use hybrid at all?</summary>
 <div class="answer">
-<p>A: \( 1/61+1/63=0.01639+0.01587=0.03227 \). B: \( 1/62+1/61=0.01613+0.01639=0.03252 \). C: \( 1/63+1/62=0.01587+0.01613=0.03200 \). Fused order: <strong>B, A, C</strong> — B is high in both lists. <strong>Why hybrid:</strong> dense search captures meaning but may miss exact tokens (course codes, drug names); sparse (BM25) matches exact strings but misses paraphrases. Fusing them gives robust retrieval (professor's example: searching the course code AIMLCZG519).</p></div></details>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{RRF}(d)=\sum_{\text{lists}}\frac{1}{k+\text{rank}_{\text{list}}(d)},\qquad k=60 $$</div>
+<p><strong>Step 1: write each rank. Step 2: substitute. Step 3: add. Step 4: sort.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Doc</th><th>Dense rank</th><th>Sparse rank</th><th>Substitute</th><th>Add</th><th>RRF score</th><th>Final rank</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>1</td><td>3</td><td>\( 1/61+1/63 \)</td><td>0.01639 + 0.01587</td><td>0.03227</td><td>2</td></tr>
+<tr><td><strong>B</strong></td><td>2</td><td>1</td><td>\( 1/62+1/61 \)</td><td>0.01613 + 0.01639</td><td><strong>0.03252</strong></td><td><strong>1</strong></td></tr>
+<tr><td>C</td><td>3</td><td>2</td><td>\( 1/63+1/62 \)</td><td>0.01587 + 0.01613</td><td>0.03200</td><td>3</td></tr>
+</tbody></table></div>
+<p>Fused order: <strong>B, A, C</strong>. B is high in both lists.</p>
+<p><strong>Why hybrid?</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Search</th><th>Good at</th><th>Misses</th></tr></thead>
+<tbody>
+<tr><td>Dense (embeddings)</td><td>Meaning and paraphrases</td><td>Exact tokens such as course codes or drug names</td></tr>
+<tr><td>Sparse (BM25)</td><td>Exact strings, e.g. AIMLCZG519</td><td>Paraphrases</td></tr>
+<tr><td>Hybrid (fused with RRF)</td><td>Both</td><td>-</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] A RAG chatbot answer has 5 claims; 4 are supported by the context. Of 6 retrieved chunks, 3 are relevant. The gold answer needs 5 facts and the context holds 4. Compute faithfulness, context precision, context recall, and say what you would fix first.</summary>
 <div class="answer">
-<p>Faithfulness \( =4/5=0.80 \); context precision \( =3/6=0.50 \); context recall \( =4/5=0.80 \). <strong>Fix first: context precision</strong> (half the context is noise, which also raises cost and confuses the LLM and likely caused the unsupported claim): add a reranker / smaller K / metadata filters; then chunking for the missing fact; then a stricter "answer only from context" prompt.</p></div></details>
+<p><strong>Formulas</strong></p>
+<div class="eqbox">$$ \text{Faithfulness}=\frac{\text{claims supported by context}}{\text{total claims in answer}} $$</div>
+<div class="eqbox">$$ \text{Context precision}=\frac{\text{relevant chunks retrieved}}{\text{total chunks retrieved}} $$</div>
+<div class="eqbox">$$ \text{Context recall}=\frac{\text{gold facts found in context}}{\text{total facts in gold answer}} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>Given</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Faithfulness</td><td>4 of 5 claims supported</td><td>\( 4/5 \)</td><td>0.80</td></tr>
+<tr><td>Context precision</td><td>3 of 6 chunks relevant</td><td>\( 3/6 \)</td><td><strong>0.50 (lowest)</strong></td></tr>
+<tr><td>Context recall</td><td>4 of 5 facts present</td><td>\( 4/5 \)</td><td>0.80</td></tr>
+</tbody></table></div>
+<p><strong>What to fix, in order</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Order</th><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Context precision: half the context is noise, which adds cost and can cause unsupported claims</td><td>Reranker, smaller K, metadata filters</td></tr>
+<tr><td>2</td><td>One fact is missing</td><td>Better chunking</td></tr>
+<tr><td>3</td><td>One claim is unsupported</td><td>Stricter "answer only from context" prompt</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P7 [5] Design. An insurer wants a claims assistant over 50,000 policy documents, with customer data. Propose the RAG variant and the key design points (retrieval, evaluation, security, latency).</summary>
 <div class="answer">
-<ul>
-<li><strong>Variant:</strong> start with hybrid Naïve RAG (BM25 + dense with reranker) — policy clauses are text and IDs matter; add a small <strong>claims knowledge graph</strong> (policy–coverage–exclusion–claim) only if multi-hop questions ("is this procedure covered under rider X after waiting period Y?") dominate; Agentic only for complex multi-source claims review.</li>
-<li><strong>Retrieval:</strong> clause-aware (recursive) chunking with overlap; metadata filters (product, jurisdiction, date); same embedding model for index and query; citations to clause IDs.</li>
-<li><strong>Evaluation:</strong> golden Q&amp;A set; RAGAS faithfulness (must be near 1 — wrong coverage statements are costly), context precision/recall, answer correctness; human review sample.</li>
-<li><strong>Security/privacy:</strong> row-level access control, PII scrubbing before indexing, audit logs, on-prem or private vector store.</li>
-<li><strong>Latency/cost:</strong> semantic caching, parallel retrieval, escalate to a human or Agentic path when confidence is below the threshold.</li>
-</ul></div></details>
+<p><strong>Steps:</strong> pick the variant, then cover retrieval, evaluation, security and latency.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Design area</th><th>Choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Variant</td><td>Hybrid Naïve RAG (BM25 + dense + reranker)</td><td>Policy clauses are text and IDs matter</td></tr>
+<tr><td>1b</td><td>Add only if needed</td><td>Claims knowledge graph (policy, coverage, exclusion, claim); Agentic for complex multi-source review</td><td>Multi-hop questions such as "covered under rider X after waiting period Y?"</td></tr>
+<tr><td>2</td><td>Retrieval</td><td>Clause-aware recursive chunking with overlap; filters on product, jurisdiction, date; same embedding model for index and query; cite clause IDs</td><td>Right clause, traceable answer</td></tr>
+<tr><td>3</td><td>Evaluation</td><td>Golden Q&amp;A set; RAGAS faithfulness (near 1), context precision and recall, answer correctness; human sample review</td><td>A wrong coverage statement is costly</td></tr>
+<tr><td>4</td><td>Security</td><td>Row-level access control, PII scrubbing before indexing, audit logs, private or on-prem vector store</td><td>Customer data</td></tr>
+<tr><td>5</td><td>Latency and cost</td><td>Semantic caching, parallel retrieval, escalate to a human or Agentic path below the confidence threshold</td><td>Fast for easy cases, safe for hard ones</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [3] Your RAG bot answers "Guido van Rossum" for "Who invented Python?" but RAGAS reports faithfulness 0. Explain, and say what the real problem is.</summary>
 <div class="answer">
-<p>The retrieved context did not contain the answer (wrong or irrelevant chunks), so the LLM answered from its own pre-training. The answer is <em>correct</em> but <em>not grounded</em> in the context, and RAGAS defines hallucination relative to the retrieved context — hence faithfulness 0. The real defect is in <strong>retrieval</strong> (embedding, chunking, data cleaning, or missing document), shown by low context precision/recall. Fix retrieval; don't tune the generator.</p></div></details>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Faithfulness}=\frac{\text{claims supported by context}}{\text{total claims in answer}}=\frac{0}{1}=0 $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Question to ask</th><th>Finding</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Is the answer correct?</td><td>Yes, Guido van Rossum</td></tr>
+<tr><td>2</td><td>Is it in the retrieved context?</td><td>No: wrong or irrelevant chunks were retrieved</td></tr>
+<tr><td>3</td><td>Where did the answer come from?</td><td>The LLM's pre-training</td></tr>
+<tr><td>4</td><td>Why faithfulness 0?</td><td>RAGAS judges grounding in the context, not truth in the world</td></tr>
+<tr><td>5</td><td>Real problem?</td><td><strong>Retrieval</strong>: embedding, chunking, data cleaning or a missing document (shows as low context precision and recall)</td></tr>
+<tr><td>6</td><td>Fix</td><td>Fix retrieval; do not tune the generator</td></tr>
+</tbody></table></div>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>
