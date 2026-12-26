@@ -730,11 +730,49 @@ The <strong>discount</strong> \( \log_2(i+1) \) shrinks the credit for lower ran
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>Ranks of the first correct answer.</strong> A: Q1 → 2, Q2 → 2. B: Q1 → 2, Q2 → 1.</p>
-  <p><strong>(a) MRR.</strong> \( \text{MRR}_A=\tfrac12\left(\tfrac12+\tfrac12\right)=0.50 \); \( \text{MRR}_B=\tfrac12\left(\tfrac12+\tfrac11\right)=0.75 \).</p>
-  <p><strong>(b) Precision / recall / F1 (assumption: one gold answer per question, one answer slot per rank).</strong> At \( k=1 \) only the top item counts. A: neither question has the gold at rank 1 → TP = 0, so \( P=R=F_1=0 \). B: Q2 is a hit, Q1 is not → \( P@1=1/2=0.5 \), \( R@1=1/2=0.5 \) (one relevant answer per question), \( F_1=0.5 \). <em>If the question also meant \( k=3 \):</em> both systems contain the gold in the top-3 for both queries, so recall \(=1.0\); precision \( =2/6=0.333 \) (one right answer in each list of three); \( F_1=2(0.333)(1)/(1.333)=0.50 \) for both — i.e. identical at \( k=3 \).</p>
-  <p><strong>(c) Recommendation: System B.</strong> Both systems "find" the right answer in the top-3 (same recall at \( k=3 \)), so accuracy alone does not separate them; <strong>ranking does</strong>: B puts the gold at rank 1 for the imaging question (MRR 0.75 vs 0.50, F1@1 0.5 vs 0), and in ward rounds a clinician reads the top answer first. <strong>Caveats to state:</strong> (i) B's top answer for Q1 ("Diabetes mellitus") is a <em>disease</em>, not the term asked for, while A's top Q1 answer ("Elevated blood sugar") is a plain-language description of the right concept — a near-miss; (ii) B's second Q2 item (conventional pulmonary angiogram) is a related but outdated test — under the stated assumption only the canonical CTPA counts; (iii) with only two questions the sample is tiny, so validate on a larger test set before deployment.</p>
-  <p><strong>Assumptions line to write:</strong> synonyms of the canonical answer (Hyperglycemia/Hyperglycaemia, CTPA) are accepted; matching is case-insensitive; partial matches such as "Elevated blood sugar" are counted as incorrect for rank purposes.</p>
+<p><strong>Step 1: state the assumptions</strong></p>
+<p>Synonyms of the gold answer (Hyperglycemia/Hyperglycaemia, CTPA) are accepted; matching ignores case; partial matches such as "Elevated blood sugar" count as incorrect.</p>
+<p><strong>Step 2: find the rank of the first correct answer</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>System</th><th>Question</th><th>Rank</th><th>RR</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>Q1</td><td>2</td><td>1/2</td></tr>
+<tr><td>A</td><td>Q2</td><td>2</td><td>1/2</td></tr>
+<tr><td>B</td><td>Q1</td><td>2</td><td>1/2</td></tr>
+<tr><td>B</td><td>Q2</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+<p><strong>Step 3 (part a): MRR</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{RR}=\frac{1}{\text{rank of first correct answer}} \qquad \text{MRR}=\frac1N\sum_{i=1}^{N}\text{RR}_i $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>System</th><th>Substitute</th><th>MRR</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>\( \tfrac12(\tfrac12+\tfrac12) \)</td><td>0.50</td></tr>
+<tr><td>B</td><td>\( \tfrac12(\tfrac12+1) \)</td><td><strong>0.75</strong></td></tr>
+</tbody></table></div>
+<p><strong>Step 4 (part b): precision, recall, F1</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{\text{relevant retrieved}}{\text{total retrieved}} \qquad R=\frac{\text{relevant retrieved}}{\text{total relevant}} \qquad F_1=\frac{2PR}{P+R} $$</div>
+<p>One gold answer per question, two questions, so total relevant = 2.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>System, k</th><th>Correct in top k</th><th>Items returned</th><th>P</th><th>R</th><th>F1</th></tr></thead>
+<tbody>
+<tr><td>A, k = 1</td><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>B, k = 1</td><td>1</td><td>2</td><td>0.50</td><td>0.50</td><td>0.50</td></tr>
+<tr><td>A, k = 3</td><td>2</td><td>6</td><td>0.333</td><td>1.0</td><td>0.50</td></tr>
+<tr><td>B, k = 3</td><td>2</td><td>6</td><td>0.333</td><td>1.0</td><td>0.50</td></tr>
+</tbody></table></div>
+<p>Answer for k = 1. The k = 3 rows are only needed if that was also meant; the two systems are identical there.</p>
+<p><strong>Step 5 (part c): recommend System B</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Point</th><th>What to write</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>Both find the right answer in the top 3, so recall@3 does not separate them</td></tr>
+<tr><td>Ranking</td><td>B has MRR 0.75 against 0.50 and F1@1 0.5 against 0; a clinician reads the top answer first</td></tr>
+<tr><td>Caveat 1</td><td>B's top answer for Q1 ("Diabetes mellitus") is a disease, not the term asked; A's top answer is a near-miss description</td></tr>
+<tr><td>Caveat 2</td><td>B's second Q2 item (conventional angiogram) is related but outdated; only CTPA counts</td></tr>
+<tr><td>Caveat 3</td><td>Two questions is a tiny sample; test on a larger set before deployment</td></tr>
+</tbody></table></div>
 </div>
 
 <h2 id="pp2">Jun 2026 Regular · Q3 (3 + 2 + 1 marks): MRR, Hits@k</h2>
@@ -744,10 +782,41 @@ The <strong>discount</strong> \( \log_2(i+1) \) shrinks the credit for lower ran
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>A.</strong> System A ranks \( (2,1,1) \): \( \text{RR}=0.5,\,1,\,1 \) → \( \text{MRR}_A=2.5/3=0.8333 \). System B ranks \( (3,2,2) \): \( \text{RR}=0.3333,\,0.5,\,0.5 \) → \( \text{MRR}_B=1.3333/3=0.4444 \).</p>
-  <p><strong>B.</strong> A: Hits@1 \(=2/3=0.6667\) (Q2, Q3), Hits@3 \(=3/3=1.0\). B: Hits@1 \(=0/3=0\), Hits@3 \(=3/3=1.0\).</p>
-  <p><strong>C.</strong> <strong>Deploy System A.</strong> Both put every gold answer in the top-3 (Hits@3 = 1), but A ranks it first for 2 of 3 queries (Hits@1 0.67 vs 0) and its MRR is almost double (0.83 vs 0.44) — users see the top results first.</p>
-  <p><strong>Where marks are lost:</strong> using the rank of <em>any</em> relevant item instead of the <em>first correct</em> one; dividing by the number of answers instead of the number of queries \( N \); giving the recommendation without citing the metrics.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{RR}=\frac{1}{\text{rank of first correct answer}} \qquad \text{MRR}=\frac1N\sum_{i=1}^{N}\text{RR}_i $$</div>
+<div class="eqbox">$$ \text{Hits@}k=\frac{\text{queries with a correct answer in the top }k}{N} $$</div>
+<p><strong>Step 1: rank of the first correct answer</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Query</th><th>A: rank</th><th>A: RR</th><th>B: rank</th><th>B: RR</th></tr></thead>
+<tbody>
+<tr><td>Q1</td><td>2</td><td>0.5</td><td>3</td><td>0.3333</td></tr>
+<tr><td>Q2</td><td>1</td><td>1</td><td>2</td><td>0.5</td></tr>
+<tr><td>Q3</td><td>1</td><td>1</td><td>2</td><td>0.5</td></tr>
+<tr><td><strong>Sum</strong></td><td></td><td><strong>2.5</strong></td><td></td><td><strong>1.3333</strong></td></tr>
+</tbody></table></div>
+<p><strong>Step 2 (part A): MRR</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>System</th><th>Substitute</th><th>MRR</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>2.5 / 3</td><td><strong>0.8333</strong></td></tr>
+<tr><td>B</td><td>1.3333 / 3</td><td>0.4444</td></tr>
+</tbody></table></div>
+<p><strong>Step 3 (part B): Hits@k</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>System</th><th>Hits@1</th><th>Hits@3</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>2/3 = 0.6667 (Q2, Q3)</td><td>3/3 = 1.0</td></tr>
+<tr><td>B</td><td>0/3 = 0</td><td>3/3 = 1.0</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> (C) Deploy <strong>System A</strong>. Both have Hits@3 = 1, but A ranks the gold first for 2 of 3 queries (Hits@1 0.67 against 0) and its MRR is almost double (0.83 against 0.44).</p>
+<p><strong>Where marks are lost</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Mistake</th><th>Do this instead</th></tr></thead>
+<tbody>
+<tr><td>Rank of any relevant item</td><td>Rank of the first correct one</td></tr>
+<tr><td>Dividing by the number of answers</td><td>Divide by the number of queries N</td></tr>
+<tr><td>Recommendation without numbers</td><td>Quote MRR and Hits@1</td></tr>
+</tbody></table></div>
 </div>
 
 <h2 id="pp3">Jun 2026 Makeup · Q3 (1 + 1 + 1 + 3 marks): P, R, F1, nDCG</h2>
@@ -757,40 +826,199 @@ The <strong>discount</strong> \( \log_2(i+1) \) shrinks the credit for lower ran
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>A.</strong> Relevant in top-5: ranks 1, 2, 4, 5 → 4. \( P@5=4/5=0.80 \). <strong>B.</strong> \( R@5=4/8=0.50 \). <strong>C.</strong> \( F_1=\dfrac{2(0.80)(0.50)}{1.30}=\dfrac{0.80}{1.30}=0.6154 \).</p>
-  <p><strong>D.</strong> DCG@5 from the table: \( 3.0000+1.2619+0+1.2920+0.3869=5.9408 \). For IDCG take the corpus's best five grades \( [3,3,2,1,1] \): \( 3.0000+1.8928+1.0000+0.4307+0.3869=6.7104 \). \( \text{nDCG@5}=5.9408/6.7104=0.8853 \).</p>
-  <p><strong>Interpretation (a free mark for a sentence):</strong> good but not ideal — the irrelevant "Image Captioning with CNNs" at rank 3 displaced a relevant paper, and the system missed 4 of the 8 relevant papers; re-ranking and larger \( k \) would raise nDCG.</p>
-  <p><strong>Traps:</strong> IDCG must come from the <em>whole corpus's</em> grades, not from re-sorting the retrieved list (that would give \( 3,3,2,1,0 \) → a smaller IDCG and an inflated nDCG); \( R \) uses the 8 corpus relevant documents, not 5; each \( \text{rel}_i/\log_2(i+1) \) needs the <em>grade</em> in the numerator, not 1.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{\text{relevant retrieved}}{\text{total retrieved}} \qquad R=\frac{\text{relevant retrieved}}{\text{total relevant}} \qquad F_1=\frac{2PR}{P+R} $$</div>
+<div class="eqbox">$$ \text{DCG@}k=\sum_{i=1}^{k}\frac{rel_i}{\log_2(i+1)} \qquad \text{nDCG@}k=\frac{\text{DCG@}k}{\text{IDCG@}k} $$</div>
+<p><strong>Step 1: mark relevant documents (grade above 0)</strong></p>
+<p>Ranks 1, 2, 4, 5 are relevant: 4 of the top 5. The corpus has 8 relevant documents.</p>
+<p><strong>Steps 2 to 4 (parts A, B, C)</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>P@5</td><td>\( 4/5 \)</td><td>0.80</td></tr>
+<tr><td>R@5</td><td>\( 4/8 \)</td><td>0.50</td></tr>
+<tr><td>F1@5</td><td>\( \dfrac{2(0.80)(0.50)}{0.80+0.50}=\dfrac{0.80}{1.30} \)</td><td>0.6154</td></tr>
+</tbody></table></div>
+<p><strong>Step 5 (part D): DCG@5 and IDCG@5</strong></p>
+<p>DCG uses the system's order. IDCG uses the best five grades of the whole corpus, [3, 3, 2, 1, 1].</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Rank i</th><th>\( \log_2(i+1) \)</th><th>System grade</th><th>DCG term</th><th>Ideal grade</th><th>IDCG term</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1.000</td><td>3</td><td>3.0000</td><td>3</td><td>3.0000</td></tr>
+<tr><td>2</td><td>1.585</td><td>2</td><td>1.2619</td><td>3</td><td>1.8928</td></tr>
+<tr><td>3</td><td>2.000</td><td>0</td><td>0</td><td>2</td><td>1.0000</td></tr>
+<tr><td>4</td><td>2.322</td><td>3</td><td>1.2920</td><td>1</td><td>0.4307</td></tr>
+<tr><td>5</td><td>2.585</td><td>1</td><td>0.3869</td><td>1</td><td>0.3869</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td></td><td><strong>5.9408</strong></td><td></td><td><strong>6.7104</strong></td></tr>
+</tbody></table></div>
+<div class="eqbox">$$ \text{nDCG@5}=\frac{5.9408}{6.7104}=0.8853 $$</div>
+<p><strong>Write in the exam:</strong> good but not ideal: an irrelevant paper at rank 3 displaced a relevant one, and 4 of the 8 relevant papers were missed; re-ranking and a larger k would help.</p>
+<p><strong>Traps</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Trap</th><th>Why it is wrong</th></tr></thead>
+<tbody>
+<tr><td>IDCG from re-sorting the retrieved list (3,3,2,1,0)</td><td>Smaller IDCG, so nDCG is inflated</td></tr>
+<tr><td>Using 5 as total relevant in recall</td><td>The corpus has 8 relevant</td></tr>
+<tr><td>Putting 1 in the numerator</td><td>Use the grade</td></tr>
+</tbody></table></div>
 </div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 9 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [3] Three queries return first-correct ranks 1, 3, 2 for System X and 2, 2, 1 for System Y. Compute MRR and Hits@2 for both and say which is better.</summary>
-<div class="answer"><p>X: \( (1+\tfrac13+\tfrac12)/3=1.8333/3=0.6111 \); Hits@2 = 2/3 (ranks 1 and 2). Y: \( (\tfrac12+\tfrac12+1)/3=2/3=0.6667 \); Hits@2 = 3/3 = 1.0. <strong>Y is better</strong> on both: higher MRR and a perfect Hits@2; X's rank-3 answer in query 2 hurts it.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{RR}=\frac{1}{\text{rank of first correct answer}} \qquad \text{MRR}=\frac1N\sum_{i=1}^{N}\text{RR}_i $$</div>
+<div class="eqbox">$$ \text{Hits@}k=\frac{\text{queries with a correct answer in the top }k}{N} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>System X</th><th>System Y</th></tr></thead>
+<tbody>
+<tr><td>First-correct ranks</td><td>1, 3, 2</td><td>2, 2, 1</td></tr>
+<tr><td>RR</td><td>1, 1/3, 1/2</td><td>1/2, 1/2, 1</td></tr>
+<tr><td>MRR</td><td>\( 1.8333/3=0.6111 \)</td><td>\( 2/3=0.6667 \)</td></tr>
+<tr><td>Hits@2</td><td>2/3 = 0.667</td><td>3/3 = 1.0</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> <strong>Y is better</strong> on both; X's rank-3 answer in query 2 hurts it.</p>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] A retrieval returns relevance flags [1,0,1,1,0] for the top-5; the corpus has 4 relevant documents. Compute P@5, R@5, F1@5, AP.</summary>
-<div class="answer"><p>P@5 = 3/5 = 0.60; R@5 = 3/4 = 0.75; \( F_1=2(0.6)(0.75)/1.35=0.6667 \). AP: relevant at ranks 1, 3, 4 → precisions \( 1/1,\;2/3,\;3/4 \); sum \( =1+0.6667+0.75=2.4167 \); divide by \( R=4 \) (all relevant docs in the corpus) \( =0.6042 \). <em>(If the question defines \( R \) as the number retrieved-relevant, 3, AP = 0.806 — read the definition given.)</em></p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{\text{relevant retrieved}}{\text{total retrieved}} \qquad R=\frac{\text{relevant retrieved}}{\text{total relevant}} \qquad F_1=\frac{2PR}{P+R} $$</div>
+<div class="eqbox">$$ \text{AP}=\frac1R\sum_{\text{relevant ranks }k}P@k $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>P@5</td><td>3/5</td><td>0.60</td></tr>
+<tr><td>R@5</td><td>3/4</td><td>0.75</td></tr>
+<tr><td>F1@5</td><td>\( 2(0.6)(0.75)/1.35 \)</td><td>0.6667</td></tr>
+</tbody></table></div>
+<p><strong>AP step by step</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Rank</th><th>Relevant?</th><th>Precision at this rank</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>yes</td><td>1/1 = 1</td></tr>
+<tr><td>2</td><td>no</td><td>skip</td></tr>
+<tr><td>3</td><td>yes</td><td>2/3 = 0.6667</td></tr>
+<tr><td>4</td><td>yes</td><td>3/4 = 0.75</td></tr>
+<tr><td>5</td><td>no</td><td>skip</td></tr>
+<tr><td><strong>Sum</strong></td><td></td><td><strong>2.4167</strong></td></tr>
+</tbody></table></div>
+<p>AP \( =2.4167/4=0.6042 \) (R = 4, all relevant documents in the corpus). If the question defines R as the retrieved relevant ones (3), AP = 0.806.</p>
+</div></details>
 
 <details class="collapsible"><summary>P3 [4] Graded retrieval [0,2,3,0,1]; the corpus's best grades are [3,2,1,0,0]. Compute DCG@5, IDCG@5, nDCG@5, and state what is wrong with the ranking.</summary>
-<div class="answer"><p>DCG@5 \( =0+\dfrac{2}{1.585}+\dfrac{3}{2}+0+\dfrac{1}{2.585}=1.2619+1.5+0.3869=3.1488 \). IDCG@5 \( =3+1.2619+0.5+0+0=4.7619 \). nDCG@5 \( =3.1488/4.7619=0.661 \). <strong>Diagnosis:</strong> the grade-0 document is at rank 1 and the best document (3) sits at rank 3; the system placed a useless result first and discounts hit the most valuable item.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{DCG@}k=\sum_{i=1}^{k}\frac{rel_i}{\log_2(i+1)} \qquad \text{nDCG@}k=\frac{\text{DCG@}k}{\text{IDCG@}k} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Rank i</th><th>\( \log_2(i+1) \)</th><th>System grade</th><th>DCG term</th><th>Ideal grade</th><th>IDCG term</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1.000</td><td>0</td><td>0</td><td>3</td><td>3.0000</td></tr>
+<tr><td>2</td><td>1.585</td><td>2</td><td>1.2619</td><td>2</td><td>1.2619</td></tr>
+<tr><td>3</td><td>2.000</td><td>3</td><td>1.5000</td><td>1</td><td>0.5000</td></tr>
+<tr><td>4</td><td>2.322</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>5</td><td>2.585</td><td>1</td><td>0.3869</td><td>0</td><td>0</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td></td><td><strong>3.1488</strong></td><td></td><td><strong>4.7619</strong></td></tr>
+</tbody></table></div>
+<div class="eqbox">$$ \text{nDCG@5}=\frac{3.1488}{4.7619}=0.661 $$</div>
+<p><strong>Write in the exam:</strong> a useless (grade 0) document is at rank 1 and the best one (grade 3) is at rank 3, where the discount reduces its value.</p>
+</div></details>
 
 <details class="collapsible"><summary>P4 [3] Gold: "albert einstein". Predictions: (a) "Albert Einstein" (b) "Einstein" (c) "the physicist Albert Einstein, born in Ulm". Give EM and token-F1 (lower-cased, articles removed).</summary>
-<div class="answer"><p>(a) EM = 1; F1 = 1. (b) EM = 0; \( P=1/1 \), \( R=1/2 \), \( F_1=0.667 \). (c) tokens: physicist, albert, einstein, born, in, ulm (6) → EM = 0; overlap 2; \( P=2/6=0.333 \), \( R=2/2=1 \), \( F_1=0.50 \). Lesson: EM is binary and punishes verbosity; F1 gives partial credit; neither captures meaning-equivalent paraphrases — BERTScore/LLM-judge do.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{EM}=1\text{ if prediction equals gold, else }0 $$</div>
+<div class="eqbox">$$ P=\frac{\text{common tokens}}{\text{predicted tokens}}\quad R=\frac{\text{common tokens}}{\text{gold tokens}}\quad F_1=\frac{2PR}{P+R} $$</div>
+<p>Gold tokens: albert, einstein (2).</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Prediction tokens</th><th>Common</th><th>EM</th><th>P</th><th>R</th><th>F1</th></tr></thead>
+<tbody>
+<tr><td>(a) albert, einstein</td><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>(b) einstein</td><td>1</td><td>0</td><td>1/1</td><td>1/2</td><td>0.667</td></tr>
+<tr><td>(c) physicist, albert, einstein, born, in, ulm</td><td>2</td><td>0</td><td>2/6</td><td>2/2</td><td>0.50</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> EM is all-or-nothing and punishes extra words; F1 gives partial credit; neither understands paraphrases (BERTScore or an LLM judge does).</p>
+</div></details>
 
 <details class="collapsible"><summary>P5 [4] A QA system answers 200 questions: 120 EM-correct, 40 partially right, 40 wrong. (a) EM accuracy. (b) If partial answers average token-F1 of 0.5 and wrong answers 0, what is the average F1? (c) Which number would you quote to a client and why?</summary>
-<div class="answer"><p>(a) EM \( =120/200=0.60 \). (b) Correct answers have F1 = 1: \( (120\cdot1+40\cdot0.5+40\cdot0)/200=140/200=0.70 \). (c) Quote both: EM is the strict, deterministic number (use it for critical exact facts such as drug names), F1 reflects partial credit; add faithfulness/human evaluation for generative systems.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{EM accuracy}=\frac{\text{exact matches}}{N}\qquad \text{Average }F_1=\frac{\sum F_{1,i}}{N} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Group</th><th>Count</th><th>F1 each</th><th>Count × F1</th></tr></thead>
+<tbody>
+<tr><td>Correct</td><td>120</td><td>1</td><td>120</td></tr>
+<tr><td>Partial</td><td>40</td><td>0.5</td><td>20</td></tr>
+<tr><td>Wrong</td><td>40</td><td>0</td><td>0</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>200</strong></td><td></td><td><strong>140</strong></td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>(a) EM accuracy</td><td>120/200</td><td>0.60</td></tr>
+<tr><td>(b) Average F1</td><td>140/200</td><td>0.70</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> (c) quote both: EM is strict and deterministic (critical facts such as drug names); F1 shows partial credit. Add faithfulness or human review for generative systems.</p>
+</div></details>
 
 <details class="collapsible"><summary>P6 [3] ROUGE-L. Reference "the patient was given oral antibiotics"; prediction "patient given antibiotics orally". Find the LCS and ROUGE-L.</summary>
-<div class="answer"><p>LCS as a subsequence of both: "patient given antibiotics" → length 3 (the prediction has "orally", which does not match "oral"). Reference length 6, prediction length 4. \( R=3/6=0.5 \), \( P=3/4=0.75 \), ROUGE-L \(=2(0.75)(0.5)/1.25=0.60 \).</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{\text{LCS}}{\text{prediction length}}\qquad R=\frac{\text{LCS}}{\text{reference length}}\qquad \text{ROUGE-L}=\frac{2PR}{P+R} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. Reference words</td><td>the, patient, was, given, oral, antibiotics</td><td>6</td></tr>
+<tr><td>2. Prediction words</td><td>patient, given, antibiotics, orally</td><td>4</td></tr>
+<tr><td>3. LCS (same order)</td><td>patient, given, antibiotics ("orally" does not match "oral")</td><td>3</td></tr>
+<tr><td>4. Recall</td><td>3/6</td><td>0.50</td></tr>
+<tr><td>5. Precision</td><td>3/4</td><td>0.75</td></tr>
+<tr><td>6. ROUGE-L</td><td>\( 2(0.75)(0.5)/1.25 \)</td><td><strong>0.60</strong></td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] Match each task to the best QA approach and give one reason: (a) A bank FAQ bot answering 50,000 questions/hour about charges. (b) Medical assistant combining latest papers, patient data and a drug database. (c) An employee asks "What does our travel policy say about conference cards?" (d) A quiz bot on general history.</summary>
-<div class="answer"><ul><li>(a) <strong>Extractive/IR or deterministic FAQ</strong> — cheap, fast, fixed answers, zero hallucination.</li><li>(b) <strong>Agentic QA</strong> (with RAG/graph tools) — multi-source, multi-step reasoning, tool calls.</li><li>(c) <strong>RAG</strong> — company-specific, current, needs citation; a bare LLM doesn't know the policy.</li><li>(d) <strong>Generative LLM</strong> — broad parametric knowledge; low stakes; add retrieval if freshness matters.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Task</th><th>Clue</th><th>Approach</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>(a) Bank FAQ bot</td><td>50,000 questions an hour, fixed charges</td><td><strong>Extractive / IR or fixed FAQ</strong></td><td>Cheap, fast, no hallucination</td></tr>
+<tr><td>(b) Medical assistant</td><td>Papers, patient data, drug database</td><td><strong>Agentic QA</strong> with RAG or graph tools</td><td>Multi-source, multi-step, tool calls</td></tr>
+<tr><td>(c) Travel policy question</td><td>Company documents</td><td><strong>RAG</strong></td><td>Current, company-specific, cites the source</td></tr>
+<tr><td>(d) History quiz bot</td><td>General knowledge</td><td><strong>Generative LLM</strong></td><td>Broad knowledge, low stakes; add retrieval if freshness matters</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [3] Why is Recall@k hard to compute in a real RAG system, and what do researchers report instead?</summary>
-<div class="answer"><p>Recall needs the total number of relevant chunks/documents for the query, which requires exhaustive annotation of the whole corpus; for a large or growing corpus this is impractical. Papers therefore report <strong>Precision@k, MRR, MAP, nDCG</strong> (computed from the retrieved list only) and obtain "recall" through a small annotated evaluation set or via RAGAS context recall (which uses a gold answer's claims instead of an exhaustive document list).</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Recall@}k=\frac{\text{relevant in top }k}{\text{all relevant in the corpus}} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Point</th></tr></thead>
+<tbody>
+<tr><td>1. Numerator</td><td>Easy: check the k retrieved items</td></tr>
+<tr><td>2. Denominator</td><td>Hard: someone must label the whole, large or growing corpus</td></tr>
+<tr><td>3. Report instead</td><td>Precision@k, MRR, MAP, nDCG (MAP and nDCG usually rely on labels for a pooled set)</td></tr>
+<tr><td>4. To get recall</td><td>Use a small annotated set, or RAGAS context recall (claims of the gold answer)</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] You must compare two retrievers on three queries. R1 has first-relevant ranks (1,1,4); R2 has (2,2,2). Compute MRR and Hits@1/Hits@3. Which would you pick for a RAG app that sends only the top-3 chunks to the LLM?</summary>
-<div class="answer"><p>R1: MRR \( =(1+1+0.25)/3=0.75 \); Hits@1 = 2/3; Hits@3 = 2/3. R2: MRR \( =0.5 \); Hits@1 = 0; Hits@3 = 3/3 = 1. <strong>Pick R2 for a top-3 pipeline</strong>: every query has a relevant chunk in what the LLM sees (Hits@3 = 1), whereas R1 fails one query entirely despite a higher MRR. Choose the metric that matches the deployment cut-off. (If the app showed only one result, R1 would win.)</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{RR}=\frac{1}{\text{rank of first correct answer}} \qquad \text{MRR}=\frac1N\sum_{i=1}^{N}\text{RR}_i $$</div>
+<div class="eqbox">$$ \text{Hits@}k=\frac{\text{queries with a correct answer in the top }k}{N} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>R1</th><th>R2</th></tr></thead>
+<tbody>
+<tr><td>First-relevant ranks</td><td>1, 1, 4</td><td>2, 2, 2</td></tr>
+<tr><td>MRR</td><td>\( (1+1+0.25)/3=0.75 \)</td><td>\( (0.5+0.5+0.5)/3=0.50 \)</td></tr>
+<tr><td>Hits@1</td><td>2/3</td><td>0</td></tr>
+<tr><td>Hits@3</td><td>2/3</td><td>3/3 = 1</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> <strong>pick R2 for a top-3 pipeline</strong>: every query has a relevant chunk in what the LLM sees. R1 fails one query despite a higher MRR. If only one result were shown, R1 would win.</p>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

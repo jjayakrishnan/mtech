@@ -489,17 +489,34 @@ TIME=7:00 p.m.</textarea></label>
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Utterance</th><th>Act</th><th>Justification</th></tr></thead>
-  <tbody>
-  <tr><td>U1</td><td><strong>Directive</strong></td><td>The user asks the system to start the booking process — the purpose is to make the system act.</td></tr>
-  <tr><td>A1 "What time would you prefer?"</td><td><strong>Directive</strong></td><td>A question seeking the missing time slot; it requires a response from the user.</td></tr>
-  <tr><td>U2</td><td><strong>Constative</strong></td><td>Supplies factual details: time = 7 PM, party size = 4.</td></tr>
-  <tr><td>A2 "Perfect! What name…?"</td><td><strong>Acknowledgment + Directive</strong></td><td>"Perfect!" acknowledges U2; the question asks the user for the reservation name.</td></tr>
-  <tr><td>U3</td><td><strong>Constative</strong></td><td>States the name Johnson.</td></tr>
-  <tr><td>A3</td><td><strong>Acknowledgment + Constative</strong></td><td>"Great!" acknowledges completion; "I've booked you…" and "Confirmation sent" <em>state completed actions</em>. Not Commissive: nothing is promised for the future.</td></tr>
-  </tbody></table></div>
-  <p><strong>(b)</strong> Coreference resolution links pronouns and shortened references to the entity they refer to across turns, so the system understands "it", "her", "that one" and does not ask again or act on the wrong thing. <em>In the dialogue:</em> in U3 "<strong>It</strong>'s under Johnson", <em>it</em> = the reservation; in A3 "for 4 at 7 PM" refers back to the details from U2 (table for 4, 7 PM).</p>
+<p><strong>Method: ask what each utterance is doing</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>If it ...</th><th>Act</th></tr></thead>
+<tbody>
+<tr><td>states a fact</td><td>Constative</td></tr>
+<tr><td>asks or requests (including questions)</td><td>Directive</td></tr>
+<tr><td>promises a future action</td><td>Commissive</td></tr>
+<tr><td>greets, thanks, confirms or apologises</td><td>Acknowledgment</td></tr>
+</tbody></table></div>
+<p><strong>(a) Classify</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Utterance</th><th>What it does</th><th>Act</th></tr></thead>
+<tbody>
+<tr><td>U1 "I'd like to make a reservation"</td><td>Asks the system to start booking</td><td><strong>Directive</strong></td></tr>
+<tr><td>A1 "What time would you prefer?"</td><td>Asks for the missing time</td><td><strong>Directive</strong></td></tr>
+<tr><td>U2 "How about 7 PM? ... 4 people"</td><td>Gives time and party size</td><td><strong>Constative</strong></td></tr>
+<tr><td>A2 "Perfect! What name ...?"</td><td>Confirms, then asks</td><td><strong>Acknowledgment + Directive</strong></td></tr>
+<tr><td>U3 "It's under Johnson"</td><td>States the name</td><td><strong>Constative</strong></td></tr>
+<tr><td>A3 "Great! I've booked you ..."</td><td>Confirms, then reports completed actions (no future promise, so not Commissive)</td><td><strong>Acknowledgment + Constative</strong></td></tr>
+</tbody></table></div>
+<p><strong>(b) Coreference resolution</strong></p>
+<p>It links pronouns and short references to the entity they mean across turns, so the system understands "it" or "that one" and does not ask again or act on the wrong thing.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Where</th><th>Expression</th><th>Refers to</th></tr></thead>
+<tbody>
+<tr><td>U3</td><td>"It"</td><td>the reservation</td></tr>
+<tr><td>A3</td><td>"for 4 at 7 PM"</td><td>the details given in U2</td></tr>
+</tbody></table></div>
 </div>
 
 <h2 id="pp2">Jun 2026 Makeup · Q4 (4 + 2): Slot Error Rate and TSR</h2>
@@ -509,12 +526,36 @@ TIME=7:00 p.m.</textarea></label>
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>Formula (1):</strong> \( \text{SER}=\dfrac{I+D+S}{N_{ref}} \). <strong>Slot-by-slot (1):</strong></p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Slot</th><th>Reference</th><th>System</th><th>Verdict</th></tr></thead>
-  <tbody><tr><td>RESTAURANT</td><td>La Piazza</td><td>La Piazza</td><td>✔ correct</td></tr><tr><td>PARTY_SIZE</td><td>4</td><td>2</td><td>✘ substituted</td></tr><tr><td>TIME</td><td>7:00 p.m.</td><td>7:00 p.m.</td><td>✔ correct</td></tr><tr><td>DAY</td><td>Friday</td><td>(absent)</td><td>✘ deleted</td></tr></tbody></table></div>
-  <p>\( I=0,\; D=1,\; S=1,\; N_{ref}=4 \) ⇒ <strong>\( \text{SER}=(0+1+1)/4=0.5 \) (2 marks)</strong> — 50% of the slots were mishandled (one wrong value, one missing).</p>
-  <p><strong>(b) (2 marks).</strong> <strong>TSR</strong> = the proportion of dialogues in which the system achieved the user's goal (e.g. the right table was actually booked) — a <em>dialogue-level, end-to-end</em> measure. SER is <em>utterance-level</em> and diagnoses NLU/slot-filling quality; TSR shows whether NLU + dialogue management + backend + NLG together delivered. Used together they separate "understood badly" from "understood but failed to complete". Here a party of 2 instead of 4 and no day would make the booking fail → TSR counts this dialogue as unsuccessful.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{SER}=\frac{I+D+S}{N_{ref}} $$</div>
+<p>I = extra slot not in the reference. D = reference slot missing. S = slot filled with the wrong value.</p>
+<p><strong>(a) Step 1: compare slot by slot</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Slot</th><th>Reference</th><th>System</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>RESTAURANT</td><td>La Piazza</td><td>La Piazza</td><td>correct</td></tr>
+<tr><td>PARTY_SIZE</td><td>4</td><td>2</td><td>substitution</td></tr>
+<tr><td>TIME</td><td>7:00 p.m.</td><td>7:00 p.m.</td><td>correct</td></tr>
+<tr><td>DAY</td><td>Friday</td><td>(absent)</td><td>deletion</td></tr>
+</tbody></table></div>
+<p><strong>Step 2: count and substitute</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>I</th><th>D</th><th>S</th><th>N</th><th>SER</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>1</td><td>1</td><td>4</td><td>\( (0+1+1)/4= \) <strong>0.5</strong></td></tr>
+</tbody></table></div>
+<p>Half the slots were mishandled.</p>
+<p><strong>(b) TSR and how it complements SER</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{TSR}=\frac{\text{dialogues where the user's goal was achieved}}{\text{total dialogues}} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>SER</th><th>TSR</th></tr></thead>
+<tbody>
+<tr><td>Level</td><td>Each utterance</td><td>Whole dialogue, end to end</td></tr>
+<tr><td>Tells you</td><td>Whether NLU and slot filling understood</td><td>Whether NLU, dialogue manager, backend and NLG delivered</td></tr>
+<tr><td>Here</td><td>0.5</td><td>Fails: wrong party size and no day</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> used together they separate "understood badly" from "understood but failed to complete".</p>
 </div>
 
 <h2 id="pp3">Dec 2025 EC2 · Q3(b) and Q4: hospital chatbot, SER with BIO tags, energy knowledge graph</h2>
@@ -524,57 +565,255 @@ TIME=7:00 p.m.</textarea></label>
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>(i) Hallucinations:</strong> average stay stated as ~6 days vs true 2.5 (about 2.4× too high) and maximum 14 days vs true 7 (2× too high) — both numbers are fabricated, confidently and without a source; in a clinical setting this misleads patients and planning. <strong>Mitigations:</strong> (1) <strong>RAG</strong> over the hospital's own statistics so the answer is quoted from a retrieved document with a citation; (2) a <strong>structured lookup tool</strong> (SQL/API on the stats database) for numeric facts instead of free generation; (3) <strong>guardrails</strong> — answer only from retrieved context; if nothing is retrieved say "I don't have that figure" and hand off; (4) <strong>verification/faithfulness check</strong> comparing each claim with the source before sending; (5) <strong>temperature 0</strong>, constrained templates for numbers; (6) human-in-the-loop review for clinical content and continuous monitoring of hallucination rate.</p>
-  <p><strong>(ii) SER.</strong> Reference slots (N = 4): PATIENT_NAME = Priya Kapoor; SYMPTOM = <em>severe abdominal pain</em>; APPOINTMENT_DATE = 15th June 2025; APPOINTMENT_TIME = 2:00 pm. Compare:</p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Slot</th><th>Reference</th><th>System</th><th>Verdict</th></tr></thead>
-  <tbody>
-  <tr><td>PATIENT_NAME</td><td>Priya Kapoor</td><td>Priya Kapoor</td><td>✔</td></tr>
-  <tr><td>SYMPTOM</td><td>severe abdominal pain</td><td>abdominal pain</td><td>✘ substitution (severity lost — clinically important for "urgent")</td></tr>
-  <tr><td>APPOINTMENT_DATE</td><td>15th June 2025</td><td>15th June 2025</td><td>✔</td></tr>
-  <tr><td>APPOINTMENT_TIME</td><td>2:00 pm</td><td>14:00 (no AM/PM tag)</td><td>✔ if 14:00 is normalised to 2:00 pm (same time); otherwise ✘</td></tr>
-  </tbody></table></div>
-  <p><strong>Strict reading (partial span = error; 14:00 normalised = correct):</strong> \( I=0,\;D=0,\;S=1 \Rightarrow \text{SER}=1/4=0.25 \). <strong>Very strict (also counting the format mismatch):</strong> \( S=2 \Rightarrow 2/4=0.50 \). <strong>Lenient (ignoring the missing adjective):</strong> 0. <em>The marks are for the table, the formula and a stated assumption — state which you chose and why.</em></p>
-  <p><strong>BIO tags</strong> over the 23 tokens: Please/book/an/urgent/appointment/for → O (6); Priya <code>B-PATIENT_NAME</code>, Kapoor <code>I-PATIENT_NAME</code>; with/Dr./Rao/for → O (4); severe <code>B-SYMPTOM</code>, abdominal <code>I-SYMPTOM</code>, pain <code>I-SYMPTOM</code>; on → O; 15th <code>B-APPOINTMENT_DATE</code>, June, 2025 → <code>I-APPOINTMENT_DATE</code>; at → O; 2:00 <code>B-APPOINTMENT_TIME</code>, pm <code>I-APPOINTMENT_TIME</code>; "." → O. <strong>Reference counts:</strong> B = 4, I = 6, O = 13 (4+6+13 = 23). <strong>System's tags</strong> (severe left untagged): B = 4, I = 5, O = 14.</p>
+<p><strong>(i) Hallucinations</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Claim</th><th>Bot said</th><th>Truth</th><th>Error</th></tr></thead>
+<tbody>
+<tr><td>Average stay</td><td>about 6 days</td><td>2.5 days</td><td>2.4× too high</td></tr>
+<tr><td>Maximum stay</td><td>14 days</td><td>7 days</td><td>2× too high</td></tr>
+</tbody></table></div>
+<p>Both are stated confidently with no source, which misleads patients and planning.</p>
+<p><strong>How to reduce them</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>RAG over hospital statistics</td><td>Answer comes from a retrieved document with a citation</td></tr>
+<tr><td>Structured lookup tool (SQL/API)</td><td>Numbers are read, not generated</td></tr>
+<tr><td>Guardrails</td><td>Answer only from context, else say "I don't have that figure" and hand off</td></tr>
+<tr><td>Faithfulness check</td><td>Compare each claim with the source before sending</td></tr>
+<tr><td>Temperature 0 and templates</td><td>Constrains how numbers are stated</td></tr>
+<tr><td>Human review and monitoring</td><td>Catches clinical errors</td></tr>
+</tbody></table></div>
+<p><strong>(ii) SER</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{SER}=\frac{I+D+S}{N_{ref}} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Slot</th><th>Reference</th><th>System</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>PATIENT_NAME</td><td>Priya Kapoor</td><td>Priya Kapoor</td><td>correct</td></tr>
+<tr><td>SYMPTOM</td><td>severe abdominal pain</td><td>abdominal pain</td><td>substitution (severity lost)</td></tr>
+<tr><td>APPOINTMENT_DATE</td><td>15th June 2025</td><td>15th June 2025</td><td>correct</td></tr>
+<tr><td>APPOINTMENT_TIME</td><td>2:00 pm</td><td>14:00</td><td>correct after normalising (same time)</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Counting policy</th><th>I, D, S</th><th>SER</th></tr></thead>
+<tbody>
+<tr><td><strong>Strict (use this)</strong>: partial span is an error, 14:00 accepted</td><td>0, 0, 1</td><td><strong>1/4 = 0.25</strong></td></tr>
+<tr><td>Very strict: format mismatch also an error</td><td>0, 0, 2</td><td>2/4 = 0.50</td></tr>
+<tr><td>Lenient: missing adjective ignored</td><td>0, 0, 0</td><td>0</td></tr>
+</tbody></table></div>
+<p>State which policy you chose and why.</p>
+<p><strong>BIO tags (23 tokens)</strong></p>
+<p>B = first token of a slot, I = later tokens of the same slot, O = outside any slot.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Tokens</th><th>Reference tags</th><th>B</th><th>I</th><th>O</th></tr></thead>
+<tbody>
+<tr><td>Please, book, an, urgent, appointment, for</td><td>O</td><td>0</td><td>0</td><td>6</td></tr>
+<tr><td>Priya, Kapoor</td><td>B-PATIENT_NAME, I-PATIENT_NAME</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>with, Dr., Rao, for</td><td>O</td><td>0</td><td>0</td><td>4</td></tr>
+<tr><td>severe, abdominal, pain</td><td>B-SYMPTOM, I-SYMPTOM, I-SYMPTOM</td><td>1</td><td>2</td><td>0</td></tr>
+<tr><td>on</td><td>O</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>15th, June, 2025</td><td>B-APPOINTMENT_DATE, I, I</td><td>1</td><td>2</td><td>0</td></tr>
+<tr><td>at</td><td>O</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>2:00, pm</td><td>B-APPOINTMENT_TIME, I-APPOINTMENT_TIME</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>.</td><td>O</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>4</strong></td><td><strong>6</strong></td><td><strong>13</strong></td></tr>
+</tbody></table></div>
+<p>Check: 4 + 6 + 13 = 23. The system leaves "severe" untagged, so its counts are B = 4, I = 5, O = 14.</p>
 </div>
+
 <div class="card green">
   <h4><span class="k">Q4 model answer sketch</span>Energy knowledge graph (7 marks = 4 + 3)</h4>
-  <p><strong>Schema (4):</strong> <em>Nodes</em> — <code>Region</code>, <code>PowerPlant</code> (subtypes <code>SolarPlant</code>, <code>WindFarm</code>/<code>WindTurbine</code>), <code>EnergySource</code>, <code>Operator</code>, <code>Measurement</code> (energy output, timestamp). <em>Edges</em> — <code>(PowerPlant)-[:LOCATED_IN]->(Region)</code>, <code>[:USES_SOURCE]->(EnergySource)</code>, <code>[:OPERATED_BY]->(Operator)</code>, <code>(PowerPlant)-[:HAS_MEASUREMENT]->(Measurement)</code>, <code>(Turbine)-[:PART_OF]->(WindFarm)</code>. <em>Properties</em> — capacity (MW), commissioning date, coordinates; output (MWh), time. <strong>How it answers the questions:</strong> "Available solar plants in region R": <code>MATCH (p:SolarPlant)-[:LOCATED_IN]->(r:Region {name:$R}) WHERE p.status='available' RETURN p</code>. "Total output of wind turbines in area A": match turbines <code>LOCATED_IN</code> A, take their latest/period <code>Measurement</code> and <strong>sum</strong> the output; the conversational layer extracts the intent and entities (NLU), the DM resolves missing slots (region, time period), a Cypher/SPARQL query runs on the graph (like the Graph-RAG pattern), and NLG phrases the result.</p>
-  <p><strong>Static / dynamic / active (3):</strong> <em>Static</em> — plant identity, type, location, capacity, operator (changes rarely; updated by batch/ETL from registries and curated by hand when plants are commissioned/decommissioned). <em>Dynamic</em> — periodically changing values: hourly/daily energy output, availability/maintenance status, demand, prices (refreshed by scheduled pipelines or APIs, with timestamps and history kept as time-series). <em>Active</em> — real-time/streaming data that triggers action: live turbine output from SCADA/IoT sensors, weather, grid-load alerts (ingested by streaming such as Kafka, with event-driven updates and alerts). <strong>Maintenance:</strong> validation rules and units, versioning with timestamps, entity resolution (de-duplicate plants), monitoring for stale data, periodic audits, and a fallback ("data last updated …") in the chatbot reply.</p>
-  <p class="note">Dec 2025 had no official solution in the files, so the answers above are my worked solutions. For SER the exact counting policy is the grader's; state your assumption.</p>
+<p><strong>Schema (4 marks): nodes</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Node</th><th>Examples of properties</th></tr></thead>
+<tbody>
+<tr><td>Region</td><td>name, coordinates</td></tr>
+<tr><td>PowerPlant (SolarPlant, WindFarm / WindTurbine)</td><td>capacity (MW), commissioning date, status</td></tr>
+<tr><td>EnergySource</td><td>type</td></tr>
+<tr><td>Operator</td><td>name</td></tr>
+<tr><td>Measurement</td><td>energy output (MWh), timestamp</td></tr>
+</tbody></table></div>
+<p><strong>Edges</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>From</th><th>Relation</th><th>To</th></tr></thead>
+<tbody>
+<tr><td>PowerPlant</td><td>LOCATED_IN</td><td>Region</td></tr>
+<tr><td>PowerPlant</td><td>USES_SOURCE</td><td>EnergySource</td></tr>
+<tr><td>PowerPlant</td><td>OPERATED_BY</td><td>Operator</td></tr>
+<tr><td>PowerPlant</td><td>HAS_MEASUREMENT</td><td>Measurement</td></tr>
+<tr><td>Turbine</td><td>PART_OF</td><td>WindFarm</td></tr>
+</tbody></table></div>
+<p><strong>How it answers a question</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>1. NLU</td><td>Extract intent and entities</td></tr>
+<tr><td>2. Dialogue manager</td><td>Ask for missing slots (region, time period)</td></tr>
+<tr><td>3. Graph query</td><td>Run Cypher or SPARQL</td></tr>
+<tr><td>4. NLG</td><td>Phrase the result</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Question</th><th>Query idea</th></tr></thead>
+<tbody>
+<tr><td>Available solar plants in region R</td><td><code>MATCH (p:SolarPlant)-[:LOCATED_IN]->(r:Region {name:$R}) WHERE p.status='available' RETURN p</code></td></tr>
+<tr><td>Total wind output in area A</td><td>Match turbines located in A, take their measurements for the period, sum the output</td></tr>
+</tbody></table></div>
+<p><strong>Static, dynamic, active (3 marks)</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Type</th><th>Data</th><th>How it is updated</th></tr></thead>
+<tbody>
+<tr><td>Static</td><td>Identity, type, location, capacity, operator</td><td>Batch / ETL from registries, manual curation</td></tr>
+<tr><td>Dynamic</td><td>Hourly or daily output, maintenance status, demand, prices</td><td>Scheduled pipelines or APIs, history kept as time series</td></tr>
+<tr><td>Active</td><td>Live turbine output (SCADA / IoT), weather, grid alerts; triggers action</td><td>Streaming (e.g. Kafka), event-driven alerts</td></tr>
+</tbody></table></div>
+<p><strong>Maintenance:</strong> validation rules and units, timestamped versions, de-duplicating plants, stale-data monitoring, audits, and a "data last updated" note in replies.</p>
+<p class="note">Dec 2025 had no official solution in the files, so the answers above are my worked solutions. For SER the counting policy is the grader's; state your assumption.</p>
 </div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [4] SER. Reference: FROM = Delhi, TO = Mumbai, DATE = 6 Dec, CLASS = economy, PASSENGERS = 2. System: FROM = Delhi, TO = Mumbai, DATE = 7 Dec, PASSENGERS = 2, MEAL = veg. Compute SER and name each error type.</summary>
-<div class="answer"><p>DATE: 6 Dec vs 7 Dec → substitution (S = 1). CLASS missing → deletion (D = 1). MEAL appears but is not in the reference → insertion (I = 1). \( N_{ref}=5 \). \( \text{SER}=(1+1+1)/5=0.6 \). Try it in the calculator above.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{SER}=\frac{I+D+S}{N_{ref}} $$</div>
+<p>I = extra slot not in the reference. D = reference slot missing. S = slot filled with the wrong value.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Slot</th><th>Reference</th><th>System</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>FROM</td><td>Delhi</td><td>Delhi</td><td>correct</td></tr>
+<tr><td>TO</td><td>Mumbai</td><td>Mumbai</td><td>correct</td></tr>
+<tr><td>DATE</td><td>6 Dec</td><td>7 Dec</td><td>substitution</td></tr>
+<tr><td>CLASS</td><td>economy</td><td>(absent)</td><td>deletion</td></tr>
+<tr><td>PASSENGERS</td><td>2</td><td>2</td><td>correct</td></tr>
+<tr><td>MEAL</td><td>(none)</td><td>veg</td><td>insertion</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>I</th><th>D</th><th>S</th><th>N (reference slots)</th><th>SER</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>5</td><td>\( 3/5= \) <strong>0.6</strong></td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] Classify each (Constative / Directive / Commissive / Acknowledgment): (a) "Hi, good morning!" (b) "My order number is 4471." (c) "Could you cancel it?" (d) "I'll refund the amount within three days." (e) "Sorry for the delay." (f) "Which size would you like?"</summary>
-<div class="answer"><p>(a) Acknowledgment (greeting). (b) Constative (states a fact). (c) Directive (requests an action). (d) Commissive (promises a future action). (e) Acknowledgment (apology). (f) Directive (a question that requires a response).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Utterance</th><th>What it does</th><th>Act</th></tr></thead>
+<tbody>
+<tr><td>(a) "Hi, good morning!"</td><td>Greets</td><td>Acknowledgment</td></tr>
+<tr><td>(b) "My order number is 4471."</td><td>States a fact</td><td>Constative</td></tr>
+<tr><td>(c) "Could you cancel it?"</td><td>Requests an action</td><td>Directive</td></tr>
+<tr><td>(d) "I'll refund the amount..."</td><td>Promises a future action</td><td>Commissive</td></tr>
+<tr><td>(e) "Sorry for the delay."</td><td>Apologises</td><td>Acknowledgment</td></tr>
+<tr><td>(f) "Which size would you like?"</td><td>Asks, needs a reply</td><td>Directive</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P3 [4] Choose the architecture (rule-based, IR/retrieval, LLM+RAG, agentic, hybrid) and justify: (a) a bank's "what are your branch hours?" bot, 1M queries/day; (b) a travel assistant that must check flights, book, and add to the calendar; (c) a government portal answering scholarship-form questions in Hindi from PDFs; (d) an HR assistant that handles greetings, leave policy questions and leave applications.</summary>
-<div class="answer"><ul><li>(a) <strong>Rule-based / FAQ retrieval</strong> — fixed answers, predictable, near-zero cost, no hallucination.</li><li>(b) <strong>Agentic</strong> (LLM + tools: flight API, booking, calendar) with function calling and JSON structured output.</li><li>(c) <strong>IR/RAG</strong> over the PDFs with a multilingual embedding model — cheap, grounded; needs Hindi data.</li><li>(d) <strong>Hybrid</strong>: rules for greetings and authentication, RAG for policy questions, an agent/tool for submitting leave — a small router model picks the tier.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Case</th><th>Clue</th><th>Architecture</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>(a) Branch hours bot</td><td>1M queries a day, fixed answers</td><td><strong>Rule-based / FAQ retrieval</strong></td><td>Predictable, near-zero cost, no hallucination</td></tr>
+<tr><td>(b) Travel assistant</td><td>Check, book, add to calendar</td><td><strong>Agentic</strong> (LLM + tools)</td><td>Function calling across APIs</td></tr>
+<tr><td>(c) Scholarship portal</td><td>Hindi questions, PDFs</td><td><strong>IR / RAG</strong> with multilingual embeddings</td><td>Grounded and cheap</td></tr>
+<tr><td>(d) HR assistant</td><td>Greetings, policy, applications</td><td><strong>Hybrid</strong></td><td>Rules for greetings and login, RAG for policy, tool for leave; a router picks</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] A bot handled 50 test utterances: intent correct for 43. In 40 dialogues, 28 reached the user's goal. State the intent accuracy and the TSR, and say why they can disagree.</summary>
-<div class="answer"><p>Intent accuracy \( =43/50=0.86 \). TSR \( =28/40=0.70 \). They can disagree because TSR needs <em>everything</em> to work across several turns — correct slots, correct state tracking, a working backend and the right final action — while intent accuracy checks only one NLU decision per utterance. 86% per-turn intent accuracy over a multi-turn dialogue compounds into a lower end-to-end success.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Intent accuracy}=\frac{\text{correct intents}}{\text{test utterances}}\qquad \text{TSR}=\frac{\text{successful dialogues}}{\text{total dialogues}} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>Substitute</th><th>Value</th><th>Level</th></tr></thead>
+<tbody>
+<tr><td>Intent accuracy</td><td>43/50</td><td>0.86</td><td>One utterance</td></tr>
+<tr><td>TSR</td><td>28/40</td><td>0.70</td><td>Whole dialogue</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> they can disagree because TSR needs every turn, slot, state update, backend call and final action to be right; small per-turn errors compound.</p>
+</div></details>
 
 <details class="collapsible"><summary>P5 [5] Design a rule-based flow for a cab-booking bot: list intents, slots, the dialogue state after the user says "Book a cab to the airport", and the next system action.</summary>
-<div class="answer"><p><strong>Intents:</strong> greet, book_cab, cancel_booking, view_booking, bye. <strong>Slots for book_cab:</strong> pickup_location, destination, time. <strong>State after the utterance:</strong> {intent = book_cab; destination = airport ✔; pickup_location = ✘; time = ✘}. <strong>Policy:</strong> ask for the first missing required slot → "Where should the cab pick you up?"; then time; when all slots are filled → call the booking API and confirm (template: "Your cab from {pickup} to {destination} is booked for {time}."). Add a fallback ("Sorry, I didn't get that") and a human-handoff after two failures.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Design item</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Intents</td><td>greet, book_cab, cancel_booking, view_booking, bye</td></tr>
+<tr><td>2</td><td>Slots for book_cab</td><td>pickup_location, destination, time</td></tr>
+<tr><td>3</td><td>State after "Book a cab to the airport"</td><td>intent = book_cab; destination = airport; pickup_location = empty; time = empty</td></tr>
+<tr><td>4</td><td>Next action</td><td>Ask the first missing slot: "Where should the cab pick you up?"</td></tr>
+<tr><td>5</td><td>Then</td><td>Ask the time</td></tr>
+<tr><td>6</td><td>All slots filled</td><td>Call booking API; confirm "Your cab from {pickup} to {destination} is booked for {time}."</td></tr>
+<tr><td>7</td><td>Failure handling</td><td>Fallback "Sorry, I didn't get that"; human handoff after two failures</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [3] Why does a Dialogue Manager need state tracking? Give an example of what goes wrong without it.</summary>
-<div class="answer"><p>State tracking stores what has been said and what is still missing, so the system can ask only for missing information and keep turns coherent. Without it, the user says "to Hyderabad" in turn 1 and "on 6 December" in turn 2, but the bot — seeing only the current message — asks "Where do you want to go?" again; the user gets irritated and abandons the bot. (The professor's memory demo: an LLM without history cannot answer "What is my name?" after you told it.)</p></div></details>
+<div class="answer">
+<p><strong>State tracking</strong> stores what has been said and what is still missing.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Turn</th><th>User says</th><th>With state tracking</th><th>Without it</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>"to Hyderabad"</td><td>destination = Hyderabad</td><td>destination seen</td></tr>
+<tr><td>2</td><td>"on 6 December"</td><td>destination and date both known</td><td>Sees only the date, asks "Where do you want to go?" again</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> without it turns lose coherence and the user abandons the bot. (Class demo: an LLM without history cannot answer "What is my name?")</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] Tag with BIO (slots SRC, DST, DATE): "Book a train from Pune to Nagpur on 12 May". Give the B, I and O counts.</summary>
-<div class="answer"><p>Book O · a O · train O · from O · Pune B-SRC · to O · Nagpur B-DST · on O · 12 B-DATE · May I-DATE → <strong>B = 3, I = 1, O = 6</strong> (10 tokens).</p></div></details>
+<div class="answer">
+<p>B = first token of a slot, I = later tokens, O = outside.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Token</th><th>Book</th><th>a</th><th>train</th><th>from</th><th>Pune</th><th>to</th><th>Nagpur</th><th>on</th><th>12</th><th>May</th></tr></thead>
+<tbody>
+<tr><td>Tag</td><td>O</td><td>O</td><td>O</td><td>O</td><td>B-SRC</td><td>O</td><td>B-DST</td><td>O</td><td>B-DATE</td><td>I-DATE</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>B</th><th>I</th><th>O</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td><strong>3</strong></td><td><strong>1</strong></td><td><strong>6</strong></td><td>10</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [3] Explain coreference resolution using: "Book a table at Il Fornaio at 7 with my mom. Also send her an email reminder." Why can't the bot skip it?</summary>
-<div class="answer"><p>"her" refers to "my mom" in the previous sentence; coreference resolution links the pronoun to its antecedent so the reminder goes to the right person. Without it the bot would ask "Who is 'her'?" or send the reminder to nobody/wrong recipient, breaking multi-turn coherence.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Point</th></tr></thead>
+<tbody>
+<tr><td>1. Find the pronoun</td><td>"her"</td></tr>
+<tr><td>2. Find what it refers to</td><td>"my mom", in the previous sentence</td></tr>
+<tr><td>3. Use it</td><td>The email reminder goes to the mother</td></tr>
+<tr><td>4. If skipped</td><td>Bot asks "Who is her?" or sends it to nobody or the wrong person</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] Give four differences between ELIZA-style rule-based and LLM-based conversational systems, and say when you would still choose rules.</summary>
-<div class="answer"><div class="table-scroll"><table><thead><tr><th></th><th>Rule-based (ELIZA)</th><th>LLM-based</th></tr></thead><tbody><tr><td>Knowledge</td><td>Pattern–action rules; no learning</td><td>Learned from data</td></tr><tr><td>Output</td><td>Deterministic; no hallucination</td><td>Probabilistic; can hallucinate</td></tr><tr><td>Unseen input</td><td>Brittle</td><td>Handles open language and zero-shot tasks</td></tr><tr><td>Cost</td><td>Cheap</td><td>Costly</td></tr></tbody></table></div><p>Choose rules for greetings, menus, authentication and compliance-critical FAQs, usually inside a hybrid system.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Feature</th><th>Rule-based (ELIZA)</th><th>LLM-based</th></tr></thead>
+<tbody>
+<tr><td>Knowledge</td><td>Pattern-action rules, no learning</td><td>Learned from data</td></tr>
+<tr><td>Output</td><td>Deterministic, no hallucination</td><td>Probabilistic, can hallucinate</td></tr>
+<tr><td>Unseen input</td><td>Brittle</td><td>Handles open language and zero-shot tasks</td></tr>
+<tr><td>Cost</td><td>Cheap</td><td>Costly</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> choose rules for greetings, menus, authentication and compliance-critical FAQs, usually inside a hybrid system.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] Microsoft Tay was shut down after 16 hours. Explain what went wrong and give three design safeguards.</summary>
-<div class="answer"><p>Tay learned online from user interactions without filtering, so coordinated users taught it racial slurs, conspiracy theories and personal attacks — the system replicated bias/toxicity in its inputs. <strong>Safeguards:</strong> (1) don't learn from raw user input in production — curate and review data first; (2) content-safety filters and guardrails on input and output (e.g. Azure Content Safety, NeMo Guardrails); (3) red-teaming and automated safety evaluation before release plus a kill-switch/monitoring; (4) bias audits of training datasets; (5) privacy controls (PII scrubbing).</p></div></details>
+<div class="answer">
+<p><strong>What went wrong:</strong> Tay learned online from raw user input with no filtering, so coordinated users taught it slurs, conspiracy theories and attacks.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Safeguard</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>No learning from raw input</td><td>Curate and review data first</td></tr>
+<tr><td>Safety filters and guardrails</td><td>Check input and output (Azure Content Safety, NeMo Guardrails)</td></tr>
+<tr><td>Red-teaming, monitoring, kill-switch</td><td>Find failures before and after release</td></tr>
+<tr><td>Bias audits</td><td>Check training data</td></tr>
+<tr><td>Privacy controls</td><td>Remove personal data</td></tr>
+</tbody></table></div>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>
