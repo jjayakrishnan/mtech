@@ -461,8 +461,14 @@
 <div class="card">
   <h4><span class="k">Question</span></h4>
   <p>Text: <em>"The commitee recieved an excellant response from participents in the survay"</em></p>
-  <p>(a) Identify the types of spelling errors and classify them by spell-checker category. (2) &nbsp; (b) Using the noisy-channel model, show how you would correct <em>"recieved"</em>, including candidate generation and probability calculation. (3) &nbsp; (c) For <em>"commitee"</em>, explain how statistical and rule-based methods could be combined to detect and correct the error. (2)</p>
-  <p>Data for (b):</p>
+  <div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Task</th><th>Marks</th></tr></thead>
+<tbody>
+<tr><td>(a)</td><td>Identify the spelling error types and classify them by spell-checker category</td><td>2</td></tr>
+<tr><td>(b)</td><td>Correct "recieved" with the noisy-channel model: candidates and probabilities</td><td>3</td></tr>
+<tr><td>(c)</td><td>For "commitee", combine statistical and rule-based methods to detect and correct</td><td>2</td></tr>
+</tbody></table></div>
+<p>Data for (b):</p>
   <div class="table-scroll"><table>
   <thead><tr><th>Error → Correct</th><th>Edit type</th><th>P(x|w) channel</th><th>Word</th><th>Freq</th><th>P(word) LM</th></tr></thead>
   <tbody>
@@ -474,67 +480,117 @@
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span>(a) Error identification — 2 marks</h4>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Typed</th><th>Intended</th><th>Edit type</th><th>Category</th></tr></thead>
-  <tbody>
-  <tr><td>commitee</td><td>committee</td><td>deletion (missing "t")</td><td rowspan="5">All five are <strong>non-word errors</strong> — the strings do not exist in the dictionary</td></tr>
-  <tr><td>recieved</td><td>received</td><td>transposition ("ie" ↔ "ei")</td></tr>
-  <tr><td>excellant</td><td>excellent</td><td>substitution (a → e)</td></tr>
-  <tr><td>participents</td><td>participants</td><td>substitution (e → a)</td></tr>
-  <tr><td>survay</td><td>survey</td><td>substitution (a → e)</td></tr>
-  </tbody></table></div>
-  <p>There are <strong>no real-word errors</strong> (no misspelling happens to be another valid word) and no syntactic error — the sentence structure is fine. Each non-word is edit-distance 1 (Damerau), so a dictionary lookup + distance-1 candidate generation is enough to find them.</p>
+<p><strong>Method: compare the typed and intended word letter by letter</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Typed</th><th>Intended</th><th>Edit type</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>commitee</td><td>committee</td><td>deletion</td><td>missing "t"</td></tr>
+<tr><td>recieved</td><td>received</td><td>transposition</td><td>"ie" and "ei" swapped</td></tr>
+<tr><td>excellant</td><td>excellent</td><td>substitution</td><td>a typed for e</td></tr>
+<tr><td>participents</td><td>participants</td><td>substitution</td><td>e typed for a</td></tr>
+<tr><td>survay</td><td>survey</td><td>substitution</td><td>a typed for e</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Category</td><td>All five are <strong>non-word errors</strong> (not in the dictionary)</td></tr>
+<tr><td>Real-word errors?</td><td>None</td></tr>
+<tr><td>Syntactic errors?</td><td>None</td></tr>
+<tr><td>How to find them</td><td>Dictionary lookup, then candidates at edit distance 1 (Damerau)</td></tr>
+</tbody></table></div>
 </div>
 <div class="card green">
-  <h4><span class="k">Model answer</span>(b) Noisy channel for "recieved" — 3 marks (1 + 1 + 1)</h4>
-  <ol>
-    <li><strong>Observe</strong> \( x = \) "recieved". It is not in the dictionary → non-word.</li>
-    <li><strong>Generate candidates</strong> within edit distance ≤ 2: received (transposition), receive (deletion), receiver (substitution + deletion), deceived (substitution) — given.</li>
-    <li><strong>Formula:</strong> \( \hat{w} = \arg\max_w P(x\mid w)\,P(w) \) (denominator \( P(x) \) cancels).</li>
-    <li><strong>Compute</strong> channel × language model:</li>
-  </ol>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Candidate</th><th>P(x|w)</th><th>P(w)</th><th>Product</th></tr></thead>
-  <tbody>
-  <tr class="now"><td>received</td><td>0.0004</td><td>0.0000247</td><td>\( 9.88\times10^{-9} \)</td></tr>
-  <tr><td>receive</td><td>0.0002</td><td>0.0000197</td><td>\( 3.94\times10^{-9} \)</td></tr>
-  <tr><td>receiver</td><td>0.00006</td><td>0.0000091</td><td>\( 5.46\times10^{-10} \)</td></tr>
-  <tr><td>deceived</td><td>0.00003</td><td>0.0000043</td><td>\( 1.29\times10^{-10} \)</td></tr>
-  </tbody></table></div>
-  <p><strong>Arithmetic check:</strong> \( 0.0004\times0.0000247 = 4\times10^{-4}\times2.47\times10^{-5} = 9.88\times10^{-9} \). Others likewise.</p>
-  <p><strong>Decision:</strong> the argmax is <strong>received</strong> — about 2.5× more probable than <em>receive</em>. Its channel probability is highest (a transposition is a very common slip) <em>and</em> its prior is highest (most frequent). The table's frequencies imply a corpus of about 500 million words (\( 12{,}340 / 0.0000247 \approx 5\times10^8 \)).</p>
-  <p><strong>Where marks are lost:</strong> not stating the formula; using only one column; stopping before naming the winner.</p>
+  <h4><span class="k">Model answer</span>(b) Noisy channel for "recieved" — 3 marks</h4>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \hat{w}=\arg\max_{w}\;P(x\mid w)\,P(w) $$</div>
+<p><strong>Steps</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>What to do</th><th>Here</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Observe the typed word x</td><td>"recieved" is not in the dictionary</td></tr>
+<tr><td>2</td><td>Generate candidates</td><td>received, receive, receiver, deceived</td></tr>
+<tr><td>3</td><td>Multiply channel × language model</td><td>table below</td></tr>
+<tr><td>4</td><td>Pick the largest score</td><td>received</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Candidate</th><th>P(x|w)</th><th>P(w)</th><th>P(x|w) × P(w)</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td><strong>received</strong></td><td>0.0004</td><td>0.0000247</td><td>\( 9.88\times10^{-9} \)</td><td><strong>1</strong></td></tr>
+<tr><td>receive</td><td>0.0002</td><td>0.0000197</td><td>\( 3.94\times10^{-9} \)</td><td>2</td></tr>
+<tr><td>receiver</td><td>0.00006</td><td>0.0000091</td><td>\( 5.46\times10^{-10} \)</td><td>3</td></tr>
+<tr><td>deceived</td><td>0.00003</td><td>0.0000043</td><td>\( 1.29\times10^{-10} \)</td><td>4</td></tr>
+</tbody></table></div>
+<p><strong>Arithmetic for the winner</strong></p>
+<div class="eqbox">$$ 0.0004\times0.0000247=(4\times10^{-4})\times(2.47\times10^{-5})=9.88\times10^{-9} $$</div>
+<p><strong>Write in the exam:</strong> the correction is <strong>received</strong>, about 2.5× more probable than receive, because both its channel probability and its prior are the highest.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Marks are lost for</th></tr></thead>
+<tbody>
+<tr><td>Not stating the formula</td></tr>
+<tr><td>Using only one column</td></tr>
+<tr><td>Not naming the winner</td></tr>
+</tbody></table></div>
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span>(c) Hybrid for "commitee" — 2 marks</h4>
-  <ul>
-    <li><strong>Rule-based / dictionary part (detect + generate):</strong> lookup fails, so it is flagged as a non-word. Orthographic rules (English doubles the consonant before <em>-ee</em> in words like <em>committee</em>) plus an edit-distance ≤ 1 search generate <em>committee</em> (insert "t") and any other near words.</li>
-    <li><strong>Statistical part (rank + context):</strong> score candidates with the noisy channel, \( P(x\mid w)P(w) \), using a corpus so the frequent real word wins; use a bigram such as \( P(\text{received}\mid\text{committee}) \) to confirm "The committee received…" fits the context.</li>
-    <li><strong>Combination:</strong> rules cheaply catch and propose; statistics decide among them; if confidence is high auto-correct, else show the top-k suggestions to the user. This is the hybrid architecture used in practice.</li>
-  </ul>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Layer</th><th>What it does for "commitee"</th></tr></thead>
+<tbody>
+<tr><td>1. Detect</td><td>Dictionary</td><td>Lookup fails, so it is flagged as a non-word</td></tr>
+<tr><td>2. Generate</td><td>Rules + edit distance 1</td><td>Inserts "t" to give <em>committee</em></td></tr>
+<tr><td>3. Rank</td><td>Noisy channel</td><td>Scores each candidate with P(x|w) P(w)</td></tr>
+<tr><td>4. Check context</td><td>Bigram model</td><td>Confirms the word fits the sentence, e.g. "The committee received"</td></tr>
+<tr><td>5. Act</td><td>Confidence rule</td><td>Auto-correct if confident, else show the top suggestions</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> rules cheaply detect and propose; statistics decide among the proposals.</p>
 </div>
 
 
 <h3 id="q1-pp2">Past paper 2 — EC-2 Regular, 21 Jun 2026 · Q1 (6 marks, 2+2+2)</h3>
 
 <div class="card">
-  <h4><span class="k">Question</span>E-commerce search engine</h4>
-  <p>Users type typos like "samsumg tv". (a) Discuss the trade-off between precision and recall for spell checkers in e-commerce search; how does prioritising one affect user experience? (≤ 2 sentences.) (b) Identify the error types in (i) "I want to buy a samsumg tv" (ii) "The price of tvs are very high". (c) Explain the procedure of the noisy-channel algorithm with an example for this use case.</p>
+  <h4><span class="k">Question</span></h4>
+<p>E-commerce search engine. Users type typos like "samsumg tv".</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Task</th></tr></thead>
+<tbody>
+<tr><td>(a)</td><td>Precision and recall trade-off for search, and the effect on users (at most 2 sentences)</td></tr>
+<tr><td>(b)</td><td>Error types in "I want to buy a samsumg tv" and "The price of tvs are very high"</td></tr>
+<tr><td>(c)</td><td>Explain the noisy-channel procedure with an example</td></tr>
+</tbody></table></div>
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>(a) — 1 + 1.</strong> <em>Prioritising precision</em> means fewer false corrections (a correct brand like "Samsung" is left alone), but real typos may slip through and frustrate users with irrelevant results. <em>Prioritising recall</em> catches more typos but risks "correcting" valid queries into wrong ones, which confuses users — so for search a balanced choice, often leaning on precision, is used.</p>
-  <p><strong>(b) — 1 + 1.</strong> (i) <em>samsumg</em> → <strong>non-word error</strong> (not in the dictionary; a single substitution — "m" typed for "n" — so edit distance 1 from <em>samsung</em>). (ii) "tvs are" → <strong>syntactic error</strong> (subject–verb agreement: <em>price … is</em>); all words are valid so it is not a spelling error.</p>
-  <p><strong>(c) — 1 (steps + formula) + 1 (argmax).</strong> Steps with the e-commerce example:</p>
-  <ol>
-    <li>Observe the misspelled word \( x = \) "samsumg".</li>
-    <li>Generate candidates within edit distance 1–2: samsung, samsun, …</li>
-    <li>Compute the language-model prior \( P(w_i) \) from search-log/product-catalogue counts (samsung is very frequent).</li>
-    <li>Compute the error-model likelihood \( P(x\mid w_i) \) (e.g. "n"→"m" slips / "g" vs "n" at the end).</li>
-    <li>Score each candidate: \( \text{Score}(w_i) = P(x\mid w_i)\,P(w_i) \).</li>
-    <li>Choose \( \hat{w} = \arg\max_{w_i} P(x\mid w_i)\,P(w_i) \) → <strong>samsung</strong>; search the catalogue for Samsung TVs.</li>
-  </ol>
-  <p>The mark scheme says: "There is no need to show results with assumed numbers, <strong>but the formula of the noisy model is must</strong>" — 1 mark for the steps i–v, 1 mark for the argmax formula.</p>
+<p><strong>(a) Precision against recall in e-commerce search</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Prioritise</th><th>Good effect</th><th>Bad effect</th></tr></thead>
+<tbody>
+<tr><td>Precision</td><td>Valid queries and brands are left alone</td><td>Some typos slip through and give irrelevant results</td></tr>
+<tr><td>Recall</td><td>More typos are caught</td><td>Valid queries may be "corrected" wrongly</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> use a balance that leans towards precision.</p>
+<p><strong>(b) Error types</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Text</th><th>Error</th><th>Type</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>"samsumg"</td><td>"m" typed for "n"</td><td>Non-word (substitution, edit distance 1 from samsung)</td><td>Not in the dictionary</td></tr>
+<tr><td>"tvs are"</td><td>"are" should be "is"</td><td>Syntactic: subject-verb agreement (price ... is)</td><td>All words are valid</td></tr>
+</tbody></table></div>
+<p><strong>(c) Noisy channel procedure</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Score}(w_i)=P(x\mid w_i)\,P(w_i) $$</div>
+<div class="eqbox">$$ \hat{w}=\arg\max_{w_i}P(x\mid w_i)\,P(w_i) $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Action</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Observe the misspelled word x</td><td>samsumg</td></tr>
+<tr><td>2</td><td>Generate candidates at edit distance 1 or 2</td><td>samsung, samsun</td></tr>
+<tr><td>3</td><td>Prior P(w) from search logs or the catalogue</td><td>samsung is very frequent</td></tr>
+<tr><td>4</td><td>Likelihood P(x|w) from the error model</td><td>"n" typed as "m"</td></tr>
+<tr><td>5</td><td>Score each candidate</td><td>P(x|w) × P(w)</td></tr>
+<tr><td>6</td><td>Take the arg max</td><td><strong>samsung</strong>, then show Samsung TVs</td></tr>
+</tbody></table></div>
+<p>The mark scheme says assumed numbers are not needed, but <strong>the formula is a must</strong>.</p>
 </div>
 
 
@@ -553,17 +609,37 @@
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>(a) — 1 + 1.</strong> <em>Precision</em> is how accurate the suggested corrections are on the submitted documents; <em>recall</em> is how many of all errors in claims and proof documents the system detects. <strong>Precision should have priority</strong> — a wrong "correction" to a policy number or a legal/financial term could cause incorrect claim processing or legal repercussions, so corrections must be accurate and reliable.</p>
-  <p><strong>(b) — 1 + 0.5 + 0.5.</strong> Draw the trie shown in §2.3 (edges labelled with characters, word-end marks). <em>Benefit:</em> fast lookup and autocomplete that reduces input errors. <em>Challenge:</em> needs a comprehensive insurance dictionary and struggles with specialised or newly-introduced terms.</p>
-  <p><strong>(c) — 0.5 + 1 + 0.5.</strong> Formula: \( \hat{w} = \arg\max_w P(x\mid w)P(w) \).</p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Candidate</th><th>Prior \( P(w) \)</th><th>\( P(x\mid w) \)</th><th>Score</th></tr></thead>
-  <tbody>
-  <tr class="now"><td>receive</td><td>0.0020</td><td>0.10</td><td>0.0020 × 0.10 = <strong>0.0002</strong></td></tr>
-  <tr><td>recipe</td><td>0.0008</td><td>0.01</td><td>0.0008 × 0.01 = 0.000008</td></tr>
-  <tr><td>relieve</td><td>0.0003</td><td>0.005</td><td>0.0003 × 0.005 = 0.0000015</td></tr>
-  </tbody></table></div>
-  <p><strong>Best correction: <em>receive</em></strong> — 25× the score of the runner-up. Careful: this table's columns are in the order <em>Prior, then P(x|w)</em>; the Dec 2025 table was channel first. Read the column headings, don't assume the order.</p>
+<p><strong>(a) Precision or recall for insurance documents</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Term</th><th>Meaning here</th></tr></thead>
+<tbody>
+<tr><td>Precision</td><td>Share of suggested corrections that are right</td></tr>
+<tr><td>Recall</td><td>Share of all errors in the documents that are detected</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> <strong>precision has priority</strong>: a wrong correction to a policy number or legal term can cause wrong claim processing.</p>
+<p><strong>(b) Trie for "policy", "claim", "claimant"</strong></p>
+<pre class="diagram">root
+├─ p ─ o ─ l ─ i ─ c ─ y*
+└─ c ─ l ─ a ─ i ─ m* ─ a ─ n ─ t*
+
+* = a complete word ends here</pre>
+<div class="table-scroll"><table>
+<thead><tr><th>Benefit</th><th>Challenge</th></tr></thead>
+<tbody>
+<tr><td>Fast prefix lookup and autocomplete, fewer input errors</td><td>Needs a full insurance dictionary; weak on new or specialised terms</td></tr>
+</tbody></table></div>
+<p><strong>(c) Best correction of "recieve"</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \hat{w}=\arg\max_{w}\;P(x\mid w)\,P(w) $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Candidate</th><th>Prior P(w)</th><th>P(x|w)</th><th>Score = P(x|w) × P(w)</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td><strong>receive</strong></td><td>0.0020</td><td>0.10</td><td><strong>0.0002</strong></td><td><strong>1</strong></td></tr>
+<tr><td>recipe</td><td>0.0008</td><td>0.01</td><td>0.000008</td><td>2</td></tr>
+<tr><td>relieve</td><td>0.0003</td><td>0.005</td><td>0.0000015</td><td>3</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the best correction is <strong>receive</strong>, with 25× the score of the next candidate.</p>
+<p>Read the column headings: this table gives the prior first, the Dec 2025 table gave the channel first.</p>
 </div>
 
 
@@ -573,77 +649,165 @@
 
 <details class="collapsible"><summary>P1 [3 marks] Edit distance. (a) Compute the Levenshtein and Damerau-Levenshtein distance between <em>teh</em> and <em>the</em>. (b) Name the edit type that explains <em>speling → spelling</em> and give its distance. (c) Why do spell checkers rarely look beyond distance 2?</summary>
 <div class="answer">
-<p><strong>(a)</strong> <em>teh → the</em>: Levenshtein = <strong>2</strong> (two substitutions e→h and h→e, or delete + insert). Damerau-Levenshtein = <strong>1</strong> (one transposition of the adjacent "eh" ↔ "he"). Use the lab above to see the table.</p>
-<p><strong>(b)</strong> <em>speling</em> is missing an "l": a <strong>deletion</strong> error (equivalently one insertion fixes it) — distance <strong>1</strong>.</p>
-<p><strong>(c)</strong> About 80% of typos are within distance 1 and almost all within 2 (slide 11); larger radii explode the candidate set (slower, more wrong suggestions) for almost no gain.</p>
+<p><strong>(a) teh → the</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Distance</th><th>Operations allowed</th><th>Steps</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Levenshtein</td><td>insert, delete, substitute</td><td>substitute e→h and h→e</td><td><strong>2</strong></td></tr>
+<tr><td>Damerau-Levenshtein</td><td>also transpose</td><td>swap "eh" to "he"</td><td><strong>1</strong></td></tr>
+</tbody></table></div>
+<p><strong>(b) speling → spelling</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Edit type</th><th>Fix</th><th>Distance</th></tr></thead>
+<tbody>
+<tr><td>Deletion (an "l" is missing)</td><td>one insertion</td><td><strong>1</strong></td></tr>
+</tbody></table></div>
+<p><strong>(c) Why not beyond distance 2?</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Point</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Coverage</td><td>About 80% of typos are within distance 1, almost all within 2</td></tr>
+<tr><td>Cost</td><td>The candidate set explodes: slower and more wrong suggestions</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P2 [4 marks] Noisy channel with raw counts. A corpus has \( N = 1{,}000{,}000 \) words. The typed word is <em>teh</em>. Candidates with corpus counts and channel probabilities: <em>the</em> (count 50,000; \( P(x\mid w)=0.0007 \)), <em>ten</em> (300; 0.00012), <em>tea</em> (120; 0.00005). Find the best correction and comment on the result.</summary>
 <div class="answer">
-<p><strong>Step 1 — priors:</strong> \( P(\text{the}) = 50000/10^6 = 0.05 \); \( P(\text{ten}) = 0.0003 \); \( P(\text{tea}) = 0.00012 \).</p>
-<p><strong>Step 2 — scores \( P(x|w)P(w) \):</strong></p>
-<ul>
-  <li>the: \( 0.0007\times0.05 = 3.5\times10^{-5} \)</li>
-  <li>ten: \( 0.00012\times0.0003 = 3.6\times10^{-8} \)</li>
-  <li>tea: \( 0.00005\times0.00012 = 6\times10^{-9} \)</li>
-</ul>
-<p><strong>Step 3:</strong> argmax = <strong>the</strong> (about 1000× ahead). <strong>Comment:</strong> the prior dominates because <em>the</em> is by far the most frequent word, and <em>teh→the</em> (a transposition) is also the most common slip. Even if the channel probability for <em>the</em> were 100× smaller, it would still win (3.5×10⁻⁷ &gt; 3.6×10⁻⁸). A dictionary-only checker, by contrast, would see three words at distance ≤ 2 and could not rank them.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P(w)=\frac{\text{count}(w)}{N}\qquad \text{score}(w)=P(x\mid w)\,P(w) $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Candidate</th><th>Step 1: P(w) = count / 1,000,000</th><th>P(x|w)</th><th>Step 2: P(x|w) × P(w)</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td><strong>the</strong></td><td>50,000 → 0.05</td><td>0.0007</td><td>\( 3.5\times10^{-5} \)</td><td><strong>1</strong></td></tr>
+<tr><td>ten</td><td>300 → 0.0003</td><td>0.00012</td><td>\( 3.6\times10^{-8} \)</td><td>2</td></tr>
+<tr><td>tea</td><td>120 → 0.00012</td><td>0.00005</td><td>\( 6\times10^{-9} \)</td><td>3</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the correction is <strong>the</strong>, about 1000× ahead. Its prior dominates and teh → the (a transposition) is also a very common slip.</p>
+<p>A dictionary-only checker would find all three words but could not rank them.</p>
 </div></details>
 
 <details class="collapsible"><summary>P3 [3 marks] Smoothing the channel. A confusion matrix has <code>sub[e,o] = 0</code>, <code>count[o] = 1500</code>, alphabet size 26. (a) What is the unsmoothed \( P(e\mid o) \) and why is it a problem? (b) Compute the add-1 value. (c) If instead <code>sub[e,o] = 93</code>, what is the smoothed value?</summary>
 <div class="answer">
-<p><strong>(a)</strong> \( 0/1500 = 0 \). Any candidate needing this substitution would score 0 whatever its prior — the model would call the error "impossible" just because it was not in the training sample.</p>
-<p><strong>(b)</strong> \( (0+1)/(1500+26) = 1/1526 \approx 6.55\times10^{-4} \).</p>
-<p><strong>(c)</strong> \( (93+1)/1526 = 94/1526 \approx 0.0616 \). With plenty of evidence, smoothing barely changes the value (93/1500 = 0.062).</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P(x\mid w)=\frac{\text{sub}[x,w]}{\text{count}[w]}\qquad\text{add-1: }\frac{\text{sub}[x,w]+1}{\text{count}[w]+26} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Substitute</th><th>Value</th><th>Comment</th></tr></thead>
+<tbody>
+<tr><td>(a) unsmoothed</td><td>\( 0/1500 \)</td><td>0</td><td>The candidate would score 0: "impossible" only because it was not seen</td></tr>
+<tr><td>(b) add-1</td><td>\( (0+1)/(1500+26) \)</td><td>\( 6.55\times10^{-4} \)</td><td>Small but not zero</td></tr>
+<tr><td>(c) sub = 93</td><td>\( (93+1)/1526 \)</td><td>0.0616</td><td>Close to 93/1500 = 0.062: with much data, smoothing changes little</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P4 [5 marks] Real-word error with context. Sentence: "I like <u>there</u> house." Counts: C(their) = 5,000; C(their house) = 120; C(there) = 9,000; C(there house) = 2; vocabulary V = 20,000. Use add-1 smoothed bigrams. (a) Compute \( P(\text{house}\mid\text{their}) \) and \( P(\text{house}\mid\text{there}) \). (b) Assuming equal channel probabilities, which word is chosen? (c) Now let \( P(x{=}\text{there}\mid w{=}\text{there}) = 0.95 \) and \( P(x{=}\text{there}\mid w{=}\text{their}) = 0.0005 \). Does the decision change? Discuss.</summary>
 <div class="answer">
-<p><strong>(a)</strong> \( P(\text{house}\mid\text{their}) = \dfrac{120+1}{5000+20000} = \dfrac{121}{25000} = 0.00484 \). \( P(\text{house}\mid\text{there}) = \dfrac{2+1}{9000+20000} = \dfrac{3}{29000} \approx 0.000103 \).</p>
-<p><strong>(b)</strong> Context alone favours <strong>their</strong> by \( 0.00484/0.000103 \approx 47 \) times.</p>
-<p><strong>(c)</strong> Scores: there: \( 0.95\times0.000103 = 9.83\times10^{-5} \); their: \( 0.0005\times0.00484 = 2.42\times10^{-6} \). <strong>The decision flips back to "there"</strong> (≈ 41× ahead): the channel says people almost always type what they mean, and a 47× context advantage cannot beat a 1900× channel disadvantage. <strong>Lesson:</strong> real-word correctors need either a stronger language model (more context words, e.g. "like there house" vs "like their house" with a trigram/LM that sees "like ___ house"), or a tuned "probability of no error". This is exactly why real-word errors are harder.</p>
-<p><em>Check the order:</em> the bigram counts the pair <em>(their, house)</em> — previous word first.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P(w_2\mid w_1)=\frac{C(w_1w_2)+1}{C(w_1)+V}\qquad\text{score}=P(x\mid w)\times P(\text{house}\mid w) $$</div>
+<p><strong>(a) Smoothed bigrams, V = 20,000</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>their</td><td>\( (120+1)/(5000+20000)=121/25000 \)</td><td>0.00484</td></tr>
+<tr><td>there</td><td>\( (2+1)/(9000+20000)=3/29000 \)</td><td>0.000103</td></tr>
+</tbody></table></div>
+<p><strong>(b) Equal channel probabilities</strong></p>
+<p><strong>their</strong> wins, by 0.00484 / 0.000103 ≈ 47×.</p>
+<p><strong>(c) With channel probabilities</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>P(x|w)</th><th>P(house|w)</th><th>Product</th></tr></thead>
+<tbody>
+<tr><td><strong>there</strong></td><td>0.95</td><td>0.000103</td><td>\( 9.83\times10^{-5} \)</td></tr>
+<tr><td>their</td><td>0.0005</td><td>0.00484</td><td>\( 2.42\times10^{-6} \)</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the decision flips to <strong>there</strong> (about 41× ahead): a 47× context advantage cannot beat a 1900× channel disadvantage. Real-word errors need a stronger language model or a tuned "no error" probability.</p>
 </div></details>
 
 <details class="collapsible"><summary>P5 [3 marks] Counting sequences. A 5-word sentence has candidate-set sizes 5, 4, 6, 3, 4 (each includes the typed word). (a) How many candidate sentences under the full model? (b) How many under the "one error per sentence" assumption? (c) What does this assumption buy and cost?</summary>
 <div class="answer">
-<p><strong>(a)</strong> \( 5\times4\times6\times3\times4 = 1440 \).</p>
-<p><strong>(b)</strong> Vary one word at a time: \( (5-1)+(4-1)+(6-1)+(3-1)+(4-1) = 4+3+5+2+3 = 17 \) alternative sentences, plus the sentence with no change = <strong>18</strong>.</p>
-<p><strong>(c)</strong> It turns a product (exponential in sentence length) into a sum (linear), so it is fast even on a CPU. The cost: it cannot fix two errors in the same sentence in one pass — you would repeat the procedure (correct one, re-run).</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Full model}=\prod_i n_i\qquad \text{One error}=1+\sum_i (n_i-1) $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Part</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>(a) full model</td><td>\( 5\times4\times6\times3\times4 \)</td><td><strong>1440</strong></td></tr>
+<tr><td>(b) one error</td><td>\( 1+(4+3+5+2+3) \)</td><td><strong>18</strong></td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>(c)</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Buys</td><td>Exponential becomes linear: fast, even on a CPU</td></tr>
+<tr><td>Costs</td><td>Cannot fix two errors in one pass; correct one and run again</td></tr>
+</tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P6 [5 marks] Evaluation. A 500-word email contains 25 real spelling errors. System A flags 30 words, of which 20 are real errors. System B flags 22 words, of which 19 are real errors. (a) For System A give TP, FP, FN, TN. (b) Compute P, R, F1 and F0.5 for both systems. (c) Which system for an unsupervised auto-correct feature, and why? (d) Why is accuracy a poor metric here?</summary>
 <div class="answer">
-<p><strong>(a) System A:</strong> TP = 20, FP = 30 − 20 = 10, FN = 25 − 20 = 5, TN = 500 − 20 − 10 − 5 = 465.</p>
-<p><strong>(b)</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P=\frac{TP}{TP+FP}\quad R=\frac{TP}{TP+FN}\quad F_1=\frac{2PR}{P+R}\quad F_{0.5}=\frac{1.25\,PR}{0.25P+R} $$</div>
+<div class="eqbox">$$ TN=\text{total}-TP-FP-FN $$</div>
+<p><strong>(a) System A counts</strong></p>
 <div class="table-scroll"><table>
-<thead><tr><th></th><th>P</th><th>R</th><th>F1</th><th>F0.5</th></tr></thead>
+<thead><tr><th>Count</th><th>Working</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>System A</td><td>20/30 = 0.667</td><td>20/25 = 0.800</td><td>0.727</td><td>0.690</td></tr>
-<tr><td>System B</td><td>19/22 = 0.864</td><td>19/25 = 0.760</td><td>0.809</td><td>0.841</td></tr>
+<tr><td>TP</td><td>real errors flagged</td><td>20</td></tr>
+<tr><td>FP</td><td>30 − 20</td><td>10</td></tr>
+<tr><td>FN</td><td>25 − 20</td><td>5</td></tr>
+<tr><td>TN</td><td>500 − 20 − 10 − 5</td><td>465</td></tr>
 </tbody></table></div>
-<p>(F0.5 for A: \( 1.25\times0.667\times0.8/(0.25\times0.667+0.8) = 0.6667/0.9667 = 0.690 \). For B: \( 1.25\times0.864\times0.76/(0.25\times0.864+0.76) = 0.8205/0.9759 = 0.841 \).)</p>
-<p><strong>(c)</strong> <strong>System B</strong>: auto-correct has no human check, so wrong edits are costly — B has far fewer false alarms (3 vs 10) at a small recall loss, and wins on F0.5 (and F1).</p>
-<p><strong>(d)</strong> Accuracy for A = (20+465)/500 = 97%, but a system that flags <em>nothing</em> scores (500−25)/500 = 95%. Real errors are rare, so TN swamps the metric; P/R/F ignore TN and expose the difference.</p>
+<p><strong>(b) Scores</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>System A</th><th>System B</th></tr></thead>
+<tbody>
+<tr><td>P</td><td>20/30 = 0.667</td><td>19/22 = 0.864</td></tr>
+<tr><td>R</td><td>20/25 = 0.800</td><td>19/25 = 0.760</td></tr>
+<tr><td>F1</td><td>0.727</td><td>0.809</td></tr>
+<tr><td>F0.5</td><td>0.6667/0.9667 = 0.690</td><td>0.8205/0.9759 = 0.841</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> (c) choose <strong>System B</strong> for unsupervised auto-correct: only 3 false alarms against 10, and higher F0.5 and F1.</p>
+<p><strong>(d) Why accuracy misleads</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>System</th><th>Accuracy</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>(20 + 465)/500 = 97%</td></tr>
+<tr><td>Flags nothing</td><td>475/500 = 95%</td></tr>
+</tbody></table></div>
+<p>Real errors are rare, so true negatives swamp accuracy.</p>
 </div></details>
 
 <details class="collapsible"><summary>P7 [5 marks] Scenario. A hospital wants a spell checker for clinical notes containing terms like <em>HbA1c</em>, <em>LDL</em> and drug names. Recommend an approach and justify the design (candidate generation, ranking, evaluation, risk).</summary>
 <div class="answer">
-<p><strong>Recommended: a hybrid, precision-first system</strong> (this is the "domain" example the professor used).</p>
-<ul>
-  <li><strong>Dictionary layer:</strong> general English dictionary <em>plus a clinical lexicon</em> (drugs, lab tests, abbreviations) so legitimate terms are never flagged — no training needed, local, private.</li>
-  <li><strong>Candidate generation:</strong> edit distance ≤ 1–2 (Damerau) against the combined lexicon; a trie/BK-tree for speed; phonetic matching for names.</li>
-  <li><strong>Ranking:</strong> noisy channel \( P(x\mid w)P(w) \) with priors counted from <em>clinical-note</em> text, not Wikipedia — so <em>metformin</em> beats <em>meatform</em>; bigram context for real-word slips (e.g. <em>mg</em> units).</li>
-  <li><strong>Evaluation:</strong> a ground-truth set of annotated notes; report precision, recall and <strong>F0.5</strong>, emphasising precision.</li>
-  <li><strong>Risk / policy:</strong> never auto-change doses or drug names — show top-k suggestions with human confirmation; keep data on-premise (open-source local tools) for privacy; add new terms by updating counts and the lexicon rather than retraining a model.</li>
-</ul>
-<p>An LLM could be added as a second pass for context, but it adds cost, latency and a hallucination/over-correction risk in a safety-critical setting.</p>
+<p><strong>Write in the exam:</strong> a <strong>hybrid, precision-first</strong> spell checker.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Design part</th><th>Choice</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Dictionary</td><td>English plus a clinical lexicon (drugs, lab tests, abbreviations)</td></tr>
+<tr><td>2</td><td>Candidate generation</td><td>Damerau distance 1 to 2; trie or BK-tree; phonetic matching for names</td></tr>
+<tr><td>3</td><td>Ranking</td><td>Noisy channel with priors from clinical notes; bigrams for context</td></tr>
+<tr><td>4</td><td>Evaluation</td><td>Annotated notes; precision, recall, F0.5</td></tr>
+<tr><td>5</td><td>Risk policy</td><td>Never auto-change doses or drug names; suggest and confirm</td></tr>
+<tr><td>6</td><td>Privacy and upkeep</td><td>On-premise; add new terms to lexicon and counts</td></tr>
+</tbody></table></div>
+<p>An LLM second pass is possible but adds cost, delay and over-correction risk.</p>
 </div></details>
 
 <details class="collapsible"><summary>P8 [4 marks] Conceptual. (a) Why does spell check usually use an encoder-only model but grammar correction an encoder–decoder? (b) Give two reasons why a company would still ship a statistical/dictionary spell checker in the LLM era.</summary>
 <div class="answer">
-<p><strong>(a)</strong> Spell check predicts <em>one word</em> (the correct token) given its context, so a BERT-style encoder that reads the context bidirectionally is enough. Grammar correction maps a <em>whole erroneous sentence to a whole corrected sentence</em> — sequence-to-sequence — so a decoder that generates output is needed (T5/BART); the exception is GECToR, which instead tags each token with an edit (keep / delete / replace).</p>
-<p><strong>(b)</strong> (i) <strong>Cost / latency / carbon</strong> — counts and edit distance run in microseconds on a CPU, versus GPU or per-token API fees for an LLM. (ii) <strong>Privacy and control</strong> — it runs locally, keeps data in-house, needs no training data, and is easy to tune to a domain via the dictionary. (Also: an LLM may over-correct or hallucinate edits, which hurts precision — the metric that matters.)</p>
+<p><strong>(a) Encoder only or encoder-decoder</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Spell check</th><th>Grammar correction</th></tr></thead>
+<tbody>
+<tr><td>Task</td><td>Predict one word from context</td><td>Rewrite a whole sentence</td></tr>
+<tr><td>Model</td><td>Encoder only (BERT)</td><td>Encoder-decoder (T5, BART)</td></tr>
+<tr><td>Exception</td><td>-</td><td>GECToR tags each token with an edit</td></tr>
+</tbody></table></div>
+<p><strong>(b) Why still ship a statistical checker?</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Reason</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Cost and speed</td><td>Runs in microseconds on a CPU; no GPU or token fees</td></tr>
+<tr><td>Privacy and control</td><td>Runs locally, needs no training data, easy to adapt via the dictionary</td></tr>
+<tr><td>Precision</td><td>An LLM may over-correct or hallucinate edits</td></tr>
+</tbody></table></div>
 </div></details>
 
 
@@ -1956,23 +2120,51 @@
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>Step 1 — Extract aspects (2 marks).</strong></p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Review</th><th>Aspect(s)</th></tr></thead>
-  <tbody><tr><td>1</td><td>Camera</td></tr><tr><td>2</td><td>Battery</td></tr><tr><td>3</td><td>Camera</td></tr><tr><td>4</td><td>Battery, Performance</td></tr><tr><td>5</td><td>Camera, Price</td></tr><tr><td>6</td><td>Display</td></tr><tr><td>7</td><td>Battery</td></tr><tr><td>8</td><td>Performance, Price</td></tr></tbody></table></div>
-  <p><strong>Step 2 — Rank by frequency (1 mark).</strong> Camera 3, Battery 3, Performance 2, Price 2, Display 1.</p>
-  <p><strong>Step 3 — Score each aspect (2 marks).</strong></p>
-  <div class="table-scroll"><table>
-  <thead><tr><th>Aspect</th><th>Sentiment words</th><th>Calculation</th><th>Score</th></tr></thead>
-  <tbody>
-  <tr><td>Camera</td><td>amazing, excellent, fantastic</td><td>3 + 3 + 3</td><td><strong>+9</strong></td></tr>
-  <tr><td>Battery</td><td>poor, drains quickly, disappointing</td><td>−2 + −2 + −3</td><td><strong>−7</strong></td></tr>
-  <tr><td>Performance</td><td>smooth, excellent</td><td>2 + 3</td><td><strong>+5</strong></td></tr>
-  <tr><td>Price</td><td>expensive, expensive</td><td>−2 + −2</td><td><strong>−4</strong></td></tr>
-  <tr><td>Display</td><td>bright, clear</td><td>2 + 2</td><td><strong>+4</strong></td></tr>
-  </tbody></table></div>
-  <p><strong>Step 4 — Top aspects (1 mark).</strong> <em>Top positive:</em> 1. Camera (+9), 2. Performance (+5), 3. Display (+4). <em>Top negative:</em> 1. Battery (−7), 2. Price (−4). (Ranking by count or by score is accepted.)</p>
-  <p><strong>Say in one line:</strong> "Camera is the strongest selling point; battery is the most urgent problem to fix, followed by price." — it shows you understand why ABSA is used. <strong>Note:</strong> see the "drains quickly" caution above; if you strictly use the printed lexicon Battery = −5 (assumption stated).</p>
+<p><strong>Step 1: extract aspects (2 marks)</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Review</th><th>Aspect(s)</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>Camera</td></tr>
+<tr><td>R2</td><td>Battery</td></tr>
+<tr><td>R3</td><td>Camera</td></tr>
+<tr><td>R4</td><td>Battery, Performance</td></tr>
+<tr><td>R5</td><td>Camera, Price</td></tr>
+<tr><td>R6</td><td>Display</td></tr>
+<tr><td>R7</td><td>Battery</td></tr>
+<tr><td>R8</td><td>Performance, Price</td></tr>
+</tbody></table></div>
+<p><strong>Step 2: rank by frequency (1 mark)</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Aspect</th><th>Mentions</th><th>Rank</th></tr></thead>
+<tbody>
+<tr><td>Camera</td><td>3</td><td>1 (tie)</td></tr>
+<tr><td>Battery</td><td>3</td><td>1 (tie)</td></tr>
+<tr><td>Performance</td><td>2</td><td>3 (tie)</td></tr>
+<tr><td>Price</td><td>2</td><td>3 (tie)</td></tr>
+<tr><td>Display</td><td>1</td><td>5</td></tr>
+</tbody></table></div>
+<p><strong>Step 3: score each aspect (2 marks)</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Score}(\text{aspect})=\sum \text{lexicon values of its sentiment words} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Aspect</th><th>Sentiment words</th><th>Calculation</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td>Camera</td><td>amazing, excellent, fantastic</td><td>3 + 3 + 3</td><td><strong>+9</strong></td></tr>
+<tr><td>Battery</td><td>poor, drains quickly, disappointing</td><td>(−2) + (−2) + (−3)</td><td><strong>−7</strong></td></tr>
+<tr><td>Performance</td><td>smooth, excellent</td><td>2 + 3</td><td><strong>+5</strong></td></tr>
+<tr><td>Price</td><td>expensive, expensive</td><td>(−2) + (−2)</td><td><strong>−4</strong></td></tr>
+<tr><td>Display</td><td>bright, clear</td><td>2 + 2</td><td><strong>+4</strong></td></tr>
+</tbody></table></div>
+<p>State the assumption: "drains quickly" is not in the printed lexicon and is scored −2 here. Using only the printed words, Battery = −5.</p>
+<p><strong>Step 4: top aspects (1 mark)</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Rank</th><th>Top positive</th><th>Top negative</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Camera (+9)</td><td>Battery (−7)</td></tr>
+<tr><td>2</td><td>Performance (+5)</td><td>Price (−4)</td></tr>
+<tr><td>3</td><td>Display (+4)</td><td>-</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> camera is the strongest selling point; battery is the most urgent problem, followed by price.</p>
 </div>
 
 
@@ -1984,7 +2176,38 @@
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>(a)</strong> Positive \( 6500/10000\times100=65\% \); Neutral \( 2000/10000\times100=20\% \); Negative \( 1500/10000\times100=15\% \) (sum 100%). <strong>(b)</strong> Positive dominates (65%) — the audience reaction is mostly favourable; negative is a minority (15%) but 1,500 tweets are worth reading for the reasons (aspect level). <strong>(c)</strong> A <strong>fine-tuned RoBERTa/BERT (e.g. a TweetEval-tuned model) or an LLM-based classifier</strong>, deployed in a streaming pipeline: ingest with the Twitter/X API into <strong>Kafka</strong>, clean and normalise (emoji, hashtags, URLs), run <strong>batched, quantised/distilled inference</strong> behind an autoscaling service, show live results on a dashboard, and monitor <strong>drift</strong> (Evidently AI) with periodic retraining; use a cheap lexicon (VADER) as a fast first pass or fallback. Why: transformers understand context and informal language far better than lexicons, and distillation/batching keeps latency and cost manageable. <strong>(d)</strong> <strong>Sarcasm</strong> ("Great, another plot hole 🙄") is read as positive; <strong>multilingual / code-switched text</strong> (Hinglish) breaks single-language models. (Others: slang/emoji, class imbalance, data drift, domain mismatch, spam/bots.)</p>
+<p><strong>(a) Percentages</strong></p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \%=\frac{\text{count}}{\text{total}}\times100 $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Class</th><th>Substitute</th><th>Percentage</th></tr></thead>
+<tbody>
+<tr><td>Positive</td><td>6500/10000 × 100</td><td><strong>65%</strong></td></tr>
+<tr><td>Neutral</td><td>2000/10000 × 100</td><td>20%</td></tr>
+<tr><td>Negative</td><td>1500/10000 × 100</td><td>15%</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td>100%</td></tr>
+</tbody></table></div>
+<p><strong>(b) Dominant sentiment</strong></p>
+<p><strong>Positive</strong> (65%). The 1,500 negative tweets are still worth reading for reasons.</p>
+<p><strong>(c) Approach for real time at scale</strong></p>
+<p>Use a fine-tuned <strong>RoBERTa/BERT</strong> (or an LLM classifier) in a streaming pipeline.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Stage</th><th>Tool</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Ingest</td><td>X API into Kafka</td></tr>
+<tr><td>2</td><td>Clean</td><td>Normalise emoji, hashtags, URLs</td></tr>
+<tr><td>3</td><td>Classify</td><td>Batched, distilled or quantised model, autoscaled; VADER as fast fallback</td></tr>
+<tr><td>4</td><td>Show</td><td>Live dashboard</td></tr>
+<tr><td>5</td><td>Monitor</td><td>Drift checks (Evidently AI), periodic retraining</td></tr>
+</tbody></table></div>
+<p><strong>(d) Challenges</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Challenge</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Sarcasm</td><td>"Great, another plot hole" read as positive</td></tr>
+<tr><td>Code-switching</td><td>Hinglish breaks single-language models</td></tr>
+</tbody></table></div>
+<p>Others: slang and emoji, class imbalance, data drift, bots.</p>
 </div>
 
 
@@ -1996,41 +2219,217 @@
 </div>
 <div class="card green">
   <h4><span class="k">Model answer</span></h4>
-  <p><strong>(a)</strong> Applying the rule literally gives <code>NOT_fast, NOT_service</code>, but no \( P(\text{NOT\_service}\mid c) \) is provided, so the paper's intended tokens are <strong>[NOT_fast, service]</strong> (the negation attaches to "fast"; state this assumption). <strong>(b)</strong> Score(Urgent) \( =0.3\times0.12\times0.05=0.0018 \). Score(Routine) \( =0.7\times0.01\times0.06=0.00042 \). <strong>(c)</strong> \( 0.0018>0.00042 \) ⇒ <strong>Urgent</strong> (a service that is "not fast" signals urgency). Why the rule matters: without it the tokens would be [fast, service] and the model would read "fast" as positive evidence; the <code>NOT_fast</code> feature is trained on negated phrases, so it carries the correct (and stronger: 0.12 vs 0.01) signal for Urgent.</p>
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Score}(c)=P(c)\prod_i P(w_i\mid c)\qquad \hat{c}=\arg\max_c \text{Score}(c) $$</div>
+<p><strong>(a) Effective tokens</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Tokens</th></tr></thead>
+<tbody>
+<tr><td>Original</td><td>not, fast, service</td></tr>
+<tr><td>Literal rule</td><td>NOT_fast, NOT_service (no probability given for NOT_service)</td></tr>
+<tr><td>Use (state the assumption)</td><td><strong>NOT_fast, service</strong></td></tr>
+</tbody></table></div>
+<p><strong>(b) Unnormalised scores</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Class</th><th>Prior × P(NOT_fast) × P(service)</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td>Urgent</td><td>0.3 × 0.12 × 0.05</td><td><strong>0.0018</strong></td></tr>
+<tr><td>Routine</td><td>0.7 × 0.01 × 0.06</td><td>0.00042</td></tr>
+</tbody></table></div>
+<p><strong>(c) Class</strong></p>
+<p><strong>Write in the exam:</strong> 0.0018 > 0.00042, so <strong>Urgent</strong>. Without the negation rule the model would read "fast" as positive evidence.</p>
 </div>
 
 
 <h3 id="q6-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
 
 <details class="collapsible"><summary>P1 [6] Aspect scoring. Lexicon: great +3, good +2, slow −2, rude −3, tasty +3, dirty −3. Reviews: R1 "The food is tasty but the service is slow." R2 "The staff were rude and the tables dirty." R3 "Great ambience and tasty pasta." R4 "Service is slow, but the food is good." Aspects: food, service, staff, tables, ambience. Extract aspects, count them, score them, give top positive and top negative.</summary>
-<div class="answer"><p><strong>Aspects:</strong> R1 food, service; R2 staff, tables; R3 ambience, food (pasta); R4 service, food. <strong>Counts:</strong> food 3, service 2, staff 1, tables 1, ambience 1. <strong>Scores:</strong> food: tasty +3, tasty +3, good +2 = <strong>+8</strong>; service: slow −2, slow −2 = <strong>−4</strong>; staff: rude = <strong>−3</strong>; tables: dirty = <strong>−3</strong>; ambience: great = <strong>+3</strong>. <strong>Top positive:</strong> food (+8), ambience (+3). <strong>Top negative:</strong> service (−4), then staff/tables (−3 each). Insight: keep the food; fix service speed and hygiene.</p></div></details>
+<div class="answer">
+<p><strong>Steps: extract, count, score, rank</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Review</th><th>Aspect and word</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>food: tasty (+3); service: slow (−2)</td></tr>
+<tr><td>R2</td><td>staff: rude (−3); tables: dirty (−3)</td></tr>
+<tr><td>R3</td><td>ambience: great (+3); food (pasta): tasty (+3)</td></tr>
+<tr><td>R4</td><td>service: slow (−2); food: good (+2)</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Aspect</th><th>Count</th><th>Calculation</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td>Food</td><td>3</td><td>3 + 3 + 2</td><td><strong>+8</strong></td></tr>
+<tr><td>Service</td><td>2</td><td>(−2) + (−2)</td><td><strong>−4</strong></td></tr>
+<tr><td>Staff</td><td>1</td><td>−3</td><td>−3</td></tr>
+<tr><td>Tables</td><td>1</td><td>−3</td><td>−3</td></tr>
+<tr><td>Ambience</td><td>1</td><td>+3</td><td>+3</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> top positive: food (+8), then ambience (+3). Top negative: service (−4), then staff and tables (−3). Fix service speed and hygiene.</p>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] 4,000 reviews: 2,200 positive, 1,000 neutral, 800 negative. Percentages, the dominant class, and a suitable approach for an e-commerce site with 500 new reviews per minute.</summary>
-<div class="answer"><p>Positive 55%, Neutral 25%, Negative 20% (sum 100). Positive dominates. Approach: a distilled/fine-tuned transformer (e.g. DistilBERT/RoBERTa) in a streaming pipeline with batch inference (500/min is modest), plus ABSA so product teams see <em>which aspects</em> drive the 20% negative; VADER as a cheap baseline; monitor drift.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \%=\frac{\text{count}}{\text{total}}\times100 $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Class</th><th>Substitute</th><th>Percentage</th></tr></thead>
+<tbody>
+<tr><td>Positive</td><td>2200/4000 × 100</td><td><strong>55%</strong></td></tr>
+<tr><td>Neutral</td><td>1000/4000 × 100</td><td>25%</td></tr>
+<tr><td>Negative</td><td>800/4000 × 100</td><td>20%</td></tr>
+</tbody></table></div>
+<p>Positive dominates.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Approach</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Distilled or fine-tuned transformer (DistilBERT, RoBERTa)</td></tr>
+<tr><td>2</td><td>Streaming with batch inference (500 a minute is modest)</td></tr>
+<tr><td>3</td><td>Aspect-based analysis to see what drives the 20% negative</td></tr>
+<tr><td>4</td><td>VADER baseline and drift monitoring</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P3 [4] A classifier on 200 reviews gives TP = 40, FN = 10, FP = 20, TN = 130 (positive = "negative sentiment, the class we care about"). Compute accuracy, precision, recall, F1, specificity. Would you deploy it?</summary>
-<div class="answer"><p>Accuracy \( =170/200=0.85 \); precision \( =40/60=0.667 \); recall \( =40/50=0.80 \); F1 \( =2(0.667)(0.8)/1.467=0.727 \); specificity \( =130/150=0.867 \). Recall 0.80 catches most complaints, but a third of its alerts are false (precision 0.67). Fine for triage with human review; improve precision with threshold tuning or a stronger model before automating actions.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Acc}=\frac{TP+TN}{N}\quad P=\frac{TP}{TP+FP}\quad R=\frac{TP}{TP+FN}\quad F_1=\frac{2PR}{P+R}\quad \text{Spec}=\frac{TN}{TN+FP} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Metric</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>(40 + 130)/200</td><td>0.85</td></tr>
+<tr><td>Precision</td><td>40/60</td><td>0.667</td></tr>
+<tr><td>Recall</td><td>40/50</td><td>0.80</td></tr>
+<tr><td>F1</td><td>2(0.667)(0.80)/1.467</td><td>0.727</td></tr>
+<tr><td>Specificity</td><td>130/150</td><td>0.867</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> fine for triage with human review: recall is good, but a third of alerts are false. Tune the threshold before automating.</p>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] The "lazy robot" trap. 1,000 tweets: 950 positive, 50 negative. A model predicts positive for all. Compute accuracy, and precision/recall/F1 of the negative class.</summary>
-<div class="answer"><p>Accuracy \( =950/1000=95\% \). For the negative class: TP = 0, FN = 50, FP = 0 → recall = 0, precision undefined (0/0, treated as 0), F1 = 0. High accuracy, zero usefulness. Use per-class/macro metrics, MCC (here 0 — correlation with the truth is none), class weights or SMOTE.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Acc}=\frac{TP+TN}{N}\qquad \text{MCC}=\frac{TP\cdot TN-FP\cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Negative class</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>TP, FN, FP</td><td>0, 50, 0</td></tr>
+<tr><td>Accuracy</td><td>950/1000 = 95%</td></tr>
+<tr><td>Recall</td><td>0/50 = 0</td></tr>
+<tr><td>Precision</td><td>0/0, undefined, taken as 0</td></tr>
+<tr><td>F1</td><td>0</td></tr>
+<tr><td>MCC</td><td>taken as 0 (the denominator is also 0)</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> high accuracy, no usefulness. Use per-class or macro metrics, class weights or SMOTE.</p>
+</div></details>
 
 <details class="collapsible"><summary>P5 [5] Naive Bayes with add-one smoothing. Positive training texts: "good fun", "good story". Negative: "bad story", "bad boring". Classify "good boring story". Show the working.</summary>
-<div class="answer"><p>V = {good, fun, story, bad, boring}, |V| = 5. Positive: 4 words (good 2, fun 1, story 1); Negative: 4 words (bad 2, story 1, boring 1). Priors 0.5/0.5. Positive: \( 0.5\cdot\frac{2+1}{4+5}\cdot\frac{0+1}{9}\cdot\frac{1+1}{9}=0.5\cdot0.3333\cdot0.1111\cdot0.2222=0.004115 \). Negative: \( 0.5\cdot\frac{0+1}{9}\cdot\frac{1+1}{9}\cdot\frac{1+1}{9}=0.5\cdot0.1111\cdot0.2222\cdot0.2222=0.002743 \). <strong>Positive</strong> (0.0041 &gt; 0.0027).</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P(w\mid c)=\frac{\text{count}(w,c)+1}{\text{words in }c+|V|}\qquad \text{Score}(c)=P(c)\prod P(w\mid c) $$</div>
+<p><strong>Step 1: counts and vocabulary</strong></p>
+<p>V = {good, fun, story, bad, boring}, |V| = 5. Each class has 4 words. Priors 0.5 and 0.5.</p>
+<p><strong>Step 2: smoothed likelihoods</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>Positive (count + 1)/9</th><th>Negative (count + 1)/9</th></tr></thead>
+<tbody>
+<tr><td>good</td><td>3/9</td><td>1/9</td></tr>
+<tr><td>boring</td><td>1/9</td><td>2/9</td></tr>
+<tr><td>story</td><td>2/9</td><td>2/9</td></tr>
+</tbody></table></div>
+<p><strong>Step 3: score and compare</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Class</th><th>Product</th><th>Score</th></tr></thead>
+<tbody>
+<tr><td><strong>Positive</strong></td><td>0.5 × 3/9 × 1/9 × 2/9</td><td><strong>0.004115</strong></td></tr>
+<tr><td>Negative</td><td>0.5 × 1/9 × 2/9 × 2/9</td><td>0.002743</td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the class is <strong>Positive</strong>.</p>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] PMI polarity. N = 20,000 windows. "slow delivery": 400; "excellent": 2,000; "poor": 1,000; co-occurs with excellent 20 times, with poor 60 times. Compute the polarity and classify.</summary>
-<div class="answer"><p>PMI(slow delivery, excellent) \( =\log_2\dfrac{20/20000}{(400/20000)(2000/20000)}=\log_2\dfrac{0.001}{0.002}=\log_2 0.5=-1 \). PMI(slow delivery, poor) \( =\log_2\dfrac{60/20000}{(400/20000)(1000/20000)}=\log_2\dfrac{0.003}{0.001}=\log_2 3=1.585 \). Polarity \( =-1-1.585=-2.585 \) → <strong>negative</strong> phrase.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{PMI}(a,b)=\log_2\frac{P(a,b)}{P(a)\,P(b)}\qquad \text{Polarity}=\text{PMI}(\text{phrase},\text{excellent})-\text{PMI}(\text{phrase},\text{poor}) $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>PMI with excellent</td><td>\( \log_2\dfrac{20/20000}{(400/20000)(2000/20000)}=\log_2 0.5 \)</td><td>−1</td></tr>
+<tr><td>PMI with poor</td><td>\( \log_2\dfrac{60/20000}{(400/20000)(1000/20000)}=\log_2 3 \)</td><td>1.585</td></tr>
+<tr><td>Polarity</td><td>\( -1-1.585 \)</td><td><strong>−2.585</strong></td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> the polarity is negative, so "slow delivery" is a <strong>negative</strong> phrase.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] Cohen's kappa. Two annotators label 100 tweets: both positive 40, A pos/B neg 10, A neg/B pos 5, both negative 45. Compute \( P_o \), \( P_e \), \( \kappa \) and interpret.</summary>
-<div class="answer"><p>\( P_o=(40+45)/100=0.85 \). A says positive 50%, B says positive 45%; \( P_e=0.5\cdot0.45+0.5\cdot0.55=0.225+0.275=0.50 \). \( \kappa=(0.85-0.50)/(1-0.50)=0.70 \) → substantial agreement; the labels are reliable enough to train on.</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ P_o=\frac{\text{agreements}}{N}\qquad P_e=\sum_c P_A(c)\,P_B(c)\qquad \kappa=\frac{P_o-P_e}{1-P_e} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>B positive</th><th>B negative</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>A positive</td><td>40</td><td>10</td><td>50</td></tr>
+<tr><td>A negative</td><td>5</td><td>45</td><td>50</td></tr>
+<tr><td>Total</td><td>45</td><td>55</td><td>100</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Step</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Observed agreement</td><td>(40 + 45)/100</td><td>0.85</td></tr>
+<tr><td>Chance agreement</td><td>0.50 × 0.45 + 0.50 × 0.55</td><td>0.50</td></tr>
+<tr><td>Kappa</td><td>(0.85 − 0.50)/(1 − 0.50)</td><td><strong>0.70</strong></td></tr>
+</tbody></table></div>
+<p><strong>Write in the exam:</strong> substantial agreement; the labels are reliable enough to train on.</p>
+</div></details>
 
 <details class="collapsible"><summary>P8 [4] Why does a lexicon method fail on each: (a) "This phone is not good" (b) "Yeah right, the battery is AMAZING… it dies in an hour" (c) "The movie was sick!" (d) "positive biopsy". Suggest a fix for each.</summary>
-<div class="answer"><ul><li>(a) Negation: "good" scored +. Fix: valence shifters / negation window / bigrams (VADER does it).</li><li>(b) Sarcasm: "AMAZING" positive. Fix: contextual transformer, aspect+implicit sentiment, multimodal cues.</li><li>(c) Slang: "sick" can be positive. Fix: slang-aware lexicon (VADER) or a model trained on social data.</li><li>(d) Domain mismatch: "positive" is bad news in medicine. Fix: domain-specific fine-tuning/DAPT.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Sentence</th><th>Why the lexicon fails</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>(a) "not good"</td><td>Negation: "good" scored positive</td><td>Negation window or valence shifters (VADER)</td></tr>
+<tr><td>(b) "Yeah right ... AMAZING"</td><td>Sarcasm</td><td>Contextual transformer, implicit sentiment</td></tr>
+<tr><td>(c) "The movie was sick!"</td><td>Slang: "sick" can be positive</td><td>Slang-aware lexicon or social-media model</td></tr>
+<tr><td>(d) "positive biopsy"</td><td>Domain: "positive" is bad news</td><td>Domain fine-tuning</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [5] Choose an approach and justify: (a) a startup with no labelled data needing a prototype today, (b) an airline's 5M tweets/day, (c) a hospital mining 2,000 patient comments, (d) a phone maker wanting to know <em>what</em> customers dislike, (e) a Hindi–English social-media monitor.</summary>
-<div class="answer"><ul><li>(a) <strong>VADER / lexicon</strong> (or LLM zero-shot) — no training data, instant.</li><li>(b) <strong>Distilled/fine-tuned transformer</strong> with batch inference and streaming (Kafka), quantisation, drift monitoring.</li><li>(c) <strong>Rule-based + ML or a domain-tuned transformer</strong>; privacy-safe, small data; human review for rare negatives.</li><li>(d) <strong>ABSA</strong> — aspect extraction + per-aspect polarity.</li><li>(e) <strong>XLM-RoBERTa / mBERT</strong> with language-ID routing, handling code-switching.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table>
+<thead><tr><th>Case</th><th>Clue</th><th>Approach</th></tr></thead>
+<tbody>
+<tr><td>(a) Startup</td><td>No labels, needed today</td><td><strong>VADER</strong> or LLM zero-shot</td></tr>
+<tr><td>(b) Airline</td><td>5M tweets a day</td><td><strong>Distilled transformer</strong>, Kafka streaming, quantisation, drift monitoring</td></tr>
+<tr><td>(c) Hospital</td><td>2,000 comments, private</td><td><strong>Rules + ML or domain-tuned transformer</strong>, human review</td></tr>
+<tr><td>(d) Phone maker</td><td>What is disliked</td><td><strong>Aspect-based sentiment analysis</strong></td></tr>
+<tr><td>(e) Hindi-English</td><td>Code-switching</td><td><strong>XLM-RoBERTa / mBERT</strong> with language ID</td></tr>
+</tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] Three-class results (rows actual, columns predicted): Pos [30, 5, 5], Neu [5, 20, 5], Neg [5, 5, 20]. Compute accuracy and macro-F1.</summary>
-<div class="answer"><p>Accuracy \( =70/100=0.70 \). Pos: TP 30, FP 10, FN 10 → P = R = 0.75, F1 = 0.75. Neu: TP 20, FP 10, FN 10 → P = R = 0.667, F1 = 0.667. Neg: TP 20, FP 10, FN 10 → 0.667. <strong>Macro-F1</strong> \( =(0.75+0.667+0.667)/3=0.694 \).</p></div></details>
+<div class="answer">
+<p><strong>Formula</strong></p>
+<div class="eqbox">$$ \text{Acc}=\frac{\text{diagonal sum}}{\text{total}}\qquad \text{Macro-}F_1=\frac{1}{C}\sum_c F_{1,c} $$</div>
+<div class="table-scroll"><table>
+<thead><tr><th>Actual \ Predicted</th><th>Pos</th><th>Neu</th><th>Neg</th></tr></thead>
+<tbody>
+<tr><td>Pos</td><td>30</td><td>5</td><td>5</td></tr>
+<tr><td>Neu</td><td>5</td><td>20</td><td>5</td></tr>
+<tr><td>Neg</td><td>5</td><td>5</td><td>20</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Class</th><th>TP</th><th>FP (column)</th><th>FN (row)</th><th>P</th><th>R</th><th>F1</th></tr></thead>
+<tbody>
+<tr><td>Pos</td><td>30</td><td>10</td><td>10</td><td>0.75</td><td>0.75</td><td>0.75</td></tr>
+<tr><td>Neu</td><td>20</td><td>10</td><td>10</td><td>0.667</td><td>0.667</td><td>0.667</td></tr>
+<tr><td>Neg</td><td>20</td><td>10</td><td>10</td><td>0.667</td><td>0.667</td><td>0.667</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Result</th><th>Substitute</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>70/100</td><td><strong>0.70</strong></td></tr>
+<tr><td>Macro-F1</td><td>(0.75 + 0.667 + 0.667)/3</td><td><strong>0.694</strong></td></tr>
+</tbody></table></div>
+</div></details>
 
 
 
