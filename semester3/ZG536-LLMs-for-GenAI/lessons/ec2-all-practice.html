@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZG536 LLMs for GenAI — All exam practice on one page | JK Learn</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js" id="MathJax-script" async></script>
+<style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--gold); }
+    .hdr { background: var(--navy); color: #fff; padding: 1.4rem 1.6rem 1.2rem;
+           border-bottom: 4px solid var(--gold); }
+    .hdr .tag { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.72rem;
+                letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+    .hdr h1 { margin: 0.3rem 0 0.2rem; font-size: 1.55rem; font-weight: 700; }
+    .hdr .sub { font-size: 0.92rem; opacity: 0.85; }
+    .hdr .hdr-top { display:flex; justify-content: space-between; align-items: flex-start; gap:1rem; flex-wrap: wrap; }
+    .hdr .hdr-actions { display:flex; gap:0.5rem; align-items:center; flex-shrink:0; }
+    .theme-toggle, .pdf-link { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28);
+                    color: #fff; padding: 0.35rem 0.8rem; border-radius: 6px; cursor: pointer;
+                    font-size: 0.8rem; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .theme-toggle:hover, .pdf-link:hover { background: rgba(255,255,255,0.22); }
+    .nav-crumb { font-size: 0.78rem; margin-top: 0.6rem; opacity: 0.85; }
+    .nav-crumb a { color: #fff; text-decoration: none; }
+    .nav-crumb a:hover { text-decoration: underline; }
+
+    .wrap { display:flex; align-items:flex-start; max-width: 1200px; margin: 0 auto; }
+    nav.sidebar { width: 250px; flex-shrink:0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+           padding: 1.4rem 1rem; position: sticky; top:0; height: 100vh; overflow-y:auto; font-size: 0.86rem; }
+    nav.sidebar h4 { color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+             margin: 1.1rem 0 0.4rem; }
+    nav.sidebar h4:first-child { margin-top: 0; }
+    nav.sidebar a { display:block; color: var(--text-muted); text-decoration:none; padding: 0.22rem 0;
+            border-left: 2px solid transparent; padding-left: 0.5rem; margin-left: -0.5rem; }
+    nav.sidebar a:hover, nav.sidebar a.on { color: var(--gold); border-left-color: var(--gold); }
+
+    main.content { flex:1; min-width:0; padding: 2rem 2.2rem 5rem; max-width: 900px; }
+    main.content h2 { margin-top: 2.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border);
+              font-size: 1.3rem; color: var(--text); }
+    main.content h2:first-of-type { border-top:none; margin-top: 0.6rem; }
+    main.content h3 { font-size: 1.08rem; margin-top: 1.6rem; color: var(--text); }
+    main.content p { margin: 0.7rem 0; }
+    main.content ul, main.content ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    main.content li { margin: 0.25rem 0; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--gold);
+            border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0; box-shadow: var(--card-shadow); }
+    .card.green { border-left-color: var(--green); }
+    .card.red { border-left-color: var(--accent); }
+    .card h4 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+    .card h4 .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: var(--gold); display:block; margin-bottom:0.15rem; }
+    .card.green h4 .k { color: var(--green); }
+    .card.red h4 .k { color: var(--accent); }
+
+    .memorise { background: var(--tint-formula); border: 2px solid var(--gold); border-radius: 10px;
+                padding: 1rem 1.2rem; margin: 1.3rem 0; }
+    .memorise .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                   color: var(--gold); display:block; margin-bottom:0.3rem; }
+
+    .collapsible { border: 2px dashed var(--green); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.1rem 0; }
+    .collapsible summary { cursor:pointer; font-weight:600; color: var(--green); }
+    .collapsible .answer { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+
+    .analogy { background: var(--tint-info); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1rem 0;
+               border-left: 4px solid var(--info); }
+    .analogy .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+                  color: var(--info); display:block; margin-bottom: 0.3rem; }
+
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.9rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; background: var(--card-bg); }
+    table caption { caption-side: top; text-align:left; font-weight:600; margin-bottom:0.4rem; }
+    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align:left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+    tr.now td { background: var(--tint-success); font-weight: 600; }
+    tr:nth-child(even) td { background: var(--code-bg); }
+    [data-theme="dark"] tr:nth-child(even) td { background: var(--code-bg); }
+
+    .pills { display:flex; flex-wrap:wrap; gap:0.4rem; margin: 0.6rem 0 1rem; }
+    .pill { font-size: 0.74rem; font-weight:600; padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: var(--tag-bg); color: var(--tag-text); }
+    .pill.easy { background: var(--tint-success); }
+    .pill.hard { background: var(--tint-danger); }
+
+    .eqbox { overflow-x:auto; padding: 0.6rem 0.2rem; margin: 0.8rem 0; }
+
+    footer.page-footer { max-width: 900px; margin: 0 auto; padding: 1.6rem 2.2rem 3rem; border-top: 1px solid var(--border);
+                 font-size: 0.82rem; color: var(--text-muted); display:flex; justify-content: space-between;
+                 flex-wrap: wrap; gap: 1rem; }
+    footer.page-footer a { text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .wrap { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: relative; border-right:none; border-bottom: 1px solid var(--border); }
+      main.content { padding: 1.4rem 1.1rem 3rem; }
+    }
+
+    .lab { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .lab .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); display:block; margin-bottom: 0.4rem; }
+    .lab label { display:block; font-size: 0.86rem; margin: 0.5rem 0 0.2rem; }
+    .lab input[type=range] { width: 100%; }
+    .lab .out { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.86rem; background: var(--code-bg); padding: 0.6rem 0.8rem; border-radius: 6px; margin-top: 0.6rem; overflow-x:auto; }
+    .lab button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-family: inherit; font-size: 0.82rem; margin: 0.2rem 0.3rem 0.2rem 0; }
+    .lab select, .lab input[type=number] { font-family: inherit; font-size: 0.86rem; padding: 0.25rem 0.4rem; }
+    .bar { height: 14px; background: var(--gold); border-radius: 3px; margin: 2px 0; }
+    code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+    .diagram { font-family: 'SFMono-Regular', Menlo, monospace; font-size: 0.8rem; background: var(--code-bg); padding: 0.8rem 1rem; border-radius: 8px; overflow-x:auto; white-space: pre; margin: 0.8rem 0; }
+    .dpt { width:auto; font-size:0.8rem; } .dpt th, .dpt td { text-align:center; padding:0.25rem 0.55rem; min-width:2rem; }
+    .dpt th { background: var(--navy); color:#fff; } .dpt td.hl { background: var(--tint-success); font-weight:700; border-color: var(--green); }
+    .lab input[type=text] { font-family: 'SFMono-Regular', Menlo, monospace; font-size:0.82rem; padding:0.2rem 0.35rem; background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab input[type=number] { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    .lab select { background: var(--card-bg); color: var(--text); border:1px solid var(--border); border-radius:4px; }
+    #nc-table td { vertical-align: middle; } #nc-table .del { background: var(--accent); padding: 0.1rem 0.5rem; }
+    #ed-table { display:inline-block; }
+    details.collapsible summary { line-height:1.5; }
+    .lab textarea { font-family:'SFMono-Regular',Menlo,monospace; font-size:0.82rem; background:var(--card-bg); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.3rem; }
+    .lab label { margin:0.35rem 0; }
+
+.rag-svg{width:100%;max-width:980px;height:auto;display:block;margin:0.7rem auto;}
+.rag-svg .bx{fill:var(--card-bg);stroke:var(--border);stroke-width:1.6}
+.rag-svg .off{fill:var(--tint-formula);stroke:var(--gold)}
+.rag-svg .on{fill:var(--tint-info);stroke:var(--info)}
+.rag-svg .llm{fill:var(--tint-success);stroke:var(--green)}
+.rag-svg .dec{fill:var(--tint-warning);stroke:var(--gold);stroke-width:1.6}
+.rag-svg .warn{fill:var(--tint-danger);stroke:var(--accent)}
+.rag-svg text{fill:var(--text);font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.rag-svg text.s{font-weight:400;font-size:11px;fill:var(--text-muted)}
+.rag-svg text.lane{font-size:11px;letter-spacing:.08em;text-transform:uppercase;fill:var(--text-muted)}
+.rag-svg text.lb{font-size:11px;font-weight:600;fill:var(--text-muted)}
+.rag-svg .ar{stroke:var(--text-muted);stroke-width:1.8;fill:none}
+.rag-svg .ar.dash{stroke-dasharray:6 4}
+.eqbox{overflow-x:auto}</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="tag">Semester 3 · EC-2 · Sat 2 Jan 2027</div>
+      <h1>ZG536 LLMs for GenAI — All exam practice</h1>
+      <div class="sub">Past-paper and practice questions on one page. Answer on paper first, then open.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="pdf-link" onclick="setAll(true)">Open all</button>
+      <button class="pdf-link" onclick="setAll(false)">Close all</button>
+      <button class="theme-toggle" onclick="toggleTheme()"><span id="theme-icon">Dark</span></button>
+    </div>
+  </div>
+  <div class="nav-crumb"><a href="/">JK Learn</a> → <a href="zg536-midsem-plan.html">ZG536 LLMs for GenAI plan</a> → <strong>All practice</strong></div>
+</header>
+<div class="wrap">
+<nav class="sidebar">
+<h4>Modules</h4>
+<a href="#m1">M1 · Foundations</a>
+<a href="#m2">M2 · Pre-training</a>
+<a href="#m3">M3 · Fine-tuning</a>
+<a href="#m4">M4 · Architecture</a>
+<a href="#m5">M5 · Inference</a>
+<a href="#m6">M6 · Optimizations</a>
+<h4>More</h4>
+<a href="zg536-midsem-plan.html">Subject plan</a>
+<a href="../_shared/exam-timetable-plan.html#now">Timetable</a>
+<a href="/">Course home</a>
+</nav>
+<main class="content">
+<h2 id="m1">M1 · Foundations</h2>
+<p><a href="zg536-m1-foundations.html">Full notes</a> · <a href="zg536-m1-one-page.html">One page</a></p>
+<h3 id="m1-pp1">EC-2 Regular Set 1 · Q1 [5 marks]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Choose the most appropriate family (Encoder-only / Decoder-only / Encoder-decoder) and name a model: (a) a bank classifies customer-support tickets into 12 fine-grained sentiment categories from short complaint texts; (b) a startup generates multi-paragraph fiction from user prompts; (c) a service translates technical manuals English → German; (d) a healthcare team needs NER on biomedical abstracts (drug names, diseases, dosages); (e) explain MLM and CLM in 2–3 key points.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>Family</th><th>Model</th><th>Why (one line)</th></tr></thead>
+<tbody>
+<tr><td>(a)</td><td><strong>Encoder-only</strong></td><td>BERT / RoBERTa</td><td>Classification of short texts needs a deep bidirectional understanding; add a classifier head, no generation required.</td></tr>
+<tr><td>(b)</td><td><strong>Decoder-only</strong></td><td>GPT / Llama</td><td>Free-form long-text generation = autoregressive next-token prediction.</td></tr>
+<tr><td>(c)</td><td><strong>Encoder-decoder</strong></td><td>T5 / BART (or mT5, MarianMT)</td><td>Input and output are different sequences; the encoder reads the source, the decoder generates the target with cross-attention.</td></tr>
+<tr><td>(d)</td><td><strong>Encoder-only</strong></td><td>BERT / BioBERT / RoBERTa</td><td>NER labels every token using context on both sides — token classification.</td></tr>
+</tbody></table></div>
+<p><strong>(e) MLM vs CLM</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>MLM (masked)</th><th>CLM (causal)</th></tr></thead><tbody>
+<tr><td>Predicts</td><td>hidden (masked) tokens</td><td>the next token</td></tr>
+<tr><td>Context</td><td>both left and right</td><td>only earlier tokens</td></tr>
+<tr><td>Used by</td><td>encoder-only (BERT): understanding</td><td>decoder-only (GPT, Llama): generation</td></tr>
+</tbody></table></div>
+<p><em>Any example from the family earns the marks.</em></p></div>
+
+<h3 id="m1-pp2">EC-2 Regular Set 2 · Q1 [5 marks]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Same format: (a) 1–5-star sentiment grading of millions of short product reviews; (b) inline Python code completions as the user types in an IDE; (c) translating German support queries into English; (d) extracting party names, monetary amounts, dates and clause types from scanned contracts; (e) explain bidirectional vs causal attention in 2–3 key points and which family uses each and why.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a)–(d) Family and model</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Task</th><th>Family</th><th>Model</th><th>Why</th></tr></thead><tbody><tr><td>(a)</td><td>1–5 star grading</td><td>Encoder-only</td><td>RoBERTa / BERT</td><td>5-way classification, no generation</td></tr><tr><td>(b)</td><td>Code completion</td><td>Decoder-only</td><td>Code Llama / StarCoder</td><td>left-to-right autoregressive completion</td></tr><tr><td>(c)</td><td>German → English</td><td>Encoder-decoder</td><td>T5 / mBART / MarianMT</td><td>sequence-to-sequence</td></tr><tr><td>(d)</td><td>Contract extraction</td><td>Encoder-only</td><td>Legal-BERT / RoBERTa</td><td>OCR first, then token classification (NER)</td></tr></tbody></table></div>
+<p><strong>(e) Bidirectional vs causal attention</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Bidirectional</th><th>Causal</th></tr></thead><tbody><tr><td>Sees</td><td>all tokens, left and right</td><td>only current and earlier tokens (triangular mask)</td></tr><tr><td>Used by</td><td>encoder-only; encoder half of encoder-decoder</td><td>decoder-only; decoder half</td></tr><tr><td>Why</td><td>must understand the full input</td><td>must not see the answer; one pass learns n predictions</td></tr><tr><td>Trade-off</td><td>better understanding, cannot generate left-to-right</td><td>natural generation, only left context</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m1-pp3">EC-2 Makeup · Q1 — byte-pair encoding [1 + 2 + 2 = 5 marks]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Pre-tokenised corpus: ("low", 5), ("lower", 2), ("newest", 6), ("widest", 3). Starting from a uni-character vocabulary: (a) write the initial vocabulary and the initial tokenisation with frequencies; (b) list the adjacent pairs with corpus-weighted frequencies and identify the most frequent pair (break ties alphabetically by the merged token); (c) perform the first merge — updated vocabulary and tokenisation.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) Vocabulary</strong> (10 characters): { d, e, i, l, n, o, r, s, t, w }. <strong>Initial tokenisation:</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Word</th><th>Tokens</th><th>Freq</th></tr></thead>
+<tbody><tr><td>low</td><td>l o w</td><td>5</td></tr><tr><td>lower</td><td>l o w e r</td><td>2</td></tr><tr><td>newest</td><td>n e w e s t</td><td>6</td></tr><tr><td>widest</td><td>w i d e s t</td><td>3</td></tr></tbody></table></div>
+<p><strong>(b) Pair counts</strong> (each word's pairs × its frequency):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Pair</th><th>Where</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>(l,o)</td><td>low 5 + lower 2</td><td>7</td></tr>
+<tr><td>(o,w)</td><td>low 5 + lower 2</td><td>7</td></tr>
+<tr><td>(w,e)</td><td>lower 2 + newest 6</td><td>8</td></tr>
+<tr><td>(e,r)</td><td>lower 2</td><td>2</td></tr>
+<tr><td>(n,e)</td><td>newest 6</td><td>6</td></tr>
+<tr><td>(e,w)</td><td>newest 6</td><td>6</td></tr>
+<tr><td>(<strong>e,s</strong>)</td><td>newest 6 + widest 3</td><td><strong>9</strong></td></tr>
+<tr><td>(<strong>s,t</strong>)</td><td>newest 6 + widest 3</td><td><strong>9</strong></td></tr>
+<tr><td>(w,i), (i,d), (d,e)</td><td>widest 3</td><td>3 each</td></tr>
+</tbody></table></div>
+<p>Two pairs tie at 9. Tie-break alphabetically on the merged token: <code>"es" &lt; "st"</code>, so the winner is <strong>(e, s)</strong>. <em>(The mark scheme accepts either (e,s) or (s,t).)</em></p>
+<p><strong>(c) First merge:</strong> (e, s) → <code>es</code>. Vocabulary: { d, e, i, l, n, o, r, s, t, w, <strong>es</strong> }. Tokenisation: low → l o w (5); lower → l o w e r (2); newest → n e w <strong>es</strong> t (6); widest → w i d <strong>es</strong> t (3).</p>
+<p><strong>Marking:</strong> −0.5 per wrong or missing pair count in (b); −0.5 if the new token is missing from the vocabulary. (The lab above continues: 2nd merge (es,t) = 9 → <code>est</code>; then (l,o)/(o,w) tie at 7 → <code>lo</code>.)</p></div>
+
+<h3 id="m1-pp4">Ma'am's sample deck · Q1 — LM head, embeddings and weight tying</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>\( |V|=50{,}000,\ d=4{,}096 \), weight tying. (a) Shapes of \( E \) and \( E^T \). (b) One-hot × E: operation and shape. (c) Logits from \( h_N^{(L)} \): operation, shape, probability function. (d) Define weight tying and one benefit. (e) At inference, which position's logits and why?</p></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>shape of E</td><td>\(E\in\mathbb{R}^{|V|\times d}\)</td><td>[50,000 × 4,096]</td></tr><tr><td>(a)</td><td>shape of E^T</td><td>transpose</td><td>[4,096 × 50,000]</td></tr><tr><td>(b)</td><td>one-hot × E</td><td>[1 × 50,000] × [50,000 × 4,096]</td><td>[1 × 4,096]: picks that token's row</td></tr><tr><td>(c)</td><td>logits</td><td>\(u=h_N^{(L)}E^T\): [1 × d] × [d × \(|V|\)]</td><td>[1 × 50,000]</td></tr><tr><td>(c)</td><td>probabilities</td><td>softmax</td><td>\(y_i=e^{u_i}/\sum_j e^{u_j}\)</td></tr></tbody></table></div>
+<p><strong>(d) Weight tying = input embedding and output projection share one matrix (output is \(E^T\))</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Benefit</th><th>Detail</th></tr></thead><tbody><tr><td>Fewer parameters</td><td>saves \(|V|\times d=204{,}800{,}000\approx205\)M</td></tr><tr><td>Shared meaning space</td><td>one space for reading and writing</td></tr><tr><td>Training</td><td>faster convergence</td></tr></tbody></table></div>
+<p><strong>(e) Use only the last position N</strong></p>
+<ul><li>Causal masking means its hidden state has already seen all earlier tokens.</li><li>So it gives \(P(\text{next}\mid\text{all previous})\).</li></ul>
+</div>
+
+
+<h3 id="m1-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
+<details class="collapsible"><summary>P1 [5] BPE. Corpus: ("low",5), ("lowest",2), ("newer",6), ("wider",3). Initial tokenisation, pair counts, and the first three merges (ties alphabetical on the merged token).</summary>
+<div class="answer">
+<p><strong>Step 0: initial tokens</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Word</th><th>Tokens</th><th>Freq</th></tr></thead><tbody><tr><td>low</td><td>l o w</td><td>5</td></tr><tr><td>lowest</td><td>l o w e s t</td><td>2</td></tr><tr><td>newer</td><td>n e w e r</td><td>6</td></tr><tr><td>wider</td><td>w i d e r</td><td>3</td></tr></tbody></table></div>
+<p><strong>Steps 1–3: count pairs, merge the top one, recount</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Merge</th><th>Top pair counts</th><th>Tie-break</th><th>New token</th></tr></thead><tbody><tr><td>1</td><td>(e,r)=6+3=9; (w,e)=8; (l,o)=7; (o,w)=7</td><td>none</td><td><code>er</code></td></tr><tr><td>2</td><td>(l,o)=7; (o,w)=7; (n,e)=6</td><td>"lo" before "ow"</td><td><code>lo</code></td></tr><tr><td>3</td><td>(lo,w)=7</td><td>none</td><td><code>low</code></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Vocabulary gains er, lo, low.</p>
+</div></details>
+
+<details class="collapsible"><summary>P2 [4] Embedding and head sizes. |V| = 32,000, d = 4,096, n = 10 tokens. Give: shape of E and its parameter count; shape of X; training logits shape; inference logits shape; parameters saved by weight tying.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Formula</th><th>Result</th></tr></thead><tbody><tr><td>Shape of E</td><td>\(|V|\times d\)</td><td>[32,000 × 4,096]</td></tr><tr><td>Parameters in E</td><td>32,000 × 4,096</td><td>131,072,000 ≈ 131 M</td></tr><tr><td>Shape of X</td><td>n × d</td><td>[10 × 4,096]</td></tr><tr><td>Training logits</td><td>all positions: n × \(|V|\)</td><td>[10 × 32,000]</td></tr><tr><td>Inference logits</td><td>last position only</td><td>[1 × 32,000]</td></tr><tr><td>Saved by weight tying</td><td>\(|V|\cdot d\)</td><td>131 M</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P3 [3] A model has an 8,192-token window. The prompt is 3,000 tokens and max_new_tokens = 6,000. How many tokens can it generate and which limit is binding? What if the prompt were 1,000 tokens?</summary>
+<div class="answer">
+<div class="eqbox">$$\text{generated}=\min(\text{max\_new\_tokens},\ \text{window}-\text{prompt})$$</div>
+<div class="table-scroll"><table><thead><tr><th>Prompt</th><th>Room = 8,192 − prompt</th><th>min(6,000, room)</th><th>Binding limit</th></tr></thead><tbody><tr><td>3,000</td><td>5,192</td><td>5,192</td><td>context window</td></tr><tr><td>1,000</td><td>7,192</td><td>6,000</td><td>max_new_tokens</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P4 [4] Why can't a word-level vocabulary work for an LLM? Give three reasons and say how BPE fixes each.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Problem with word-level vocabulary</th><th>What goes wrong</th><th>BPE fix</th></tr></thead><tbody><tr><td>Out-of-vocabulary words</td><td>new names and typos fail at inference</td><td>split into known subwords; byte-level never fails</td></tr><tr><td>Near-duplicates</td><td>apology / apologise / apologist waste slots</td><td>stems and suffixes are reused</td></tr><tr><td>Huge vocabulary</td><td>large embedding table and head, more compute</td><td>a few tens of thousands of subwords is enough</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P5 [3] Why can't token IDs serve as positional information? What do GPT-2/BERT, the original Transformer and Llama each do?</summary>
+<div class="answer">
+<ul><li>A token ID says <strong>which</strong> token it is, not <strong>where</strong> it is.</li><li>The same word at position 1 and 9 has the same ID, so position is added separately.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Model</th><th>Position method</th><th>Where applied</th></tr></thead><tbody><tr><td>Original Transformer</td><td>fixed sinusoidal vectors</td><td>added to embeddings</td></tr><tr><td>GPT-2 / BERT</td><td>learned absolute position embeddings</td><td>added to embeddings</td></tr><tr><td>Llama / Qwen / DeepSeek</td><td>RoPE (rotates Q and K)</td><td>inside attention; depends on relative distance</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P6 [4] Choose a family and justify: (a) summarise long legal judgments; (b) detect toxic comments; (c) a customer-service chatbot; (d) extract invoice fields as tokens; (e) caption generation from an image (multimodal).</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Task</th><th>Family</th><th>Reason</th></tr></thead><tbody><tr><td>(a)</td><td>summarise judgments</td><td>Encoder-decoder (T5/BART)</td><td>long input → shorter output (or long-context decoder LLM)</td></tr><tr><td>(b)</td><td>toxic comments</td><td>Encoder-only</td><td>binary classification</td></tr><tr><td>(c)</td><td>chatbot</td><td>Decoder-only</td><td>open-ended dialogue</td></tr><tr><td>(d)</td><td>invoice fields</td><td>Encoder-only</td><td>token classification</td></tr><tr><td>(e)</td><td>image captioning</td><td>Encoder-decoder</td><td>image in, text out</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P7 [3] Define "weight tying" and explain one benefit and one drawback.</summary>
+<div class="answer">
+<p><strong>Definition: input embedding E and output projection share the same parameters (output = \(E^T\))</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Point</th></tr></thead><tbody><tr><td>Benefit</td><td>removes \(|V|\cdot d\) parameters (205 M for 50,000 × 4,096); one shared semantic space</td></tr><tr><td>Drawback</td><td>slightly worse loss, since one matrix serves two roles; many large models leave them untied</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P8 [3] Compare BPE, WordPiece and Unigram in one line each, and say what SentencePiece is.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Tokenizer</th><th>How it builds the vocabulary</th></tr></thead><tbody><tr><td>BPE</td><td>start from characters/bytes; repeatedly merge the most frequent adjacent pair</td></tr><tr><td>WordPiece</td><td>merge the pair that most raises data likelihood (BERT, <code>##</code> pieces)</td></tr><tr><td>Unigram LM</td><td>start large; prune tokens that hurt likelihood least</td></tr><tr><td>SentencePiece</td><td>a library (BPE or Unigram) on raw text, no pre-tokenizer needed</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P9 [3] The text "Apple क" is passed to a byte-level tokenizer before any merges. How many tokens? Why does byte-level BPE avoid [UNK]?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Piece</th><th>Bytes</th></tr></thead><tbody><tr><td>"Apple"</td><td>5</td></tr><tr><td>space</td><td>1</td></tr><tr><td>"क" (UTF-8 224 164 149)</td><td>3</td></tr><tr><td><strong>Total tokens</strong></td><td><strong>9</strong></td></tr></tbody></table></div>
+<ul><li>No [UNK]: every string is a sequence of the 256 base bytes.</li><li>Merges only make the sequence shorter.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P10 [4] Using the chain rule, write \( P(\text{the cat sat}) \) and compute it given P(the)=0.2, P(cat|the)=0.1, P(sat|the cat)=0.3. Explain why an LLM generates text one token at a time.</summary>
+<div class="answer">
+<div class="eqbox">$$P(\text{the cat sat})=P(\text{the})\,P(\text{cat}\mid\text{the})\,P(\text{sat}\mid\text{the cat})$$</div>
+<div class="eqbox">$$=0.2\times0.1\times0.3=0.006$$</div>
+<ul><li>An LLM models \(P(\text{next}\mid\text{all previous})\).</li><li>So it picks one token, appends it, and runs again (autoregressive decoding).</li></ul>
+</div></details>
+
+
+<h2 id="m2">M2 · Pre-training</h2>
+<p><a href="zg536-m2-pretraining.html">Full notes</a> · <a href="zg536-m2-one-page.html">One page</a></p>
+<h3 id="m2-pp1">EC-2 Regular Set 1 · Q2 — financial LLM [1.5 + 2 + 1.5 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A finance startup considers (i) training an 8B model from scratch on 52B financial tokens or (ii) starting from Meta's pre-trained Llama 3 8B and continuing pre-training on 52B financial tokens plus 18B general tokens. They pick (ii). (a) Define CPT, contrast it with retraining from scratch on \( D_1\cup D_2 \), state one practical advantage. (b) Why add the 18B general tokens — which failure mode does it mitigate? (c) Apart from data mixing/replay, list <strong>three other</strong> techniques to mitigate catastrophic forgetting, one line each.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) CPT vs retraining</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Continued pre-training (CPT)</th><th>Retraining on \(D_1\cup D_2\)</th></tr></thead><tbody><tr><td>Start weights</td><td>existing checkpoint</td><td>random</td></tr><tr><td>Data</td><td>new \(D_2\) (with some \(D_1\))</td><td>\(D_1\) and \(D_2\) together</td></tr><tr><td>Advantage of CPT</td><td>reuses compute already spent: cheaper and faster</td><td>—</td></tr></tbody></table></div>
+<p><strong>(b) Why 18B general tokens</strong></p>
+<ul><li>Mix = 52B finance : 18B general ≈ 74 : 26 (about 3 : 1).</li><li>Keeps general ability inherited from Llama 3.</li><li>Failure mode prevented: <strong>catastrophic forgetting</strong> (new data overwrites old knowledge).</li></ul>
+<p><strong>(c) Any three other techniques</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Technique</th><th>How it helps</th></tr></thead><tbody><tr><td>Lower learning rate</td><td>smaller weight changes per step</td></tr><tr><td>LR warm-up</td><td>no aggressive overwriting at the start</td></tr><tr><td>EWC</td><td>quadratic penalty on weights important to old tasks</td></tr><tr><td>LoRA / PEFT</td><td>base frozen; only small adapters train</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m2-pp2">EC-2 Regular Set 2 · Q2 — legal LLM [1.5 + 2 + 1.5 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A legal-tech company starts from Gemma 2 (9B), pre-trained on general web data, and continues pre-training on 40B legal-domain tokens plus 10B general tokens. (a) Define in one line each: \( D_1 \) = general data, \( D_2 \) = legal corpus: (i) regular pre-training (ii) continued pre-training (iii) retraining on \( D_1\cup D_2 \). (b) Explain <strong>two learning-rate-based</strong> mitigation techniques in 1–2 lines each and how they preserve earlier knowledge. (c) Define self-supervised learning in LLM pre-training and give one reason human labels are not required.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) Three kinds of training (\(D_1\) general, \(D_2\) legal)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Kind</th><th>Start weights</th><th>Trained on</th></tr></thead><tbody><tr><td>(i) Regular pre-training</td><td>random</td><td>\(D_1\)</td></tr><tr><td>(ii) Continued pre-training</td><td>pre-trained on \(D_1\)</td><td>\(D_2\) mixed with some \(D_1\)</td></tr><tr><td>(iii) Retraining</td><td>random</td><td>\(D_1\cup D_2\) from the start</td></tr></tbody></table></div>
+<p><strong>(b) Two learning-rate techniques</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Technique</th><th>What you do</th><th>How it preserves knowledge</th></tr></thead><tbody><tr><td>Lower peak LR</td><td>smaller steps</td><td>general weights are nudged, not overwritten (slower domain learning)</td></tr><tr><td>Re-warm + cosine decay</td><td>LR ≈ 0 → ramp up → decay</td><td>gentle first updates with fresh optimizer state; settles keeping both domains</td></tr></tbody></table></div>
+<p><strong>(c) Self-supervised learning</strong></p>
+<ul><li>The label comes from the text itself: next token (CLM) or masked token (MLM).</li><li>No human labels needed because the answer is already in the text, so it scales to trillions of tokens.</li></ul>
+</div>
+
+<h3 id="m2-pp3">EC-2 Makeup · Q2 — data pipeline [3 + 1 + 1 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>You are preparing a 5 TB raw web crawl for pre-training a 7B-parameter LLM. (a) Describe de-duplication, data filtering/selection and data packing. (b) Llama 3 used "Model-as-a-Judge" data curation — explain. (c) Explain data annealing.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) Data pipeline</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>What it does</th><th>Why</th></tr></thead><tbody><tr><td>De-duplication</td><td>removes repeated documents and repeats inside them (n-gram overlap, MinHash)</td><td>less memorising and contamination, saves compute</td></tr><tr><td>Filtering / selection</td><td>heuristics (language, length, block lists) and quality classifiers</td><td>drops spam, gibberish, boilerplate</td></tr><tr><td>Data packing</td><td>joins short documents with end-of-document tokens into fixed blocks (e.g. 4,096)</td><td>no GPU wasted on padding</td></tr></tbody></table></div>
+<p><strong>(b) Model-as-a-judge (Llama 3)</strong></p>
+<ul><li>Step 1: an earlier model (Llama 2) labels a sample as high or low quality.</li><li>Step 2: Cheap classifiers (fastText, DistilRoBERTa) learn from those labels.</li><li>Step 3: The cheap classifiers score the whole corpus (the large judge is too costly).</li></ul>
+<p><strong>(c) Data annealing</strong></p>
+<ul><li>Final stage of pre-training on a small, very high-quality subset (Llama 3: math and code upsampled).</li><li>Learning rate decays to near zero.</li></ul>
+</div>
+
+<h3 id="m2-pp4">Ma'am's sample deck · Q3 — Kaplan vs Chinchilla [5 parts]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) Kaplan's conclusion on allocating compute between model size and data when compute rises 10×. (b) Chinchilla's revised recommendation for the same 10× and what it said about existing large models. (c) Using 20 tokens/parameter, compute-optimal tokens for an 8B model. (d) Llama 3 8B was trained on 15T tokens: ratio to Chinchilla-optimal, and why modern practice over-trains. (e) The modern view of test-time compute.</p></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Kaplan</th><th>Chinchilla</th></tr></thead><tbody><tr><td>(a)(b) Compute ×10: model</td><td>≈ 5×</td><td>≈ 3.1×</td></tr><tr><td>(a)(b) Compute ×10: data</td><td>≈ 2×</td><td>≈ 3.1×</td></tr><tr><td>Message</td><td>prioritise model size (GPT-3: 175B on ~300B tokens)</td><td>scale both equally; big models were undertrained</td></tr></tbody></table></div>
+<p><strong>(c)(d) Numbers</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(c) optimal tokens</td><td>8B × 20</td><td>160B tokens</td></tr><tr><td>(d) over-training ratio</td><td>15T ÷ 160B</td><td>93.75×</td></tr></tbody></table></div>
+<ul><li><strong>Why over-train:</strong> a smaller model trained longer is cheaper to serve (less memory, lower latency).</li></ul>
+<p><strong>(e) Test-time compute</strong></p>
+<ul><li>Accuracy can also rise by spending compute at inference: chain-of-thought, multiple samples, search.</li></ul>
+</div>
+
+
+<h3 id="m2-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
+<details class="collapsible"><summary>P1 [4] Chinchilla-optimal tokens and compute. A team plans a 13B model. (a) Compute-optimal tokens. (b) Training FLOPs with \( C\approx6ND \). (c) Tokens per parameter if they train on 2T tokens instead, and what that choice trades off.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>D = 20 × N</td><td>20 × 13B</td><td>260B tokens</td></tr><tr><td>(b)</td><td>\(C\approx6ND\)</td><td>\(6\times13\times10^9\times260\times10^9\)</td><td>\(2.03\times10^{22}\) FLOPs</td></tr><tr><td>(c)</td><td>D ÷ N</td><td>2T ÷ 13B</td><td>≈ 154 tokens/param (7.7× over)</td></tr></tbody></table></div>
+<ul><li>Trade-off: training costs \(1.56\times10^{23}\) FLOPs, but gives lower loss at the same size, cheaper to serve.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P2 [4] A budget rises 100×. By how much do model size and data grow under (a) Kaplan, (b) Chinchilla?</summary>
+<div class="answer">
+<ul><li>100× = two steps of 10×, so square the 10× factors.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Law</th><th>Per 10× (model, data)</th><th>For 100×</th><th>Check</th></tr></thead><tbody><tr><td>Kaplan</td><td>5×, 2×</td><td>model 25×, data 4×</td><td>25 × 4 = 100</td></tr><tr><td>Chinchilla</td><td>3.16×, 3.16×</td><td>model 10×, data 10×</td><td>10 × 10 = 100</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P3 [3] Loss and perplexity. (a) Average loss 1.5 nats → perplexity? (b) A model with perplexity 20 means what in plain words? (c) A random model over a 32,000-word vocabulary: starting loss?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>\(\text{perplexity}=e^{\text{loss}}=e^{1.5}\)</td><td>4.48</td></tr><tr><td>(b)</td><td>perplexity 20</td><td>as unsure as choosing among 20 equally likely tokens (lower is better)</td></tr><tr><td>(c)</td><td>random: loss = \(\ln|V|=\ln 32000\)</td><td>10.37 nats; perplexity 32,000</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P4 [4] Packing. Window = 4,096. Documents: 1,500; 900; 2,200; 600; 300 tokens. (a) Padded efficiency. (b) Packed efficiency (assume the last block stays partly empty). (c) Why does packing need an end-of-document token?</summary>
+<div class="answer">
+<div class="eqbox">$$\text{efficiency}=\frac{\text{real tokens}}{\text{slots used}}$$</div>
+<ul><li>Real tokens = 1,500 + 900 + 2,200 + 600 + 300 = 5,500.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Slots</th><th>Efficiency</th></tr></thead><tbody><tr><td>(a) Padded</td><td>5 × 4,096 = 20,480</td><td>26.9%</td></tr><tr><td>(b) Packed</td><td>2 × 4,096 = 8,192 (4,096 + 1,404 used)</td><td>67.1% (→ 100% on a long corpus)</td></tr></tbody></table></div>
+<ul><li>(c) End-of-document token shows where one text ends, so unrelated texts are not read as one.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P5 [5] Explain why de-duplication matters. Give three reasons and name one technique.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Reason</th><th>Effect of duplicates</th></tr></thead><tbody><tr><td>Memorisation</td><td>verbatim recall: privacy and copyright risk, weaker generalisation</td></tr><tr><td>Wasted compute</td><td>nothing new learned from repeats</td></tr><tr><td>Contamination</td><td>leaked benchmark text inflates scores</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Technique: MinHash n-gram overlap (near-duplicates); hashing (exact duplicates).</p>
+</div></details>
+
+<details class="collapsible"><summary>P6 [4] A hospital continues pre-training a general 7B model on 30B clinical tokens only. After training, it writes good clinical notes but fails simple general questions and coding. (a) Name the phenomenon. (b) Give three fixes and say which is most effective.</summary>
+<div class="answer">
+<p><strong>Answer:</strong> (a) Catastrophic forgetting: narrow new data overwrote general knowledge.</p>
+<div class="table-scroll"><table><thead><tr><th>Fix</th><th>How</th><th>Note</th></tr></thead><tbody><tr><td>Replay</td><td>mix 5–25% general text into clinical data</td><td>most effective, standard</td></tr><tr><td>Lower peak LR, re-warm and decay</td><td>gentler updates</td><td>cheap</td></tr><tr><td>LoRA / PEFT or EWC</td><td>freeze base, or penalise important weights</td><td>protects old knowledge</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P7 [4] Choose CPT or scratch for each and justify: (a) a bank with 20B proprietary finance tokens and a modest budget; (b) a lab with 2T domain tokens, a huge budget and a new tokenizer; (c) a hospital that must keep general chat ability.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Choice</th><th>Reason</th></tr></thead><tbody><tr><td>(a) bank, 20B tokens, small budget</td><td>CPT from open base with replay</td><td>cheap; too little data for scratch</td></tr><tr><td>(b) lab, 2T tokens, big budget, new tokenizer</td><td>From scratch</td><td>enough data; new tokenizer needs new embeddings</td></tr><tr><td>(c) hospital keeping chat ability</td><td>CPT with replay (≈ 3:1) + lower LR</td><td>general skills survive</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P8 [3] Base vs instruct. Why does a base model answer "What is the capital of France?" with more questions? How do you get an assistant?</summary>
+<div class="answer">
+<ul><li>A base model only continues text; after a question, more questions is a likely continuation.</li><li>It was never trained to follow instructions or to stop.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>Result</th></tr></thead><tbody><tr><td>1. Pre-training</td><td>base model</td></tr><tr><td>2. Supervised instruction fine-tuning</td><td>learns to answer</td></tr><tr><td>3. Preference alignment</td><td>Instruct / assistant model</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P9 [4] Explain data annealing, and why it helps small models more than very large ones (Llama 3).</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>What</th><th>How (Llama 3)</th></tr></thead><tbody><tr><td>Stage</td><td>last part of pre-training</td></tr><tr><td>Data</td><td>small, upsampled, high-quality (math, code)</td></tr><tr><td>Learning rate</td><td>decayed to ≈ 0</td></tr><tr><td>Effect</td><td>last data seen at low LR shapes the final weights</td></tr></tbody></table></div>
+<ul><li>8B improved clearly on GSM8K/MATH; 405B gained little because it already learns well from the general mix.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P10 [5] A dense model has \( d=4096 \) and 32 layers. (a) Approximate parameters with \( N\approx12Ld^2 \). (b) Chinchilla tokens. (c) FLOPs with \( 6ND \).</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>\(N\approx12Ld^2\)</td><td>\(12\times32\times4096^2\)</td><td>\(6.44\times10^9\approx6.4\)B</td></tr><tr><td>(b)</td><td>D = 20N</td><td>20 × 6.44B</td><td>≈ 129B tokens</td></tr><tr><td>(c)</td><td>\(C\approx6ND\)</td><td>\(6\times6.44\times10^9\times1.29\times10^{11}\)</td><td>\(\approx5.0\times10^{21}\) FLOPs</td></tr></tbody></table></div>
+</div></details>
+
+
+<h2 id="m3">M3 · Fine-tuning</h2>
+<p><a href="zg536-m3-finetuning.html">Full notes</a> · <a href="zg536-m3-one-page.html">One page</a></p>
+<h3 id="m3-pp1">EC-2 Regular Set 1 · Q3 — medical QA on a small GPU [0.5 + 2 + 0.5 + 2 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A team adapts a pre-trained LLM for medical question answering with only a small GPU budget — they cannot update all parameters. (a) Which fine-tuning approach? (b) Why is it more suitable than full fine-tuning? (c) One example method. (d) The team instead trains with the <em>original language-modelling objective</em> on unlabeled text rather than labeled instruction–response data — what is this called, and why is it different from instruction fine-tuning?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) Approach</td><td><strong>Parameter-Efficient Fine-Tuning (PEFT)</strong></td></tr><tr><td>(c) Example</td><td><strong>LoRA</strong> (also prompt tuning, prefix tuning, adapters)</td></tr><tr><td>(d) Name</td><td><strong>Continued pre-training (CPT)</strong></td></tr></tbody></table></div>
+<p><strong>(b) PEFT vs full fine-tuning</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>PEFT</th><th>Full fine-tuning</th></tr></thead><tbody><tr><td>Updates</td><td>small subset or added modules</td><td>all weights</td></tr><tr><td>Memory and cost</td><td>low; runs on limited hardware</td><td>weights + gradients + optimizer state</td></tr><tr><td>Result size</td><td>tiny per task</td><td>as large as the base model</td></tr></tbody></table></div>
+<p><strong>(d) CPT vs instruction fine-tuning</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>CPT</th><th>Instruction fine-tuning</th></tr></thead><tbody><tr><td>Data</td><td>unlabeled text</td><td>instruction–response pairs</td></tr><tr><td>Objective</td><td>original LM objective</td><td>follow user commands</td></tr><tr><td>Improves</td><td>domain adaptation</td><td>interaction behaviour</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m3-pp2">EC-2 Regular Set 2 · Q3 — one model, 30 enterprise tasks [0.5 + 2 + 0.5 + 2 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A SaaS provider deploys one pre-trained LLM across 30 downstream tasks for different clients, and cannot afford a separately fine-tuned full copy for each task. (a) Which approach? (b) Why more suitable than full fine-tuning? (c) One example method. (d) Difference between supervised fine-tuning and continued pre-training.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) Approach</td><td><strong>PEFT: multi-tenant LoRA adapters</strong></td></tr><tr><td>(c) Example</td><td><strong>LoRA</strong> (also adapters, prefix / prompt tuning)</td></tr></tbody></table></div>
+<p><strong>(b) Why not 30 full copies</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>30 full fine-tunes</th><th>One base + 30 adapters</th></tr></thead><tbody><tr><td>Weights</td><td>30 full copies to store and serve</td><td>base frozen and shared; small adapter per task</td></tr><tr><td>Storage (7B FP16 = 14 GB)</td><td>≈ 420 GB</td><td>≈ 14.3 GB (about 8 MB per adapter)</td></tr><tr><td>Serving</td><td>one deployment per task</td><td>swap adapters per request</td></tr><tr><td>Forgetting</td><td>higher</td><td>low (base untouched)</td></tr></tbody></table></div>
+<p><strong>(d) SFT vs CPT</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>SFT</th><th>CPT</th></tr></thead><tbody><tr><td>Data</td><td>labeled input–output pairs</td><td>unlabeled text</td></tr><tr><td>Loss / goal</td><td>supervised; teaches a task or behaviour</td><td>language modelling; adds domain knowledge</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m3-pp3">EC-2 Makeup · Q3 — LoRA, QLoRA, adapters [2 + 1 + 1 + 1 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A developer must adapt a pre-trained model to a new domain with minimal memory using LoRA and QLoRA. (a) Explain how LoRA modifies the weight update process. (b) What additional idea does QLoRA introduce? (c) Name two memory-saving techniques used in QLoRA. (d) What are adapters?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) LoRA: freeze W, learn a low-rank update</strong></p>
+<div class="eqbox">$$\Delta W = BA,\quad B\in\mathbb{R}^{d\times r},\ A\in\mathbb{R}^{r\times k},\ r\ll\min(d,k)$$</div>
+<div class="eqbox">$$h = Wx + \frac{\alpha}{r}\,BAx$$</div>
+<ul><li>Trainable parameters drop from \(dk\) to \(r(d+k)\).</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(b) QLoRA's extra idea</td><td>frozen base loaded <strong>4-bit</strong>; adapters train in BF16/FP16</td></tr><tr><td>(c) Two memory savers</td><td><strong>NF4</strong> quantisation; <strong>double quantisation</strong> (also paged optimizers)</td></tr><tr><td>(d) Adapters</td><td>small down-projection → non-linearity → up-projection with residual, inserted in a frozen transformer; only they train</td></tr></tbody></table></div>
+</div>
+
+
+<h3 id="m3-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
+<details class="collapsible"><summary>P1 [4] LoRA parameter count. \( W \) is \( 4096\times4096 \), \( r=16 \). (a) Full-matrix parameters. (b) LoRA trainable parameters. (c) Percentage and reduction factor. (d) Shapes of A and B.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>\(d\times k\)</td><td>\(4096^2\)</td><td>16,777,216</td></tr><tr><td>(b)</td><td>\(r(d+k)\)</td><td>16 × 8,192</td><td>131,072</td></tr><tr><td>(c)</td><td>ratio</td><td>131,072 ÷ 16,777,216</td><td>0.78% (128× fewer)</td></tr><tr><td>(d)</td><td>shapes</td><td>A: 16 × 4096; B: 4096 × 16</td><td>BA: 4096 × 4096</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P2 [3] Non-square. \( W\in\mathbb R^{4096\times11008} \) (an MLP matrix), \( r=8 \). LoRA parameters and percentage.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>A = r × k</td><td>8 × 11,008</td><td>88,064</td></tr><tr><td>B = d × r</td><td>4096 × 8</td><td>32,768</td></tr><tr><td>LoRA total</td><td>88,064 + 32,768</td><td>120,832</td></tr><tr><td>Share of full (45,088,768)</td><td>120,832 ÷ 45,088,768</td><td>0.27%</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P3 [4] A 7B Llama-style model (32 layers, d = 4096) applies LoRA with r = 8 to the query and value projections only. Trainable parameters, and the percentage of 7B.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>1. Per matrix</td><td>2 × 4096 × 8</td><td>65,536</td></tr><tr><td>2. Matrices</td><td>2 (q, v) × 32 layers</td><td>64</td></tr><tr><td>3. Trainable</td><td>64 × 65,536</td><td>4,194,304 ≈ 4.2M</td></tr><tr><td>4. Share of 7B</td><td>4.19M ÷ 7B</td><td>≈ 0.06%</td></tr><tr><td>5. File size (FP16)</td><td>4.2M × 2 bytes</td><td>≈ 8.4 MB</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P4 [3] Matrix \( \begin{pmatrix}2&4\\3&6\end{pmatrix} \): its rank, and a LoRA-style factorisation \( BA \).</summary>
+<div class="answer">
+<ul><li>Row 2 = 1.5 × row 1, so <strong>rank = 1</strong>.</li></ul>
+<div class="eqbox">$$B=\begin{pmatrix}2\\3\end{pmatrix},\ A=\begin{pmatrix}1&amp;2\end{pmatrix},\ BA=\begin{pmatrix}2&amp;4\\3&amp;6\end{pmatrix}$$</div>
+<ul><li>B is 2 × 1 and A is 1 × 2: 2 + 2 numbers; the saving is dramatic for large matrices.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P5 [3] LoRA scaling. (a) \( \alpha=16,\ r=8 \): the multiplier on \( BAx \)? (b) \( \alpha=8,\ r=16 \)? (c) What happens at step 0, and why initialise \( B=0 \)?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) α=16, r=8</td><td>\(\alpha/r\)</td><td>2</td></tr><tr><td>(b) α=8, r=16</td><td>\(\alpha/r\)</td><td>0.5 (update down-weighted)</td></tr><tr><td>(c) step 0</td><td>\(B=0\Rightarrow\Delta W=0\)</td><td>starts exactly as the pre-trained model</td></tr></tbody></table></div>
+<ul><li>A is random Gaussian so gradients reach B immediately.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P6 [4] Multi-tenant. A 13B model in FP16 (26 GB) must serve 30 tasks. (a) Storage with 30 full fine-tuned copies. (b) Storage with LoRA (40 layers, d = 5120, r = 8, on q and v) — adapter size and total. (c) One-line conclusion.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) 30 full copies</td><td>30 × 26 GB</td><td>780 GB</td></tr><tr><td>(b) per matrix</td><td>8 × (5120 + 5120)</td><td>81,920</td></tr><tr><td>(b) per adapter</td><td>× 2 × 40 layers</td><td>6,553,600 params ≈ 13.1 MB</td></tr><tr><td>(b) 30 adapters</td><td>30 × 13.1 MB</td><td>≈ 393 MB</td></tr><tr><td>(b) total</td><td>26 GB + 0.39 GB</td><td>≈ 26.4 GB</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (c) About 30× less storage; swap adapters per request on one base.</p>
+</div></details>
+
+<details class="collapsible"><summary>P7 [4] QLoRA memory. A 7B model: weights in FP16 vs NF4. Then give the three QLoRA techniques and one trade-off.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Format</th><th>Bytes per parameter</th><th>7B model</th></tr></thead><tbody><tr><td>FP16</td><td>2</td><td>14 GB</td></tr><tr><td>NF4 (4-bit)</td><td>≈ 0.5</td><td>≈ 3.5 GB (+ ≈ 0.11 GB constants with double quantisation)</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>QLoRA technique</th><th>What it does</th></tr></thead><tbody><tr><td>NF4</td><td>4-bit format suited to normally distributed weights</td></tr><tr><td>Double quantisation</td><td>quantises the quantisation constants</td></tr><tr><td>Paged optimizers</td><td>pages optimizer state to CPU memory on spikes</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Trade-off: slightly higher loss than 16-bit LoRA and extra de-quantisation compute.</p>
+</div></details>
+
+<details class="collapsible"><summary>P8 [5] Compare full fine-tuning, LoRA and adapters on: trainable parameters, memory, inference latency, storage per task, forgetting.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Property</th><th>Full FT</th><th>LoRA</th><th>Adapters</th></tr></thead><tbody><tr><td>Trainable</td><td>all weights</td><td>\(r(d+k)\) per matrix (~0.1–1%)</td><td>small bottleneck MLPs</td></tr><tr><td>Training memory</td><td>highest</td><td>low</td><td>low</td></tr><tr><td>Inference latency</td><td>none extra</td><td>none if merged (\(W+\tfrac{\alpha}{r}BA\))</td><td>small extra</td></tr><tr><td>Storage per task</td><td>full model</td><td>tiny</td><td>small</td></tr><tr><td>Forgetting</td><td>highest risk</td><td>low (base frozen)</td><td>low</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P9 [4] You have no annotators but need 5,000 medical instruction–response pairs. Describe a pipeline. Which dataset is the template?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Action</th></tr></thead><tbody><tr><td>1. Seed</td><td>clinicians write 100–200 gold tasks</td></tr><tr><td>2. Expand</td><td>stronger teacher LLM generates new instructions and answers</td></tr><tr><td>3. Filter</td><td>deduplicate, check format, drop unsafe or weak items, expert spot-check</td></tr><tr><td>4. Store</td><td>JSONL <code>instruction/input/output</code>, rendered with the chat template</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Template dataset: Self-Instruct (175 seeds → 52K) / Alpaca.</p>
+</div></details>
+
+<details class="collapsible"><summary>P10 [4] Which method, and why? (a) a 70B model, one 48 GB GPU; (b) 40 clients each need a slightly different tone; (c) teach a base model a new domain's vocabulary with unlabeled text; (d) make a base model follow instructions; (e) combine two fine-tunes of the same base into one model.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Method</th><th>Why</th></tr></thead><tbody><tr><td>(a) 70B, one 48 GB GPU</td><td>QLoRA</td><td>4-bit frozen base + adapters fits</td></tr><tr><td>(b) 40 client tones</td><td>Multi-tenant LoRA</td><td>one base, 40 adapters</td></tr><tr><td>(c) new vocabulary, unlabeled</td><td>CPT with replay</td><td>original LM objective</td></tr><tr><td>(d) follow instructions</td><td>Instruction fine-tuning (SFT)</td><td>instruction–response data, full or PEFT</td></tr><tr><td>(e) combine two fine-tunes</td><td>Model merging</td><td>weight averaging, no extra inference cost</td></tr></tbody></table></div>
+</div></details>
+
+
+<h2 id="m4">M4 · Architecture</h2>
+<p><a href="zg536-m4-architecture.html">Full notes</a> · <a href="zg536-m4-one-page.html">One page</a></p>
+<h3 id="m4-pp1">Worked: "Cats eat fish" — self-attention by hand (numerical deck)</h3>
+<div class="card"><h4><span class="k">Setup</span></h4>
+<p>N = 3 tokens, \( d_{model}=d_k=2 \). Embeddings: Cats = (1,0), eat = (0,1), fish = (1,1). \( W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix},\ W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ W_V=\begin{pmatrix}2&0\\0&3\end{pmatrix} \). (The deck shows full bidirectional attention for clarity; real LLMs apply a causal mask.)</p></div>
+<div class="card green"><h4><span class="k">Solution</span></h4>
+<p><strong>Steps 1–2: project</strong></p>
+<div class="eqbox">$$Q=XW_Q=\begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{pmatrix},\ K=XW_K=\begin{pmatrix}1&amp;1\\0&amp;1\\1&amp;2\end{pmatrix},\ V=XW_V=\begin{pmatrix}2&amp;0\\0&amp;3\\2&amp;3\end{pmatrix}$$</div>
+<p><strong>Steps 3–4: score and scale</strong></p>
+<div class="eqbox">$$QK^T=\begin{pmatrix}1&amp;0&amp;1\\1&amp;1&amp;2\\2&amp;1&amp;3\end{pmatrix}\ \xrightarrow{\div\sqrt2}\ \begin{pmatrix}0.71&amp;0.00&amp;0.71\\0.71&amp;0.71&amp;1.41\\1.41&amp;0.71&amp;2.12\end{pmatrix}$$</div>
+<p><strong>Step 5: softmax each row</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Row</th><th>Working (first row)</th><th>Weights (Cats, eat, fish)</th></tr></thead><tbody><tr><td>Cats</td><td>e^0.71 = 2.03, e^0 = 1, 2.03; sum 5.06</td><td>0.40, 0.20, 0.40</td></tr><tr><td>eat</td><td>same method</td><td>0.25, 0.25, 0.50</td></tr><tr><td>fish</td><td>same method</td><td>0.28, 0.14, 0.58</td></tr></tbody></table></div>
+<p><strong>Step 6: output = AV</strong></p>
+<div class="eqbox">$$z_{eat}=0.25(2,0)+0.25(0,3)+0.50(2,3)=(1.50,\ 2.25)$$</div>
+<div class="eqbox">$$Z=\begin{pmatrix}1.60&amp;1.80\\1.50&amp;2.25\\1.72&amp;2.16\end{pmatrix}$$</div>
+<ul><li>Before attention "eat" was the generic (0,1); after, it carries who eats and what is eaten.</li><li>Unrounded weights give (1.50, 2.26) and (1.72, 2.15): use the deck's rounded numbers if given.</li></ul>
+</div>
+
+<h3 id="m4-pp2">Worked: "Red apple" — multi-head attention with 2 heads (numerical deck)</h3>
+<div class="card"><h4><span class="k">Setup</span></h4>
+<p>N = 2 ("Red", "apple"), \( d_{model}=4 \), h = 2, so \( d_k=4/2=2 \). Given (after the \( W_Q,W_K,W_V \) projections), with the columns 0–1 going to head 1 and columns 2–3 to head 2: \( Q=\begin{pmatrix}2&0&1&1\\0&2&3&0\end{pmatrix},\ K=\begin{pmatrix}1&2&2&0\\2&1&0&2\end{pmatrix},\ V=\begin{pmatrix}1&0&4&2\\0&3&1&5\end{pmatrix} \).</p></div>
+<div class="card green"><h4><span class="k">Solution</span></h4>
+<p><strong>Step 1: split columns into heads</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Q</th><th>K</th><th>V</th></tr></thead><tbody><tr><td>Head 1</td><td>\(\begin{pmatrix}2&amp;0\\0&amp;2\end{pmatrix}\)</td><td>\(\begin{pmatrix}1&amp;2\\2&amp;1\end{pmatrix}\)</td><td>\(\begin{pmatrix}1&amp;0\\0&amp;3\end{pmatrix}\)</td></tr><tr><td>Head 2</td><td>\(\begin{pmatrix}1&amp;1\\3&amp;0\end{pmatrix}\)</td><td>\(\begin{pmatrix}2&amp;0\\0&amp;2\end{pmatrix}\)</td><td>\(\begin{pmatrix}4&amp;2\\1&amp;5\end{pmatrix}\)</td></tr></tbody></table></div>
+<p><strong>Steps 2–4: attention in each head (÷ 1.414, softmax)</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>\(QK^T\)</th><th>A</th><th>AV</th></tr></thead><tbody><tr><td>Head 1</td><td>\(\begin{pmatrix}2&amp;4\\4&amp;2\end{pmatrix}\)</td><td>\(\begin{pmatrix}0.20&amp;0.80\\0.80&amp;0.20\end{pmatrix}\)</td><td>\(\begin{pmatrix}0.20&amp;2.40\\0.80&amp;0.60\end{pmatrix}\)</td></tr><tr><td>Head 2</td><td>\(\begin{pmatrix}2&amp;2\\6&amp;0\end{pmatrix}\)</td><td>\(\begin{pmatrix}0.50&amp;0.50\\0.99&amp;0.01\end{pmatrix}\)</td><td>\(\begin{pmatrix}2.50&amp;3.50\\3.97&amp;2.03\end{pmatrix}\)</td></tr></tbody></table></div>
+<p><strong>Step 5: concatenate, then project with \(W_O\)</strong></p>
+<div class="eqbox">$$Z=\begin{pmatrix}0.20&amp;2.40&amp;2.50&amp;3.50\\0.80&amp;0.60&amp;3.97&amp;2.03\end{pmatrix},\quad ZW_O=\begin{pmatrix}2.70&amp;5.90&amp;0.20&amp;6.00\\4.77&amp;2.63&amp;0.80&amp;6.00\end{pmatrix}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Shapes</th><th>X</th><th>Q, K, V</th><th>per head</th><th>Z</th><th>output</th></tr></thead><tbody><tr><td></td><td>2×4</td><td>2×4</td><td>2×2</td><td>2×4</td><td>2×4</td></tr></tbody></table></div>
+<ul><li>\(W_O\) mixes the two heads; cost is about the same as one head of width 4.</li></ul>
+</div>
+
+<h3 id="m4-pp3">Ma'am's sample deck · Q2 — multi-head shape calculations</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>N = 6, d = 768, h = 12, equal-split scheme. (a) \( d_k,d_v \). (b) Shapes of \( W_Q^i,W_K^i,W_V^i \). (c) Shapes of Q, K, V for one head. (d) Shape of the concatenated output and of \( W_O \). (e) Final shape of A, and why per-head dimension reduction keeps compute similar to single-head full-dimension attention.</p></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>What</th><th>Working</th><th>Shape</th></tr></thead><tbody><tr><td>(a)</td><td>\(d_k=d_v=d/h\)</td><td>768 ÷ 12</td><td>64</td></tr><tr><td>(b)</td><td>each \(W_Q^i,W_K^i,W_V^i\)</td><td>d × d_k</td><td>[768 × 64]</td></tr><tr><td>(c)</td><td>X, then Q, K, V per head</td><td>N × d, N × d_k</td><td>[6 × 768] → [6 × 64]</td></tr><tr><td>(d)</td><td>concatenated</td><td>N × (h·d_v)</td><td>[6 × 768]</td></tr><tr><td>(d)</td><td>\(W_O\)</td><td>(h·d_v) × d</td><td>[768 × 768]</td></tr><tr><td>(e)</td><td>final A</td><td>N × d</td><td>[6 × 768]</td></tr></tbody></table></div>
+<p><strong>Why compute stays similar</strong></p>
+<div class="eqbox">$$h\cdot N^2\cdot\frac{d}{h}=N^2d$$</div>
+<ul><li>Each head works in a smaller \(d/h\) subspace, so total cost equals one full-width head, with several representation subspaces.</li></ul>
+</div>
+
+<h3 id="m4-pp4">EC-2 Makeup · Q6 — Rotary Positional Embeddings [2 + 2 = 4]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Briefly explain the key idea behind RoPE and state any two reasons why modern open-weight LLMs prefer it over learned absolute positional embeddings. (Math is not required.)</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>Key idea</strong></p>
+<ul><li>RoPE <strong>rotates Q and K</strong> by position-dependent angles (sine and cosine) instead of adding a position vector to the input.</li><li>The \(Q\cdot K\) score then carries the <strong>relative distance</strong> between tokens.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Reason (any two)</th><th>Explanation</th></tr></thead><tbody><tr><td>Long context</td><td>easier to extend beyond the training window</td></tr><tr><td>Fits attention</td><td>position enters exactly where Q and K interact</td></tr><tr><td>Naturally relative</td><td>grammar links are mostly relative (adjective–noun, pronoun–antecedent)</td></tr><tr><td>No parameters</td><td>nothing to learn; applied to Q and K only</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m4-pp5">CS-4 slide 18 · sample question — which normalization?</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>You are designing a decoder-only LLM with more than 100 layers and want stable training with lower computation. Which normalization strategy would you choose, and why?</p></div>
+<div class="card green"><h4><span class="k">Her answer</span></h4>
+<p><strong>Answer:</strong> RMSNorm with Pre-Norm placement.</p>
+<div class="table-scroll"><table><thead><tr><th>Choice</th><th>Reason</th></tr></thead><tbody><tr><td>RMSNorm (cheaper)</td><td>no mean subtraction, no bias: \(\bar a_i=\frac{a_i}{\text{RMS}(a)}g_i\)</td></tr><tr><td>Pre-Norm (stable)</td><td>\(x\leftarrow x+\text{Sublayer}(\text{Norm}(x))\): clean skip path, gradients reach early layers</td></tr><tr><td>100+ layers</td><td>add a final Norm before the LM head; optional hybrid placement (OLMo 2, Gemma 3)</td></tr><tr><td>Examples</td><td>Llama 3, Qwen, DeepSeek, Mistral</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m4-pp6">Ma'am's sample deck · Q8 — why GELU / SwiGLU instead of ReLU?</h3>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<div class="eqbox">$$\text{FFN}(x)=W_2\,g(W_1x),\qquad \text{SwiGLU}(x)=\text{Swish}(W_ax)\odot W_bx$$</div>
+<div class="table-scroll"><table><thead><tr><th></th><th>ReLU</th><th>GELU / SwiGLU</th></tr></thead><tbody><tr><td>Shape</td><td>\(\max(0,x)\), hard on/off</td><td>smooth, gated</td></tr><tr><td>Behaviour</td><td>passes or blocks</td><td>learns <strong>how much</strong> to pass (a valve)</td></tr><tr><td>Benefit</td><td>simple</td><td>richer non-linearity, smoother gradients, information gating</td></tr></tbody></table></div>
+</div>
+
+
+<h3 id="m4-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
+<details class="collapsible"><summary>P1 [5] Shapes. N = 8, d = 1024, h = 16. Give \( d_k \), \( W_Q^i \), Q per head, score matrix per head, concatenated output, \( W_O \), final output.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Shape</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>1024 ÷ 16</td><td>64</td></tr><tr><td>\(W_Q^i\)</td><td>d × d_k</td><td>1024 × 64</td></tr><tr><td>Q per head</td><td>N × d_k</td><td>8 × 64</td></tr><tr><td>Scores per head</td><td>N × N (16 matrices)</td><td>8 × 8</td></tr><tr><td>Concatenated</td><td>N × h·d_k</td><td>8 × 1024</td></tr><tr><td>\(W_O\)</td><td>d × d</td><td>1024 × 1024</td></tr><tr><td>Output</td><td>N × d</td><td>8 × 1024</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P2 [4] Parameters. A dense layer has d = 2048 with \( d_{ff}=4d \). (a) Attention parameters, (b) FFN parameters, (c) per-layer total and FFN share, (d) 24 layers.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Result (d = 2048)</th></tr></thead><tbody><tr><td>(a) attention</td><td>\(4d^2\)</td><td>16,777,216</td></tr><tr><td>(b) FFN, \(d_{ff}=4d\)</td><td>\(8d^2\)</td><td>33,554,432</td></tr><tr><td>(c) per layer</td><td>\(12d^2\)</td><td>50,331,648; FFN share 66.7%</td></tr><tr><td>(d) 24 layers</td><td>× 24</td><td>1,207,959,552 ≈ 1.2B</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P3 [3] Softmax and scaling. A token's raw scores against three keys are (2, 1, 0). (a) Softmax. (b) With \( d_k=4 \) first divide by \( \sqrt{d_k} \). (c) What does scaling do?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>(a) unscaled</th><th>(b) scaled by \(\sqrt{4}=2\)</th></tr></thead><tbody><tr><td>Scores</td><td>(2, 1, 0)</td><td>(1, 0.5, 0)</td></tr><tr><td>\(e^{s}\)</td><td>7.389, 2.718, 1</td><td>2.718, 1.649, 1</td></tr><tr><td>Sum</td><td>11.107</td><td>5.367</td></tr><tr><td>Softmax</td><td>0.665, 0.245, 0.090</td><td>0.506, 0.307, 0.186</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (c) Scaling flattens the distribution, so softmax does not saturate and gradients stay usable.</p>
+</div></details>
+
+<details class="collapsible"><summary>P4 [4] Normalise \( a=(1,2,3,4) \) with (a) LayerNorm (γ = 1, β = 0, ε = 0), (b) RMSNorm (g = 1). (c) Learnable parameters per token vector?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>(a) LayerNorm</th><th>(b) RMSNorm</th></tr></thead><tbody><tr><td>Statistic</td><td>mean 2.5, std 1.118</td><td>RMS = √7.5 = 2.739</td></tr><tr><td>Formula</td><td>(a − mean) ÷ std</td><td>a ÷ RMS</td></tr><tr><td>Output</td><td>(−1.342, −0.447, 0.447, 1.342)</td><td>(0.365, 0.730, 1.095, 1.461)</td></tr><tr><td>Centred?</td><td>yes</td><td>no (mean 0.913)</td></tr><tr><td>(c) Parameters</td><td>2d (γ, β)</td><td>d (g only)</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P5 [4] RoPE. Query at position 5 and key at position 2 give score S. (a) What is the relative distance? (b) Which other position pairs give the same S (same q, k vectors)? (c) Why is RoPE applied to Q and K but not V?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) relative distance</td><td>5 − 2 = 3</td></tr><tr><td>(b) same score</td><td>any pair with distance 3: (8,5), (13,10), (103,100)</td></tr><tr><td>(c) why Q and K only</td><td>position decides who attends to whom; V carries the content being mixed</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P6 [3] SwiGLU width. d = 4096. A normal FFN has \( d_{ff}=4d \) with two matrices. For a SwiGLU FFN with three matrices to keep the same number of parameters, what \( d_{ff} \)?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>FFN</th><th>Parameters</th></tr></thead><tbody><tr><td>Regular (2 matrices)</td><td>\(2\cdot d\cdot4d=8d^2\)</td></tr><tr><td>Gated (3 matrices)</td><td>\(3\cdot d\cdot d_{ff}\)</td></tr></tbody></table></div>
+<div class="eqbox">$$3\,d\,d_{ff}=8d^2\Rightarrow d_{ff}=\tfrac{8}{3}d=10{,}923$$</div>
+<p><strong>Answer:</strong> Llama rounds to 11,008 (multiple of 256).</p>
+</div></details>
+
+<details class="collapsible"><summary>P7 [5] MoE counting. A model has 2B non-expert parameters and 64 routed experts of 0.5B each, top-2 routing, no shared expert. (a) Total, (b) active per token, (c) FP16 weight memory, (d) what drives memory and what drives compute?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) total</td><td>2 + 64 × 0.5</td><td>34B</td></tr><tr><td>(b) active (top-2)</td><td>2 + 2 × 0.5</td><td>3B</td></tr><tr><td>(c) FP16 memory</td><td>34B × 2 bytes</td><td>68 GB</td></tr></tbody></table></div>
+<ul><li>(d) <strong>Total</strong> parameters drive memory (every expert is loaded); <strong>active</strong> parameters drive compute per token.</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P8 [4] Mixtral 8×7B: ≈ 47B total, ≈ 13B active. (a) FP16 weights memory. (b) Which dense model has similar per-token compute? (c) The ratio total/active and what it means.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) FP16 memory</td><td>47B × 2 bytes</td><td>≈ 94 GB</td></tr><tr><td>(b) similar dense compute</td><td>active parameters</td><td>~13B model</td></tr><tr><td>(c) capacity ratio</td><td>47 ÷ 13</td><td>≈ 3.6× more capacity than used per token</td></tr></tbody></table></div>
+<ul><li>All 47B must be in memory: bigger GPU or several (expert parallelism).</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P9 [4] Why does MoE need a load-balancing loss? Describe two failure modes without it.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Without the loss</th><th>What happens</th></tr></thead><tbody><tr><td>Router collapse</td><td>a few experts get most tokens; the rest never learn; behaves like a small model but costs MoE memory</td></tr><tr><td>Capacity overflow</td><td>overloaded experts overflow or skip tokens; worse quality and GPU stragglers</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> The auxiliary loss penalises uneven traffic; capacity limits bound the worst case.</p>
+</div></details>
+
+<details class="collapsible"><summary>P10 [5] Compare the two multi-head claims: (a) N = 1000, d = 4096, h = 32: compute for attention scores with 32 heads vs one full-width head. (b) What grows with h?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>4096 ÷ 32</td><td>128</td></tr><tr><td>Per head</td><td>\(N^2d_k=10^6\times128\)</td><td>\(1.28\times10^8\)</td></tr><tr><td>32 heads</td><td>× 32</td><td>\(4.096\times10^9=N^2d\), same as one wide head</td></tr><tr><td>(b) grows with h</td><td>number of score matrices</td><td>32 × (1000×1000) = 32M entries, not 1M</td></tr></tbody></table></div>
+</div></details>
+
+
+<h2 id="m5">M5 · Inference</h2>
+<p><a href="zg536-m5-inference.html">Full notes</a> · <a href="zg536-m5-one-page.html">One page</a></p>
+<h3 id="m5-pp1">EC-2 Regular Set 1 · Q5 — "The hero opened the chest and found…" [0.5 + 1.5 + 1 + 2 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>Distribution: gold 0.40, a 0.25, treasure 0.15, an 0.10, nothing 0.05, magic 0.03, his 0.015, dragon 0.005. (a) Greedy: which token, one-line justification. (b) Top-K with K = 3: retained tokens and renormalised probabilities. (c) Top-P with p = 0.90: retained tokens with the cumulative calculation. (d) In 1–2 lines, why does Top-P adapt to the distribution's shape better than Top-K?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>Answer:</strong> (a) Greedy picks <strong>gold</strong> (0.40): the single highest probability, so deterministic.</p>
+<p><strong>(b) Top-K, K = 3 (sum of kept = 0.80)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>p ÷ 0.80</th></tr></thead><tbody><tr><td>gold</td><td>0.40</td><td>0.500</td></tr><tr><td>a</td><td>0.25</td><td>0.3125</td></tr><tr><td>treasure</td><td>0.15</td><td>0.1875</td></tr></tbody></table></div>
+<p><strong>(c) Top-P, p = 0.90</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>Cumulative</th><th>Keep?</th></tr></thead><tbody><tr><td>gold</td><td>0.40</td><td>0.40</td><td>yes</td></tr><tr><td>a</td><td>0.25</td><td>0.65</td><td>yes</td></tr><tr><td>treasure</td><td>0.15</td><td>0.80</td><td>yes</td></tr><tr><td>an</td><td>0.10</td><td>0.90 ≥ 0.90</td><td>yes, stop</td></tr></tbody></table></div>
+<p><strong>(d) Why Top-P adapts to shape</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Distribution</th><th>Top-P</th><th>Top-K</th></tr></thead><tbody><tr><td>Sharp (one token 0.85)</td><td>keeps 1: decisive</td><td>still keeps K, adds unwanted tokens</td></tr><tr><td>Flat</td><td>keeps many: creative</td><td>still keeps K, over-restricts</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m5-pp2">EC-2 Regular Set 2 · Q5 — "The customer walked into the café and ordered…" [1 + 1.5 + 1 + 1.5 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>coffee 0.60, tea 0.20, water 0.08, juice 0.05, soda 0.03, milk 0.02, cocoa 0.015, lemonade 0.005. (a) Top-K with K = 1: which token, which standard strategy is it equivalent to, justify. (b) Top-K with K = 2: retained tokens and renormalised probabilities. (c) Top-P with p = 0.95: retained tokens with the cumulative calculation. (d) Pure random sampling from the full distribution has a problem related to the long tail: (i) what, (ii) how does Top-K address it?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; computed here</span></h4>
+<p><strong>Answer:</strong> (a) K = 1 gives <strong>coffee</strong>. This is <strong>greedy decoding</strong>: always the argmax, deterministic.</p>
+<p><strong>(b) Top-K, K = 2 (sum 0.80)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>Renormalised</th></tr></thead><tbody><tr><td>coffee</td><td>0.60</td><td>0.75</td></tr><tr><td>tea</td><td>0.20</td><td>0.25</td></tr></tbody></table></div>
+<p><strong>(c) Top-P, p = 0.95</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>coffee</th><th>tea</th><th>water</th><th>juice</th><th>soda</th></tr></thead><tbody><tr><td>p</td><td>0.60</td><td>0.20</td><td>0.08</td><td>0.05</td><td>0.03</td></tr><tr><td>Cumulative</td><td>0.60</td><td>0.80</td><td>0.88</td><td>0.93</td><td><strong>0.96 ≥ 0.95</strong></td></tr></tbody></table></div>
+<ul><li>Keep all five (0.93 is still below 0.95).</li></ul>
+<p><strong>(d) Long tail</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Answer</th></tr></thead><tbody><tr><td>(i) Problem</td><td>many unlikely tokens (12% of mass outside the top three) are together likely to be drawn: odd text</td></tr><tr><td>(ii) Top-K fix</td><td>keep only the K most probable and renormalise; the tail is never sampled</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m5-pp3">EC-2 Makeup · Q5 — temperature [1.5 + 0.5 + 2 + 1 = 5]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) Qualitative effect on the output distribution of T = 1, T &gt; 1, T &lt; 1. (b) Which standard strategy is approached as T → 0? (c) Logits at T = 1: gold = 2.5, magic = −1.1 (probabilities 0.40 and 0.03). Apply T = 1.5: (i) the scaled logits; (ii) which probability increases and which decreases, and why. (d) What general principle about temperature in production APIs does this illustrate?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) Effect of temperature</strong></p>
+<div class="table-scroll"><table><thead><tr><th>T</th><th>Distribution</th><th>Behaviour</th></tr></thead><tbody><tr><td>T = 1</td><td>unchanged</td><td>as trained</td></tr><tr><td>T &gt; 1</td><td>flatter</td><td>random, creative, maybe less coherent</td></tr><tr><td>T &lt; 1</td><td>sharper</td><td>deterministic, focused</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (b) As T → 0 it becomes <strong>greedy decoding</strong>.</p>
+<p><strong>(c) T = 1.5</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>Logit</th><th>Logit ÷ 1.5</th><th>Probability</th></tr></thead><tbody><tr><td>gold</td><td>2.5</td><td>1.67</td><td><strong>decreases</strong></td></tr><tr><td>magic</td><td>−1.1</td><td>−0.73</td><td><strong>increases</strong></td></tr></tbody></table></div>
+<ul><li>Why: the gap shrinks from 3.6 to 2.40, so softmax is flatter.</li><li>(d) Temperature is the creativity dial in production APIs; small changes noticeably raise unusual tokens.</li></ul>
+</div>
+
+<h3 id="m5-pp4">Slides 47–50 · the exact temperature example (ln 27, ln 8, 0)</h3>
+<div class="card"><h4><span class="k">Setup (Ma'am: "another problem where the actual calculation is shown")</span></h4>
+<p>Logits chosen so everything works out exactly: gold = ln 27 (≈ 3.30), silver = ln 8 (≈ 2.08), magic = ln 1 = 0, using \( e^{\ln x}=x \).</p></div>
+<div class="card green"><h4><span class="k">Solution</span></h4>
+<div class="eqbox">$$e^{\ln x}=x,\qquad e^{(\ln x)/1.5}=x^{2/3}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>Logit</th><th>T = 1: \(e^z\)</th><th>T = 1 prob</th><th>T = 1.5: \(x^{2/3}\)</th><th>T = 1.5 prob</th><th>Change</th></tr></thead><tbody><tr><td>gold</td><td>ln 27</td><td>27</td><td>75%</td><td>9</td><td>64.29%</td><td>−10.71</td></tr><tr><td>silver</td><td>ln 8</td><td>8</td><td>22.22%</td><td>4</td><td>28.57%</td><td>+6.35</td></tr><tr><td>magic</td><td>0</td><td>1</td><td>2.78%</td><td>1</td><td>7.14%</td><td>+4.37</td></tr><tr><td><strong>Sum</strong></td><td>—</td><td>36</td><td>100%</td><td>14</td><td>100%</td><td>0</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Flatter: the top token falls, the other two rise.</p>
+</div>
+
+<h3 id="m5-pp5">Ma'am's sample deck · Q6 and Q7</h3>
+<div class="card"><h4><span class="k">Q6 — a distribution where Top-K and Top-P diverge</span></h4></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<p><strong>Q6: when Top-K and Top-P differ</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Distribution</th><th>Top-K = 3</th><th>Top-P = 0.80</th><th>More restrictive</th></tr></thead><tbody><tr><td>Peaked (0.85, 0.08, 0.04)</td><td>keeps 3</td><td>keeps 1 (0.85 &gt; 0.80)</td><td>Top-P</td></tr><tr><td>Very flat</td><td>keeps 3</td><td>keeps many</td><td>Top-K</td></tr></tbody></table></div>
+<p><strong>Q7 (a) Four-step loop</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>What happens</th></tr></thead><tbody><tr><td>1. Input tokens</td><td>tokenise with chat template; load into context window</td></tr><tr><td>2. Compute probabilities</td><td>forward pass gives a distribution over the vocabulary</td></tr><tr><td>3. Select token</td><td>decoding strategy picks one and appends it</td></tr><tr><td>4. Stop or continue</td><td>check stop conditions; else go to step 2</td></tr></tbody></table></div>
+<p><strong>(b) Stop criteria</strong></p>
+<ul><li>Stop (end-of-turn) token emitted.</li><li>max_new_tokens reached.</li><li>Context window (prompt + generated) full.</li></ul>
+<p><strong>(c) Budget</strong></p>
+<div class="eqbox">$$\min(1800,\ 4096-2400)=\min(1800,1696)=1696$$</div>
+<p><strong>Answer:</strong> Maximum 1,696 tokens; the context window binds.</p>
+</div>
+<div class="card"><h4><span class="k">Q7 — loop, stop criteria and budget</span></h4></div>
+<div class="card green"><h4><span class="k">Her model answer</span></h4>
+<ul><li><strong>(a) Four steps:</strong> ① <em>Input tokens</em> — tokenise with the chat template and load into the context window (the model's only input).</li><li>② <em>Compute probabilities</em> — a forward pass gives a distribution over the vocabulary.</li><li>③ <em>Select token</em> — a decoding strategy picks one token and appends it.</li><li>④ <em>Stop or continue?</em> — check stop conditions; if none, return to ②.</li><li><strong>(b) Three stop criteria:</strong> the stop (end-of-turn) token is emitted; max new tokens reached; max context (prompt + generated) reached.</li><li><strong>(c)</strong> context 4,096, prompt 2,400, max_new_tokens 1,800: limit 1 = 1,800; limit 2 = 4,096 − 2,400 = 1,696;</li><li><strong>maximum = 1,696; the context-window limit is binding</strong>.</li></ul></div>
+
+
+<h3 id="m5-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
+<details class="collapsible"><summary>P1 [5] Distribution: rain 0.45, snow 0.20, wind 0.15, hail 0.10, fog 0.06, dust 0.04. (a) Greedy. (b) Top-K = 4 renormalised. (c) Top-P = 0.8 with cumulative sums. (d) Top-P = 0.5.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Kept (cumulative)</th><th>Renormalised</th></tr></thead><tbody><tr><td>(a) Greedy</td><td>rain</td><td>—</td></tr><tr><td>(b) K = 4 (sum 0.90)</td><td>rain, snow, wind, hail</td><td>0.500, 0.222, 0.167, 0.111</td></tr><tr><td>(c) p = 0.8 (0.45, 0.65, 0.80)</td><td>rain, snow, wind</td><td>0.5625, 0.25, 0.1875</td></tr><tr><td>(d) p = 0.5 (0.45, 0.65)</td><td>rain, snow</td><td>0.692, 0.308</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P2 [3] Logits (3, 1, 0) at T = 1 and at T = 2. Probabilities, and what changed?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>Token 1</th><th>Token 2</th><th>Token 3</th><th>Sum of \(e^z\)</th></tr></thead><tbody><tr><td>T = 1: logits (3, 1, 0)</td><td>0.844</td><td>0.114</td><td>0.042</td><td>23.81</td></tr><tr><td>T = 2: logits (1.5, 0.5, 0)</td><td>0.628</td><td>0.231</td><td>0.140</td><td>7.13</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Top token falls from 84% to 63%: flatter.</p>
+</div></details>
+
+<details class="collapsible"><summary>P3 [4] Logits (2, 1, 0). Compute the probabilities at T = 0.5 and say which strategy it approaches as T → 0.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>1. Scale</td><td>(2, 1, 0) ÷ 0.5</td><td>(4, 2, 0)</td></tr><tr><td>2. Exponentiate</td><td>\(e^4,e^2,e^0\)</td><td>54.60, 7.39, 1 (sum 62.99)</td></tr><tr><td>3. Normalise</td><td>each ÷ 62.99</td><td>0.867, 0.117, 0.016</td></tr></tbody></table></div>
+<ul><li>At T = 1 it would be 0.665, 0.245, 0.090.</li></ul>
+<p><strong>Answer:</strong> As T → 0 the top token → 1: greedy decoding.</p>
+</div></details>
+
+<details class="collapsible"><summary>P4 [3] A model's top token has 0.92. Top-P = 0.9, Top-K = 5. How many tokens are retained by each, and what does this show?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Method</th><th>Tokens kept</th><th>Why</th></tr></thead><tbody><tr><td>Top-P = 0.9</td><td>1</td><td>0.92 ≥ 0.9</td></tr><tr><td>Top-K = 5</td><td>5</td><td>fixed count, admits four needless tokens</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Top-P adapts to confidence; Top-K does not.</p>
+</div></details>
+
+<details class="collapsible"><summary>P5 [4] Context window 8,192; prompt 7,500; max_new_tokens 1,000. (a) Maximum generated tokens and which limit binds. (b) If the model emits the stop token after 120 tokens, how many are generated? (c) Prompt 3,000 instead?</summary>
+<div class="answer">
+<div class="eqbox">$$\text{generated}=\min(\text{max\_new\_tokens},\ \text{window}-\text{prompt})$$</div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th><th>Binding</th></tr></thead><tbody><tr><td>(a)</td><td>min(1,000, 8,192 − 7,500)</td><td>692</td><td>context window</td></tr><tr><td>(b)</td><td>stop token first</td><td>120</td><td>stop token</td></tr><tr><td>(c)</td><td>min(1,000, 8,192 − 3,000)</td><td>1,000</td><td>max_new_tokens</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P6 [4] Why is greedy decoding "not necessarily globally optimal"? Give a two-step example.</summary>
+<div class="answer">
+<p><strong>Greedy looks only one step ahead</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Path</th><th>Step 1</th><th>Step 2 (best)</th><th>Path probability</th></tr></thead><tbody><tr><td>A first (greedy)</td><td>0.5</td><td>0.3</td><td>0.15</td></tr><tr><td>B first</td><td>0.4</td><td>0.9</td><td><strong>0.36</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Greedy picks A and misses the better path; beam search explores both.</p>
+</div></details>
+
+<details class="collapsible"><summary>P7 [3] Where does temperature act in the pipeline, and can it be used with Top-P?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Where does T act?</td><td>divides logits before softmax, before any decoding strategy</td></tr><tr><td>With Top-P?</td><td>yes; also greedy and Top-K. It is not a decoding algorithm itself</td></tr><tr><td>Raising T with Top-P</td><td>flatter distribution, so more tokens kept</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P8 [4] A support bot answers FAQs; a story-writing app writes fiction. Suggest temperature and strategy for each and justify.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>App</th><th>Temperature</th><th>Strategy</th><th>Why</th></tr></thead><tbody><tr><td>FAQ bot</td><td>low (0.2–0.5)</td><td>greedy or small Top-P</td><td>consistent and factual</td></tr><tr><td>Story writer</td><td>0.8–1.2</td><td>Top-P ≈ 0.9</td><td>variety, while absurd tokens are cut</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P9 [4] Chat templates: why must you use the model's own template, and what goes wrong otherwise?</summary>
+<div class="answer">
+<p><strong>Use the model's own template because it was trained on those special tokens</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Model format</th><th>Example token</th></tr></thead><tbody><tr><td>Llama 3.1</td><td><code>&lt;|start_header_id|&gt;</code></td></tr><tr><td>ChatML</td><td><code>&lt;|im_start|&gt;</code></td></tr></tbody></table></div>
+<p><strong>Wrong template can cause</strong></p>
+<ul><li>roles not recognised, system prompt ignored</li><li>poor answers</li><li>end-of-turn token never emitted, so it runs to max tokens</li></ul>
+</div></details>
+
+<details class="collapsible"><summary>P10 [5] Cost. An API charges per generated token. An app sets max_new_tokens = 500 instead of unlimited. Give two benefits and one risk.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>Point</th></tr></thead><tbody><tr><td>Benefit 1</td><td>bounded cost and latency per request</td></tr><tr><td>Benefit 2</td><td>no runaway generation or one user hogging capacity</td></tr><tr><td>Risk</td><td>answer cut mid-sentence; fit the cap to the use case and leave context room</td></tr></tbody></table></div>
+</div></details>
+
+
+<h2 id="m6">M6 · Optimizations</h2>
+<p><a href="zg536-m6-optimizations.html">Full notes</a> · <a href="zg536-m6-one-page.html">One page</a></p>
+<h3 id="m6-pp1">EC-2 Regular Set 1 · Q4 — two-phase inference and weight streaming [3 + 3 = 6]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) Name the two phases of LLM inference and for each state (i) what computation happens, (ii) compute-bound or memory-bandwidth-bound, (iii) parallelisable across tokens or serial. (b) A 70B-parameter model in FP32 generates a 500-token response. State the number of times the weights are streamed through compute, and connect this to why quantization, KV caching and speculative decoding exist.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>(a) The two phases</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead><tbody><tr><td>(i) Computation</td><td>whole prompt at once (parallel matmul)</td><td>one new token per step, using all past K, V</td></tr><tr><td>(ii) Bound by</td><td>compute</td><td>memory bandwidth</td></tr><tr><td>(iii) Parallel?</td><td>yes, across tokens</td><td>serial per request</td></tr></tbody></table></div>
+<p><strong>(b) Weight streaming</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>Passes</td><td>one per generated token</td><td>500</td></tr><tr><td>70B FP32 weights</td><td>70 × 4 bytes</td><td>280 GB</td></tr><tr><td>Data moved</td><td>500 × 280 GB</td><td>140 TB</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Technique</th><th>How it helps</th></tr></thead><tbody><tr><td>Quantization</td><td>smaller weights to move per pass</td></tr><tr><td>KV caching</td><td>K and V are not recomputed</td></tr><tr><td>Speculative decoding</td><td>several tokens verified per target pass: fewer passes</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m6-pp2">EC-2 Regular Set 2 · Q4 — per-phase accounting [3 + 3 = 6]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>(a) For each phase state (i) the KV-cache state at the <em>start</em> (empty / partially built / fully built), (ii) the number of (K,V) sets computed during the phase (N input prompt tokens, M generated tokens), (iii) compute- or memory-bandwidth-bound with a one-line reason. (b) A 13B-parameter LLM in FP16 generating 250 tokens: (i) weights in GB and number of weight-streaming passes during decode; (ii) how quantization (FP16 → INT4) and GQA / MQA each reduce the inference cost of this workload.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
+<p><strong>(a) Per-phase accounting (N prompt tokens, M generated)</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead><tbody><tr><td>(i) KV cache at start</td><td>empty</td><td>fully built from prompt, then grows</td></tr><tr><td>(ii) (K,V) sets computed</td><td>N (in parallel, per layer)</td><td>M (one per step)</td></tr><tr><td>(iii) Bound by</td><td>compute: many tokens per weight load</td><td>memory bandwidth: all weights streamed for one token</td></tr></tbody></table></div>
+<p><strong>(b)(i) 13B in FP16, 250 tokens</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>Weights</td><td>13B × 2 bytes</td><td>26 GB</td></tr><tr><td>Passes</td><td>one per token</td><td>250</td></tr><tr><td>Data moved</td><td>250 × 26 GB</td><td>6,500 GB</td></tr></tbody></table></div>
+<p><strong>(b)(ii) Reducing the cost</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Technique</th><th>Effect</th><th>Benefit</th></tr></thead><tbody><tr><td>FP16 → INT4</td><td>2 → 0.5 byte: ≈ 6.5 GB (4× smaller)</td><td>less VRAM, 4× less streamed per pass, cheaper arithmetic</td></tr><tr><td>GQA / MQA</td><td>fewer K,V heads (32 → 8 = 4× smaller cache)</td><td>less VRAM and cache reads; more requests; exact attention</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m6-pp3">EC-2 Makeup · Q4 — fragmentation and PagedAttention [1 + 1.5 + 1.5 + 2 = 6]</h3>
+<div class="card"><h4><span class="k">Question</span></h4>
+<p>A naive system reserves a contiguous KV region of 2,048 tokens per request. (a) A greeting uses 200 of 2,048: name and define the waste. (b) Three completed requests leave gaps of 600, 400 and 300 tokens (1,300 free in aggregate); a new request needs 1,000 contiguous tokens: can it be admitted, which fragmentation, justify. (c) How PagedAttention solves these problems: (i) the block storage scheme, (ii) the mapping data structure. (d) Why is decode memory-bandwidth-bound? What is moved and what do the compute units do?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) 200 of 2,048 used</td><td><strong>Internal fragmentation</strong>: reserved but unused (1,848 tokens wasted)</td></tr><tr><td>(b) gaps 600, 400, 300; need 1,000</td><td><strong>No.</strong> Largest gap 600 &lt; 1,000: <strong>external fragmentation</strong></td></tr><tr><td>(c)(i) storage</td><td>fixed-size, non-contiguous KV blocks from a shared pool</td></tr><tr><td>(c)(ii) mapping</td><td>per-request <strong>block table</strong>: logical position → physical block</td></tr></tbody></table></div>
+<p><strong>(c) Result</strong></p>
+<ul><li>Block allocation cuts internal fragmentation.</li><li>Non-contiguous blocks remove external fragmentation.</li></ul>
+<p><strong>(d) Why decode is memory-bandwidth-bound</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Moved</th><th>Compute units</th></tr></thead><tbody><tr><td>billions of parameters from VRAM, every token</td><td>finish the matmul quickly, then wait for data</td></tr></tbody></table></div>
+</div>
+
+<h3 id="m6-pp4">EC-2 Regular Set 1 · Q6 (FlashAttention) and Regular Set 2 · Q6 (GQA and MLA) [4 marks each]</h3>
+<div class="card"><h4><span class="k">Regular 1 · Q6 — [2 + 2]</span></h4>
+<p>What main bottleneck in standard softmax attention does FlashAttention solve (1–2 lines)? Is it exact or approximate, and does it primarily reduce FLOPs or memory access?</p></div>
+<div class="card green"><h4><span class="k">Model answer</span></h4>
+<p><strong>Regular 1 · Q6: FlashAttention</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Answer</th></tr></thead><tbody><tr><td>Bottleneck</td><td>memory traffic between HBM (slow) and SRAM (fast)</td></tr><tr><td>Why</td><td>standard attention writes the N × N matrices S and A to HBM and reloads them</td></tr><tr><td>Fix</td><td>tiles the work in SRAM with running softmax; never stores full N × N in HBM</td></tr><tr><td>Exact?</td><td>yes, identical output</td></tr><tr><td>Reduces</td><td>memory access, <strong>not FLOPs</strong></td></tr></tbody></table></div>
+<p><strong>Regular 2 · Q6: GQA and MLA</strong></p>
+<p><strong>Answer:</strong> (a) Bottleneck: KV-cache memory and the bandwidth to read it during decoding.</p>
+<div class="table-scroll"><table><thead><tr><th>(b) Method</th><th>How</th><th>Saving</th></tr></thead><tbody><tr><td>GQA</td><td>groups of query heads share one K,V head</td><td>8 heads → 2 groups = 4× smaller</td></tr><tr><td>MLA</td><td>cache a small latent \(c_{KV}\); rebuild K, V by up-projection</td><td>≈ 10× smaller than MHA</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (c) DeepSeek-V2 / V3 (also Kimi K2, GLM-5, Sarvam-105B).</p>
+</div>
+<div class="card"><h4><span class="k">Regular 2 · Q6 — [1 + 2 + 1]</span></h4>
+<p>GQA and MLA both target the same bottleneck. (a) Name it. (b) One line each on how each addresses it. (c) One architecture that uses MLA.</p></div>
+<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
+<ul><li><strong>(a)</strong> The <strong>KV-cache memory (and the bandwidth needed to read it) during autoregressive decoding</strong> — the cache grows with sequence length, batch size and number of heads.</li><li><strong>(b) GQA:</strong> query heads are grouped and each group shares one set of K,V heads, so fewer K,V vectors are stored and read (e.g. 8 heads → 2 KV groups = 4× smaller).</li><li><strong>MLA:</strong> the hidden state is compressed into a small latent vector \( c_{KV} \) per token; only the latent is cached and K and V are reconstructed on demand with learned up-projections (≈ 10× smaller than MHA).</li><li><strong>(c)</strong> <strong>DeepSeek-V2 / V3</strong> (also Kimi K2, GLM-5, Sarvam-105B).</li></ul></div>
+
+<h3 id="m6-pp5">The KV-cache numerical deck, and Ma'am's sample Q4 and Q5</h3>
+<div class="card green"><h4><span class="k">The numerical deck</span></h4>
+<p><strong>KV-cache numerical (full working in section 2)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>Values</th></tr></thead><tbody><tr><td>Prefill stores</td><td>\(k_1=(1,1),v_1=(2,0),k_2=(0,1),v_2=(1,1)\)</td></tr><tr><td>Decode computes only</td><td>\(q_3=(1,1),k_3=(1,2),v_3=(3,1)\)</td></tr><tr><td>Scores → weights</td><td>(2,1,3) → (0.24, 0.09, 0.67)</td></tr><tr><td>Output</td><td>(2.58, 0.76)</td></tr></tbody></table></div>
+<p><strong>Conclusion table</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Without cache</th><th>With cache</th></tr></thead><tbody><tr><td>Compute per step</td><td>grows linearly</td><td>constant</td></tr><tr><td>VRAM</td><td>low</td><td>grows linearly</td></tr><tr><td>Bottleneck</td><td>compute</td><td>memory bandwidth</td></tr></tbody></table></div>
+<p><strong>Q4: same model and GPU, different bottleneck</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead><tbody><tr><td>Tokens per pass</td><td>many</td><td>one</td></tr><tr><td>Weight streaming</td><td>once</td><td>at every step</td></tr><tr><td>Arithmetic per load</td><td>high → compute-bound</td><td>tiny → units wait → bandwidth-bound</td></tr></tbody></table></div>
+<p><strong>Q5: OOM despite free memory</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Waste</th><th>Example</th></tr></thead><tbody><tr><td>Internal fragmentation</td><td>reserved 4,096, used 500: 3,596 unusable by others</td></tr><tr><td>External fragmentation</td><td>scattered free pockets; no contiguous block fits a new allocation</td></tr></tbody></table></div>
+</div>
+<div class="card green"><h4><span class="k">Her model answers (CS-8 Q4 and Q5)</span></h4>
+<ul><li><strong>Q4 — why prefill is compute-bound and decode memory-bandwidth-bound on the same model and GPU:</strong> <em>Prefill</em> processes the entire input prompt (many tokens) in one forward pass via parallel matmul; the weights are streamed from VRAM once, but the arithmetic done with them scales with the number of tokens, so compute is high relative to weight movement and arithmetic is the bottleneck.</li><li><em>Decode</em> processes only <strong>one</strong> new token per forward pass, yet the <strong>same full weights</strong> must be streamed from VRAM at every step; the arithmetic for one token finishes quickly and the compute units idle waiting for the next stream, so data movement dominates.</li><li><strong>Q5 — static allocation causing OOM despite free memory:</strong> <em>internal fragmentation</em> (a block pre-allocated for 4,096 tokens, a request using 500, the remaining 3,596 reserved but unusable by others) and <em>external fragmentation</em> (requests of varied lengths finish at different times and leave small scattered free pockets; the total may suffice but no single contiguous block fits a new maximum-length allocation, so it is rejected with OOM).</li><li>Use the exact jargon.</li></ul></div>
+
+
+<h3 id="m6-practice">Extra practice — 10 questions <span class="pill">my addition</span></h3>
+<details class="collapsible"><summary>P1 [4] A 70B model in FP16 generates 300 tokens. (a) Weights in GB. (b) Streaming passes. (c) Total data moved. (d) The same in INT4.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) weights</td><td>70 × 2</td><td>140 GB</td></tr><tr><td>(b) passes</td><td>one per token</td><td>300</td></tr><tr><td>(c) data moved</td><td>300 × 140 GB</td><td>42 TB</td></tr><tr><td>(d) INT4</td><td>70 × 0.5 = 35 GB; 300 × 35</td><td>10.5 TB (4× less)</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P2 [5] KV cache. A model has 32 layers, 32 KV heads of dimension 128, FP16 (2 bytes). (a) Bytes per token. (b) Cache for one request of 4,096 tokens. (c) For 8 concurrent requests. (d) The same model with GQA using 8 KV heads.</summary>
+<div class="answer">
+<div class="eqbox">$$\text{bytes/token}=2\,(K,V)\times\text{layers}\times\text{KV heads}\times\text{dim}\times\text{bytes}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) per token</td><td>2 × 32 × 32 × 128 × 2</td><td>524,288 B = 0.5 MiB</td></tr><tr><td>(b) 4,096 tokens</td><td>4,096 × 0.5 MiB</td><td>2 GiB</td></tr><tr><td>(c) 8 requests</td><td>8 × 2</td><td>16 GiB (weights extra)</td></tr><tr><td>(d) GQA, 8 KV heads</td><td>one quarter</td><td>0.5 GiB each, 4 GiB total</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P3 [4] Without a KV cache, how many K,V projections are computed for n = 100 generated tokens? With a cache? Which resource does the cache cost?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>K,V projections for n = 100</th><th>Cost</th></tr></thead><tbody><tr><td>Without cache</td><td>1 + 2 + … + 100 = 5,050 (≈ n²/2)</td><td>repeated compute</td></tr><tr><td>With cache</td><td>100</td><td>GPU memory, grows with length and batch; read every decode step</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P4 [5] Speculative decoding, K = 4 drafts. (a) The target accepts the first 3 drafts and rejects the 4th. How many tokens come out of that single target pass? (b) All 4 are accepted. (c) Drafted token with p = 0.30, q = 0.60: reject probability? (d) With p = 0.5, q = 0.2?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) 3 accepted, 4th rejected</td><td>3 + 1 resampled</td><td>4 tokens</td></tr><tr><td>(b) all 4 accepted</td><td>4 + 1 from target pass</td><td>5 tokens</td></tr><tr><td>(c) p = 0.30, q = 0.60</td><td>\(1-p/q\)</td><td>reject probability 0.50</td></tr><tr><td>(d) p = 0.5, q = 0.2</td><td>q ≤ p</td><td>always accepted</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P5 [4] p over {A, B, C} = (0.5, 0.3, 0.2); draft q = (0.2, 0.6, 0.2). The draft sampled B and it was rejected. Compute the replacement distribution \( p' \).</summary>
+<div class="answer">
+<div class="eqbox">$$p'\propto\max(0,\,p-q)$$</div>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>q</th><th>max(0, p − q)</th><th>p′</th></tr></thead><tbody><tr><td>A</td><td>0.5</td><td>0.2</td><td>0.3</td><td>1</td></tr><tr><td>B</td><td>0.3</td><td>0.6</td><td>0</td><td>0</td></tr><tr><td>C</td><td>0.2</td><td>0.2</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> The replacement is certainly A.</p>
+</div></details>
+
+<details class="collapsible"><summary>P6 [5] Fragmentation. A request using 350 tokens reserved 2,048. (a) Internal waste. (b) With 16-token blocks, blocks used and waste. (c) Free gaps are 500, 300, 400; a request needs 1,000: static vs paged?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) internal waste</td><td>2,048 − 350</td><td>1,698 (82.9%)</td></tr><tr><td>(b) 16-token blocks</td><td>⌈350/16⌉ = 22 blocks = 352</td><td>waste 2 tokens</td></tr><tr><td>(c) static</td><td>largest gap 500 &lt; 1,000 (total 1,200)</td><td>rejected: external fragmentation</td></tr><tr><td>(c) paged</td><td>⌈1000/16⌉ = 63 blocks of ≈ 75 free</td><td>fits</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P7 [4] FlashAttention. N = 16,384, FP16. (a) Entries in one N × N score matrix. (b) Its size per head per layer. (c) Which part does FlashAttention avoid writing? (d) Does it change FLOPs?</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) entries</td><td>16,384²</td><td>268,435,456</td></tr><tr><td>(b) size per head per layer</td><td>× 2 bytes</td><td>512 MiB (A is another 512 MiB)</td></tr><tr><td>(c) not written to HBM</td><td>S and A</td><td>stay in SRAM as blocks</td></tr><tr><td>(d) FLOPs</td><td>unchanged</td><td>exact, less memory traffic</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P8 [4] A chatbot has many users, short answers, and sudden OOMs although "free memory looks fine". Diagnose and fix.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>Point</th></tr></thead><tbody><tr><td>Diagnosis</td><td>static contiguous KV sized for max context: internal + external fragmentation</td></tr><tr><td>Fix</td><td><strong>PagedAttention</strong> (vLLM): fixed blocks + block table</td></tr><tr><td>Also</td><td>GQA/MLA to shrink per-token cache; sensible max length</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P9 [5] Choose the technique and say what it saves: (a) 12k-token prompt OOMs from the attention score matrix; (b) decode is slow because of billions of weights per token; (c) too many concurrent users run out of KV memory; (d) a long-context model's KV cache is huge per token; (e) you need exact output at 2,000 tokens.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Problem</th><th>Technique</th><th>Saves</th></tr></thead><tbody><tr><td>(a) 12k prompt OOM on score matrix</td><td>FlashAttention</td><td>\(O(N^2)\to O(N)\) memory, exact</td></tr><tr><td>(b) slow decode, billions of weights</td><td>Speculative decoding, quantization</td><td>fewer passes; smaller weights</td></tr><tr><td>(c) many users, KV memory</td><td>PagedAttention</td><td>less fragmentation, more requests</td></tr><tr><td>(d) huge cache per token</td><td>GQA / MLA</td><td>fewer or compressed K, V</td></tr><tr><td>(e) need exact output</td><td>standard or FlashAttention</td><td>avoid sparse, sliding-window, linear</td></tr></tbody></table></div>
+</div></details>
+
+<details class="collapsible"><summary>P10 [5] True or false, with a one-line reason: (a) Q is cached. (b) FlashAttention approximates attention. (c) GQA reduces the number of query heads. (d) Prefill is memory-bandwidth-bound. (e) Speculative decoding changes the target model's output distribution.</summary>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Statement</th><th>True/False</th><th>Reason</th></tr></thead><tbody><tr><td>(a) Q is cached</td><td>False</td><td>only K and V are reused</td></tr><tr><td>(b) FlashAttention approximates</td><td>False</td><td>exact; only reorders in tiles</td></tr><tr><td>(c) GQA reduces query heads</td><td>False</td><td>reduces K,V heads</td></tr><tr><td>(d) Prefill is bandwidth-bound</td><td>False</td><td>prefill is compute-bound</td></tr><tr><td>(e) Speculative decoding changes the output distribution</td><td>False</td><td>accept/reject rule preserves it</td></tr></tbody></table></div>
+</div></details>
+
+
+
+</main>
+</div>
+<footer class="page-footer"><span>JK Learn — MTech AI/ML, Semester 3</span> <a href="/">← Back to course home</a></footer>
+<script>
+function setAll(open){ document.querySelectorAll('main details').forEach(function(d){ d.open=open; }); }
+function label(){ document.getElementById('theme-icon').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'Light':'Dark'; }
+function toggleTheme(){ var h=document.documentElement,n=h.getAttribute('data-theme')==='dark'?'light':'dark'; h.setAttribute('data-theme',n); localStorage.setItem('theme',n); label(); }
+(function(){ var t=localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); if(t==='dark') document.documentElement.setAttribute('data-theme','dark'); label(); })();
+window.addEventListener('load',function(){ if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise(); });
+</script>
+</body>
+</html>

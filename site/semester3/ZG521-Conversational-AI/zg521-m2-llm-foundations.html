@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -342,7 +343,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
   <li><strong>In-context learning:</strong> zero-shot (no example), one-shot (one), few-shot (two or more). The model is not retrained; the examples sit in the prompt.</li>
 </ul>
 <div class="card green"><h4><span class="k">Worked example (slide 22): a prompt with all five parts</span></h4>
-<p><strong>Priming:</strong> "You are a financial analyst specialising in summarising quarterly earnings reports for technology companies." <strong>Style and tone:</strong> "Use clear, concise language, avoid jargon, explain for a non-expert, keep a formal, objective tone." <strong>Error handling:</strong> "If a request is unrelated to quarterly earnings reports, politely decline and say it is outside your expertise." <strong>Output format:</strong> "Format your answer as: Summary: &lt;your response&gt;". <strong>Content (user):</strong> "Summarise the main points of Apple's Q3 2024 earnings report and explain its significance."</p></div>
+<ul><li><strong>Priming:</strong> "You are a financial analyst specialising in summarising quarterly earnings reports for technology companies." <strong>Style and tone:</strong> "Use clear, concise language, avoid jargon, explain for a non-expert, keep a formal, objective tone." <strong>Error handling:</strong> "If a request is unrelated to quarterly earnings reports, politely decline and say it is outside your expertise." <strong>Output format:</strong> "Format your answer as: Summary: &lt;your response&gt;".</li><li><strong>Content (user):</strong> "Summarise the main points of Apple's Q3 2024 earnings report and explain its significance."</li></ul></div>
 <div class="table-scroll"><table>
 <thead><tr><th>Technique</th><th>How it works</th><th>Best for</th><th>Cost</th><th>Evidence (slide 29)</th></tr></thead>
 <tbody>
@@ -521,39 +522,36 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>While encoding "The boat drifted to the bank of the river", the model computes attention for the query token "bank". The raw dot products \( q_{bank}\cdot k_j \) are: The = 1.0, boat = 6.0, drifted = 2.0, bank = 4.0, river = 8.0 (ignore the other tokens). \( d_k = 16 \); weights are softmax(\( q\cdot k/\sqrt{d_k} \)). <strong>(a)</strong> Compute the attention weights. Which tokens does it attend to most, and what does this say about the meaning of "bank"? Self- or cross-attention? [2] <strong>(b)</strong> \( d_{model}=512 \), \( h=8 \), each head projects to \( d_k=d_v=d_{model}/h \). For a 10-token input find \( d_k \); the shape of one head's Q; the shape after concatenation; the total weights in \( W_Q, W_K, W_V, W^O \) for one layer (no biases). [2] <strong>(c)</strong> Compare the scores per head for n = 10 and n = 4,096 and link to the context-window limitation. [1]</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">official</span></h4>
-<p><strong>(a)</strong> \( \sqrt{16}=4 \), so the scaled scores are 0.25, 1.5, 0.5, 1.0, 2.0.</p>
-<div class="table-scroll"><table>
-<thead><tr><th>Token</th><th>q·k</th><th>÷ 4</th><th>exp</th><th>Weight</th></tr></thead>
-<tbody>
-<tr><td>The</td><td>1.0</td><td>0.25</td><td>1.284</td><td>0.073</td></tr>
-<tr><td>boat</td><td>6.0</td><td>1.50</td><td>4.482</td><td>0.256</td></tr>
-<tr><td>drifted</td><td>2.0</td><td>0.50</td><td>1.649</td><td>0.094</td></tr>
-<tr><td>bank</td><td>4.0</td><td>1.00</td><td>2.718</td><td>0.155</td></tr>
-<tr><td>river</td><td>8.0</td><td>2.00</td><td>7.389</td><td>0.422</td></tr>
-<tr><td><strong>Sum</strong></td><td></td><td></td><td><strong>17.522</strong></td><td><strong>1.000</strong></td></tr>
-</tbody></table></div>
-<p>"bank" puts about <strong>68%</strong> of its attention on <strong>river (42%) and boat (26%)</strong>, so its contextual embedding is pulled to the <strong>riverbank</strong> sense, not the financial one. Q, K and V all come from the same sentence, so it is <strong>self-attention</strong>.</p>
-<p><strong>(b)</strong> \( d_k = 512/8 = 64 \). One head's Q: 10 × 64. Concatenated: 10 × (8×64) = 10 × 512; \( W^O \) projects back to \( d_{model}=512 \). \( W_Q = 512\times512 = 262{,}144 \) (8 heads × 512 × 64); \( W_K, W_V, W^O \) are the same size. <strong>Total = 4 × 262,144 = 1,048,576</strong> weights per attention layer.</p>
-<p><strong>(c)</strong> n = 10 → 10² = <strong>100</strong> scores per head. n = 4,096 → 4,096² = <strong>16,777,216</strong> per head, about 1.68 lakh times more; across 8 heads about 134 million per layer. Attention cost grows with the <strong>square</strong> of the sequence length, so memory and compute rise sharply; this is why every LLM has a <strong>finite context window</strong> and long conversations must be trimmed, summarised or retrieved selectively.</p>
-<p><strong>Marking scheme:</strong> (a) 1 for correct weights (0.5 for scaling by 4, 0.5 for softmax), 0.5 for the riverbank reading, 0.5 for naming self-attention with the reason. (b) 0.5 each for \( d_k \), the Q shape, the concatenated shape and the parameter total. (c) 0.5 for the two counts, 0.5 for linking quadratic cost to the context limit.</p></div>
+<p><strong>(a) Attention weights, \(\sqrt{d_k}=\sqrt{16}=4\)</strong></p>
+<div class="eqbox">$$w_j=\frac{e^{q\cdot k_j/\sqrt{d_k}}}{\sum_i e^{q\cdot k_i/\sqrt{d_k}}}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>q·k</th><th>÷ 4</th><th>exp</th><th>Weight</th></tr></thead><tbody><tr><td>The</td><td>1.0</td><td>0.25</td><td>1.284</td><td>0.073</td></tr><tr><td>boat</td><td>6.0</td><td>1.50</td><td>4.482</td><td>0.256</td></tr><tr><td>drifted</td><td>2.0</td><td>0.50</td><td>1.649</td><td>0.094</td></tr><tr><td>bank</td><td>4.0</td><td>1.00</td><td>2.718</td><td>0.155</td></tr><tr><td>river</td><td>8.0</td><td>2.00</td><td>7.389</td><td>0.422</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th><strong>Sum</strong></th><th>|</th><th><strong>17.522</strong></th><th><strong>1.000</strong></th></tr></thead><tbody></tbody></table></div>
+<ul><li>river (42%) + boat (26%) = 68%, so "bank" means <strong>riverbank</strong>.</li><li>Q, K, V from the same sentence: <strong>self-attention</strong>.</li></ul>
+<p><strong>(b) Shapes and parameters</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>512 ÷ 8</td><td>64</td></tr><tr><td>one head's Q</td><td>tokens × d_k</td><td>10 × 64</td></tr><tr><td>concatenated</td><td>10 × (8 × 64)</td><td>10 × 512</td></tr><tr><td>each of \(W_Q,W_K,W_V,W^O\)</td><td>512 × 512</td><td>262,144</td></tr><tr><td>total</td><td>4 × 262,144</td><td><strong>1,048,576</strong></td></tr></tbody></table></div>
+<p><strong>(c) Cost grows with n²</strong></p>
+<div class="table-scroll"><table><thead><tr><th>n</th><th>Scores per head</th><th>Across 8 heads</th></tr></thead><tbody><tr><td>10</td><td>100</td><td>800</td></tr><tr><td>4,096</td><td>16,777,216</td><td>≈ 134 million</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Quadratic cost is why the context window is finite; long chats must be trimmed, summarised or retrieved.</p>
+<p><strong>Marking</strong></p>
+<ul><li>(a) weights 1, riverbank 0.5, self-attention with reason 0.5. (b) 0.5 each. (c) counts 0.5, link to context 0.5.</li></ul>
+</div>
 
 <h2 id="pp2">Sample paper · Q3 — prompt caching [6 marks, Ma'am's own answer]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A course assistant sends every request a static prefix of 12,000 tokens (system prompt, few-shot examples, the course handbook) followed by 800 dynamic tokens. It serves 30,000 requests a day at a steady rate. Prices per 1M input tokens: normal $2.00, cache write $2.50 (1.25×), cache read $0.20 (90% off). TTL is 5 minutes and traffic never pauses, so the prefix is written once every 5 minutes, 288 times a day. Ignore output tokens. <strong>(a)</strong> Daily input cost without caching. [1] <strong>(b)</strong> Daily input cost with caching and the percentage saving. [3] <strong>(c)</strong> A developer adds <code>Today: 2026-12-07 14:35:12 | Student: &lt;name&gt;</code> to the top of the system prompt. Explain what happens to cache hits, compute the daily cost if every request now writes a fresh cache entry, and say how to restructure the prompt. [2]</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">official</span></h4>
-<p><strong>(a)</strong> 30,000 × 12,800 = 384M tokens × $2.00/1M = <strong>$768.00</strong> per day.</p>
-<p><strong>(b)</strong></p>
-<div class="table-scroll"><table>
-<thead><tr><th>Component</th><th>Tokens per day</th><th>Rate per 1M</th><th>Cost per day</th></tr></thead>
-<tbody>
-<tr><td>Cache writes: 288 × 12,000</td><td>3.456M</td><td>$2.50</td><td>$8.64</td></tr>
-<tr><td>Cache reads: (30,000 − 288) × 12,000</td><td>356.544M</td><td>$0.20</td><td>$71.31</td></tr>
-<tr><td>Dynamic: 30,000 × 800</td><td>24M</td><td>$2.00</td><td>$48.00</td></tr>
-<tr><td><strong>Total</strong></td><td></td><td></td><td><strong>$127.95</strong></td></tr>
-</tbody></table></div>
-<p>Saving = 1 − 127.95/768 = <strong>83.3%</strong>. Most of what remains is the dynamic part and the reads, not the writes.</p>
-<p><strong>(c)</strong> Any byte that changes before the cache breakpoint is a <strong>cache miss</strong>. A timestamp and a student name at the top make every prefix unique, so the hit rate falls to about 0%. If every request writes: 30,000 × 12,000 × $2.50/1M = $900, plus $48 dynamic = <strong>$948 per day, about 23% more than not caching at all</strong> ($768). <strong>Fix:</strong> put the static content first as a fixed, versioned template; move the date, the student name and the question to the end, after the breakpoint.</p>
-<p><strong>Marking scheme:</strong> (a) 1 for the total. (b) 0.5 writes, 1 reads, 0.5 dynamic, 1 for total and saving. (c) 0.5 for the cache-miss reason, 1 for $948 and the comparison with no caching, 0.5 for the static-first fix.</p></div>
+<p><strong>(a) No caching</strong></p>
+<div class="eqbox">$$30{,}000\times12{,}800=384\text{M tokens}\times\$2/1\text{M}=\$768$$</div>
+<p><strong>(b) With caching</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Component</th><th>Tokens per day</th><th>Rate per 1M</th><th>Cost</th></tr></thead><tbody><tr><td>Cache writes 288 × 12,000</td><td>3.456M</td><td>$2.50</td><td>$8.64</td></tr><tr><td>Cache reads (30,000 − 288) × 12,000</td><td>356.544M</td><td>$0.20</td><td>$71.31</td></tr><tr><td>Dynamic 30,000 × 800</td><td>24M</td><td>$2.00</td><td>$48.00</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th><strong>Total</strong></th><th>|</th><th><strong>$127.95</strong></th></tr></thead><tbody></tbody></table></div>
+<p><strong>Answer:</strong> Saving = 1 − 127.95 ÷ 768 = <strong>83.3%</strong>.</p>
+<p><strong>(c) Timestamp and name at the top</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>1. Any changed byte before the breakpoint</td><td>cache miss</td><td>hit rate ≈ 0%</td></tr><tr><td>2. All writes</td><td>30,000 × 12,000 × $2.50/1M</td><td>$900</td></tr><tr><td>3. Plus dynamic</td><td>$900 + $48</td><td><strong>$948/day</strong></td></tr><tr><td>4. Compare</td><td>against $768</td><td>≈ 23% worse than no caching</td></tr></tbody></table></div>
+<ul><li><strong>Fix:</strong> static content first as a fixed template; date, name and question after the breakpoint.</li></ul>
+<p><strong>Where marks are lost</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Mistake</th><th>Correct</th></tr></thead><tbody><tr><td>12,000 as number of reads</td><td>reads = 29,712 requests</td></tr><tr><td>dynamic tokens at cache rate</td><td>always the normal price</td></tr><tr><td>writes at 1×</td><td>writes cost 1.25×</td></tr><tr><td>only saying "cache miss"</td><td>give $948 and "worse than no caching"</td></tr></tbody></table></div>
+</div>
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
 <ul>
   <li>Using 12,000 for the number of reads instead of <strong>30,000 − 288 = 29,712</strong> requests (the writes are not also reads).</li>
@@ -565,37 +563,68 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 11 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [3] Scores for the query "it" against (animal, street, tired) are 2, 1, 0 and d_k = 4. Find the attention weights and say what "it" most likely refers to.</summary>
-<div class="answer"><p>Scaled: 2/2, 1/2, 0/2 = 1.0, 0.5, 0. exp: 2.718, 1.649, 1.000; sum 5.367. Weights: <strong>0.506, 0.307, 0.186</strong> (they add to 1). "it" attends most to <strong>animal</strong> (about 51%): coreference. (Self-attention, since all tokens are in one sentence.)</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>animal</th><th>street</th><th>tired</th></tr></thead><tbody><tr><td>score ÷ √4</td><td>1.0</td><td>0.5</td><td>0</td></tr><tr><td>exp</td><td>2.718</td><td>1.649</td><td>1.000</td></tr><tr><td>weight (÷ 5.367)</td><td><strong>0.506</strong></td><td>0.307</td><td>0.186</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> "it" refers to <strong>animal</strong> (coreference, self-attention).</p>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] A model has d_model = 768, h = 12. Find d_k, the attention parameters per layer, and the scores per head for a 2,048-token input (and per layer).</summary>
-<div class="answer"><p>d_k = 768/12 = <strong>64</strong>. Parameters = 4 × 768² = 4 × 589,824 = <strong>2,359,296</strong>. Scores per head = 2,048² = <strong>4,194,304</strong>; per layer = 12 × 4,194,304 = <strong>50,331,648</strong> (about 50 million). Doubling the length to 4,096 would make this 4 times larger.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>768 ÷ 12</td><td>64</td></tr><tr><td>parameters</td><td>\(4\times768^2\)</td><td>2,359,296</td></tr><tr><td>scores per head</td><td>\(2048^2\)</td><td>4,194,304</td></tr><tr><td>per layer</td><td>× 12</td><td>50,331,648</td></tr></tbody></table></div>
+<ul><li>Doubling to 4,096 tokens makes it 4× larger.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P3 [3] Self- or cross-attention? (a) a decoder generating a French word while looking at the English sentence (b) a BERT encoder resolving "it" (c) a GPT decoder reading its own previous tokens.</summary>
-<div class="answer"><p>(a) <strong>Cross-attention</strong>: Q from the decoder, K and V from the encoder. (b) <strong>Self-attention</strong>, bidirectional. (c) <strong>Masked self-attention</strong>: Q, K and V from the same sequence with a causal mask so it cannot see the future.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Type</th><th>Q, K, V</th></tr></thead><tbody><tr><td>(a) French word looking at English</td><td>cross-attention</td><td>Q decoder; K, V encoder</td></tr><tr><td>(b) BERT resolving "it"</td><td>self-attention (bidirectional)</td><td>same sequence</td></tr><tr><td>(c) GPT reading its own tokens</td><td>masked self-attention</td><td>same sequence, causal mask</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] Choose encoder-only, decoder-only or encoder–decoder, and one model, for: (a) classifying support tickets by intent (b) a customer-service chatbot (c) English to Tamil translation (d) finding the entities in a contract.</summary>
-<div class="answer"><p>(a) <strong>Encoder-only</strong> (BERT/RoBERTa): understand and label, no generation. (b) <strong>Decoder-only</strong> (Llama 3, GPT-4o): autoregressive, instruction following, in-context learning, tool use. (c) <strong>Encoder–decoder</strong> (mT5, T5): cross-attention aligns source and target. (d) <strong>Encoder-only</strong>: token-level labels need bidirectional context (NER).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Task</th><th>Family</th><th>Model</th><th>Why</th></tr></thead><tbody><tr><td>(a) ticket intent</td><td>encoder-only</td><td>BERT / RoBERTa</td><td>understand and label</td></tr><tr><td>(b) chatbot</td><td>decoder-only</td><td>Llama 3 / GPT-4o</td><td>instructions, in-context learning, tools</td></tr><tr><td>(c) English → Tamil</td><td>encoder–decoder</td><td>mT5 / T5</td><td>cross-attention aligns source and target</td></tr><tr><td>(d) contract entities</td><td>encoder-only</td><td>BERT</td><td>token labels need both sides</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P5 [6] An FAQ bot sends 5,000 static tokens plus 500 dynamic tokens per request, 10,000 requests a day, input price $3 per 1M, write 1.25×, read 0.1×, TTL 5 minutes with steady traffic (288 writes a day). Find the daily cost with and without caching, the saving, and the cost if a timestamp is added at the top.</summary>
-<div class="answer"><p><strong>No cache:</strong> 10,000 × 5,500 = 55M tokens × $3 = <strong>$165.00</strong>. <strong>With cache:</strong> writes 288 × 5,000 = 1.44M × $3.75 = $5.40; reads (10,000 − 288) × 5,000 = 48.56M × $0.30 = $14.568; dynamic 10,000 × 500 = 5M × $3 = $15.00; total <strong>$34.97</strong> (about $34.968). Saving = 1 − 34.968/165 = <strong>78.8%</strong>. <strong>Timestamp at the top:</strong> every request writes: 10,000 × 5,000 = 50M × $3.75 = $187.50, plus $15 = <strong>$202.50</strong>, 22.7% worse than $165 with no caching. Fix: static first, timestamp last.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Component</th><th>Working</th><th>Cost per day</th></tr></thead><tbody><tr><td>No cache</td><td>10,000 × 5,500 = 55M × $3</td><td><strong>$165.00</strong></td></tr><tr><td>Writes</td><td>288 × 5,000 = 1.44M × $3.75</td><td>$5.40</td></tr><tr><td>Reads</td><td>9,712 × 5,000 = 48.56M × $0.30</td><td>$14.57</td></tr><tr><td>Dynamic</td><td>10,000 × 500 = 5M × $3</td><td>$15.00</td></tr><tr><td>With cache total</td><td>sum</td><td><strong>$34.97</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Saving = 1 − 34.97 ÷ 165 = <strong>78.8%</strong>.</p>
+<div class="table-scroll"><table><thead><tr><th>Timestamp at top</th><th>Working</th><th>Cost</th></tr></thead><tbody><tr><td>every request writes</td><td>50M × $3.75 + $15</td><td><strong>$202.50</strong> (22.7% worse than no cache)</td></tr></tbody></table></div>
+<ul><li>Fix: static first, timestamp last.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P6 [3] Token probabilities in order: A 0.45, B 0.25, C 0.15, D 0.08, E 0.05, F 0.02. Which tokens remain for top_p = 0.7, 0.85 and 0.95?</summary>
-<div class="answer"><p>Cumulative: 0.45, 0.70, 0.85, 0.93, 0.98, 1.00. <strong>p = 0.7</strong> → {A, B} (reaches 0.70 exactly). <strong>p = 0.85</strong> → {A, B, C}. <strong>p = 0.95</strong> → {A, B, C, D, E} (0.93 is below 0.95, so E is needed: 0.98). Rule: the smallest set whose cumulative is ≥ p.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td>p</td><td>0.45</td><td>0.25</td><td>0.15</td><td>0.08</td><td>0.05</td><td>0.02</td></tr><tr><td>cumulative</td><td>0.45</td><td>0.70</td><td>0.85</td><td>0.93</td><td>0.98</td><td>1.00</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>top_p</th><th>Kept</th></tr></thead><tbody><tr><td>0.70</td><td>A, B</td></tr><tr><td>0.85</td><td>A, B, C</td></tr><tr><td>0.95</td><td>A, B, C, D, E</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Rule: smallest set whose cumulative is ≥ p.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] Pick a prompting technique for: (a) classify tweets as positive/negative, 3 labelled examples available (b) a word problem about trains (c) planning a 5-day itinerary with constraints (d) a production prompt that has been tuned by hand for months.</summary>
-<div class="answer"><p>(a) <strong>Few-shot</strong>: the examples fix the format and labels, low cost. (b) <strong>CoT</strong> (or zero-shot CoT, "Let's think step by step"): multi-step reasoning. (c) <strong>ToT</strong>: explore several plans, evaluate, prune; high cost is acceptable for planning. (d) <strong>APE</strong>: let an LLM generate candidates and score them offline on a validation set.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Task</th><th>Technique</th><th>Why</th></tr></thead><tbody><tr><td>(a) tweets, 3 examples</td><td>few-shot</td><td>fixes format and labels cheaply</td></tr><tr><td>(b) train word problem</td><td>CoT / zero-shot CoT</td><td>multi-step reasoning</td></tr><tr><td>(c) 5-day itinerary</td><td>ToT</td><td>explore, evaluate, prune</td></tr><tr><td>(d) hand-tuned production prompt</td><td>APE</td><td>LLM proposes, score on validation set</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [4] A bot must return {"intent": one of refund|status|other, "order_id": string}. It replied {"intent":"refund?","order":1234}. List every schema violation and give the three layers that make this reliable.</summary>
-<div class="answer"><p>Violations: <strong>enum</strong> (intent "refund?" is not in the list), <strong>required field</strong> missing (<code>order_id</code> absent; <code>order</code> is not in the schema), <strong>type</strong> (a number was given where a string is required). Layers: <strong>guide</strong> (instructions plus a one-shot example), <strong>validate</strong> (check the schema, retry once with the error message, then escalate; failed calls cost tokens), <strong>constrain</strong> (grammar or schema-guided decoding so only legal tokens are possible).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Violation</th><th>Detail</th></tr></thead><tbody><tr><td>enum</td><td>intent "refund?" not allowed</td></tr><tr><td>required</td><td><code>order_id</code> missing (<code>order</code> not in schema)</td></tr><tr><td>type</td><td>number given, string expected</td></tr><tr><td>Reliability layer</td><td>How</td></tr><tr><td>Guide</td><td>instructions + one-shot example</td></tr><tr><td>Validate</td><td>check schema, retry once with error, then escalate</td></tr><tr><td>Constrain</td><td>schema-guided decoding: only legal tokens</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] Give temperature and top_p settings and a reason for: (a) a legal-clause extractor (b) a poetry assistant (c) a translation tool (d) an idea generator.</summary>
-<div class="answer"><p>Use the slide's logic, tune one knob and hold the other. (a) <strong>Low temperature</strong> (≈0 to 0.2): deterministic, repeatable. (b) <strong>High temperature</strong> (≈0.8) or high top_p: diverse and creative; a lower top_p keeps it coherent. (c) <strong>Low temperature, high top_p</strong>: probable tokens, wide vocabulary pool. (d) <strong>High temperature and high top_p</strong>: surprising ideas.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Use</th><th>Temperature</th><th>top_p</th><th>Reason</th></tr></thead><tbody><tr><td>(a) clause extractor</td><td>low 0–0.2</td><td>hold</td><td>repeatable</td></tr><tr><td>(b) poetry</td><td>high ≈ 0.8</td><td>or high, not both extreme</td><td>creative but coherent</td></tr><tr><td>(c) translation</td><td>low</td><td>high</td><td>probable tokens, wide vocabulary</td></tr><tr><td>(d) idea generator</td><td>high</td><td>high</td><td>surprising ideas</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] A chat session has a system prompt of 500 tokens and each turn averages 300 tokens. The budget for the prompt is 4,000 tokens. How many turns fit in a sliding window? Why must the history be resent at all, and name two other strategies.</summary>
-<div class="answer"><p>(4,000 − 500)/300 = 11.67 → <strong>11 whole turns</strong>. The model is <strong>stateless</strong>, so the application resends the history with every call. Other strategies: <strong>summarise older turns</strong>, <strong>retrieve relevant past turns</strong>, and <strong>keep key facts as structured state</strong>.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{turns}=\left\lfloor\frac{4000-500}{300}\right\rfloor=\lfloor11.67\rfloor=11$$</div>
+<ul><li>The model is <strong>stateless</strong>, so history is resent on every call.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Other strategies</th></tr></thead><tbody><tr><td>summarise older turns</td></tr><tr><td>retrieve relevant past turns</td></tr><tr><td>keep key facts as structured state</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P11 [4] Which conversation pattern, and what would the bot say? (a) "Cancel my order" (two open orders) (b) "Delete my account" (c) "Who will win the World Cup?" to a bank bot (d) the bot found no evidence for a policy answer.</summary>
-<div class="answer"><p>(a) <strong>Clarification</strong>: "Which order, #123 or #456?" (b) <strong>Confirmation</strong>: "This cannot be undone. Delete your account?" (c) <strong>Graceful fallback</strong>: "I can't help with that, but I can check your balance or card." (d) <strong>Uncertainty-aware</strong>: "I couldn't find this in the policy document; please confirm with the branch."</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Pattern</th><th>Bot says</th></tr></thead><tbody><tr><td>(a) two open orders</td><td>clarification</td><td>"Which order, #123 or #456?"</td></tr><tr><td>(b) delete account</td><td>confirmation</td><td>"This cannot be undone. Delete your account?"</td></tr><tr><td>(c) World Cup to a bank bot</td><td>graceful fallback</td><td>"I can't help with that, but I can check your balance."</td></tr><tr><td>(d) no evidence</td><td>uncertainty-aware</td><td>"Not found in the policy document; please confirm with the branch."</td></tr></tbody></table></div>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

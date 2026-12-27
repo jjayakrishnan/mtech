@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -381,7 +382,7 @@ Maternity leave?, -</textarea></label>
 <tr><td><strong>Left for retrieved chunks</strong></td><td><strong>5,142</strong></td></tr>
 <tr><td>Average chunk size 512 → chunks that fit</td><td><strong>⌊5,142/512⌋ = 10</strong></td></tr>
 </tbody></table></div>
-<p><strong>Try the 4K window:</strong> 4,096 − 650 − 1,400 − 1,000 = 1,046 → <strong>2 chunks</strong>; history now outweighs the evidence. <strong>Reserve the answer first</strong> (if the prompt fills the window the reply is cut off), and set a truncation or summary policy for history because it grows every turn.</p></div>
+<ul><li><strong>Try the 4K window:</strong> 4,096 − 650 − 1,400 − 1,000 = 1,046 → <strong>2 chunks</strong>; history now outweighs the evidence.</li><li><strong>Reserve the answer first</strong> (if the prompt fills the window the reply is cut off), and set a truncation or summary policy for history because it grows every turn.</li></ul></div>
 <div class="lab" id="lab-tok">
   <span class="k">Lab · token budget</span>
   <label>Context window <input type="number" id="tb-w" value="8192" style="width:6rem"></label>
@@ -475,37 +476,28 @@ Maternity leave?, -</textarea></label>
 <div class="card"><h4><span class="k">Question (EC-3, the RAG style; post mid-sem)</span></h4>
 <p>A legal firm's RAG system searches thousands of contracts, acts and judgments. Documents were split into fixed-size chunks of 1,000 tokens; users found chunks with incomplete clauses or mixed sections. The team considers <strong>recursive chunking</strong> (split by headings and paragraphs first, smaller separators only when necessary). (1) One limitation of fixed-size chunking here [1]. (2) How recursive chunking differs [1]. (3) Why it suits legal documents [1]. (4) Recommend the best strategy and justify [1].</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<ol>
-  <li><strong>Limitation:</strong> it cuts at an arbitrary token count regardless of meaning, so a clause can be split in half or two unrelated sections end up in one chunk; the embedding of such a chunk is blurry and retrieval returns incomplete or mixed evidence.</li>
-  <li><strong>Difference:</strong> fixed-size splits purely by count. Recursive chunking splits hierarchically along the document's own structure (headings → paragraphs → sentences → words), and falls back to a finer separator only when a piece is still above the size limit.</li>
-  <li><strong>Why it suits legal text:</strong> contracts and judgments are organised in sections, numbered clauses and paragraphs; recursive chunking keeps each clause and section intact, so each chunk is self-contained and can be cited accurately.</li>
-  <li><strong>Recommendation:</strong> recursive chunking with a moderate size (about 512–1,024 tokens), a 10–20% overlap, and heading/clause metadata (act, section, date) on each chunk; semantic chunking is an option for long mixed-topic judgments but costs more compute. Validate with hit rate@k on real queries.</li>
-</ol></div>
+<div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>(1) Limitation of fixed-size</td><td>cuts by count: clause split or sections mixed; blurry embedding</td></tr><tr><td>(2) Recursive chunking</td><td>splits headings → paragraphs → sentences → words; finer only if still too big</td></tr><tr><td>(3) Why suits legal</td><td>sections and numbered clauses stay intact and citable</td></tr><tr><td>(4) Recommendation</td><td>recursive, 512–1,024 tokens, 10–20% overlap, act/section/date metadata; check hit rate@k</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp2">EC-3 Set 2 · Q2B — RAPTOR [4 marks] <span class="pill">my answer</span></h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A RAG chatbot searches thousands of reports; questions needing information from multiple documents get answers from individual chunks and miss the overall context. The team plans to use <strong>RAPTOR</strong>. (1) The problem of the current system [1]. (2) How RAPTOR solves it [1]. (3) Why are hierarchical summaries useful [1]. (4) Recommend it? One reason [1].</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (the deck only names RAPTOR; the mechanism is from the original paper)</span></h4>
-<ol>
-  <li>Flat chunk retrieval returns isolated passages, so questions that need <strong>synthesis across many chunks or documents</strong> (themes, comparisons) lose the big picture.</li>
-  <li>RAPTOR <strong>embeds and clusters the chunks, summarises each cluster with an LLM, then repeats on the summaries</strong>, building a tree from leaf chunks up to a root summary. At query time it can retrieve from any level.</li>
-  <li>Higher-level summaries capture <strong>broad context and cross-document themes</strong>, while leaves keep the detail, so both overview and specific questions can be answered.</li>
-  <li><strong>Yes</strong>, for this multi-document use: it supplies the missing global context. Trade-off to mention: extra indexing cost (LLM summarisation) and the need to refresh the tree when documents change.</li>
-</ol></div>
+<div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>(1) Problem</td><td>flat retrieval returns isolated chunks; no cross-document synthesis</td></tr><tr><td>(2) RAPTOR</td><td>embed, cluster, summarise with LLM, repeat: tree up to a root</td></tr><tr><td>(3) Why summaries</td><td>higher levels give themes, leaves keep detail</td></tr><tr><td>(4) Recommend?</td><td>yes; trade-off: indexing cost and tree refresh</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp3">EC-3 · Q3 — vectorless RAG and multimodal RAG (numerical parts) <span class="pill">my answer</span></h2>
 <div class="card"><h4><span class="k">Questions</span></h4>
 <p><strong>Set 2 Q3A [2]:</strong> a legal-tech vector RAG uses 24,000 tokens per query; vectorless RAG uses 6,000. Compute the token reduction % and explain why vectorless RAG suits long legal documents. <strong>Set 1 Q3A(i) [3]:</strong> a hospital has 200,000 documents (50% scanned prescriptions, 30% images/charts, 20% plain text). OCR-based retrieval answers 620 of 1,000 queries correctly; Multimodal RAG answers 810. Explain why multimodal RAG suits it and compute accuracy before, after and the improvement in percentage points. <strong>Set 1 Q3A(ii) [2]:</strong> LLM ₹2.50 vs SLM ₹0.70 per interaction, 20,000 interactions per day: daily saving.</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<ul>
-  <li><strong>Vectorless:</strong> reduction = (24,000 − 6,000)/24,000 = 18,000/24,000 = <strong>75%</strong>. Long contracts have a table-of-contents/section structure; an LLM can navigate the tree (PageIndex style) and read only the relevant clause, with no chunk-boundary errors, no embedding drift on legal jargon, and an auditable path (section 7.2 → clause 7.2.3), so far fewer tokens reach the LLM.</li>
-  <li><strong>Multimodal:</strong> 80% of the corpus (prescriptions 50% + images/charts 30%) is not clean text; OCR loses handwriting, layout, tables and image content. Multimodal RAG embeds the page/image itself (ColPali style) so such evidence is retrievable. Accuracy before = 620/1,000 = <strong>62%</strong>; after = 810/1,000 = <strong>81%</strong>; improvement = 81 − 62 = <strong>19 percentage points</strong> (about 30.6% relative).</li>
-  <li><strong>SLM saving:</strong> LLM = 2.50 × 20,000 = ₹50,000; SLM = 0.70 × 20,000 = ₹14,000; saving = <strong>₹36,000 per day</strong> (72%). Suitable if accuracy on the hospital's queries is validated (a tablet assistant needs low latency and privacy; route hard cases to the LLM).</li>
-</ul></div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>Vectorless token reduction</td><td>(24,000 − 6,000) ÷ 24,000</td><td><strong>75%</strong></td></tr><tr><td>Accuracy before (OCR)</td><td>620 ÷ 1,000</td><td>62%</td></tr><tr><td>Accuracy after (multimodal)</td><td>810 ÷ 1,000</td><td>81%</td></tr><tr><td>Improvement</td><td>81 − 62</td><td><strong>19 points</strong> (30.6% relative)</td></tr><tr><td>LLM daily cost</td><td>₹2.50 × 20,000</td><td>₹50,000</td></tr><tr><td>SLM daily cost</td><td>₹0.70 × 20,000</td><td>₹14,000</td></tr><tr><td>Saving</td><td>difference</td><td><strong>₹36,000/day</strong> (72%)</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Why</th><th>Point</th></tr></thead><tbody><tr><td>Vectorless for long legal docs</td><td>navigate the table of contents, read one clause; no chunk errors; auditable path</td></tr><tr><td>Multimodal for the hospital</td><td>80% is scans and images; OCR loses handwriting, layout, tables</td></tr><tr><td>SLM</td><td>validate accuracy; route hard cases to the LLM</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp4">The Retrieval and Generation cells of the Q1 7-stage answer</h2>
 <div class="card green"><h4><span class="k">How to write them (links to <a href="zg521-m1-foundations.html#lifecycle">Module 1</a>)</span></h4>
-<p><strong>Retrieval:</strong> hybrid search (BM25 for exact codes/IDs, dense for paraphrases) over the policy/knowledge base, fused with RRF, then rerank to the top 3–5; filter by metadata (version/date, access rights); name the index (HNSW or IVF). <strong>Generation:</strong> a grounded prompt (answer only from the context, cite chunk ids, refusal text if absent), best chunk first, within the token budget; verify citations; if evidence is weak, rewrite the query and retry within a loop cap, else say "insufficient evidence". Add one safety line (do not retrieve documents the user is not allowed to see).</p></div>
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>What to write</th></tr></thead><tbody><tr><td>Retrieval</td><td>hybrid BM25 + dense, RRF, rerank to top 3–5; metadata and access filters; HNSW or IVF</td></tr><tr><td>Generation</td><td>answer only from context, cite chunk ids, refusal text; best chunk first; verify citations</td></tr><tr><td>Weak evidence</td><td>rewrite and retry within a loop cap, else "insufficient evidence"</td></tr><tr><td>Safety</td><td>never retrieve documents the user may not see</td></tr><tr><td>Where marks are lost</td><td>Correct</td></tr><tr><td>chunk count ignoring overlap or "+1"</td><td>use stride; round up</td></tr><tr><td>stale cited chunk called LLM error</td><td>it is a retrieval bug</td></tr><tr><td>"RAG trains the model"</td><td>changes input, not weights</td></tr><tr><td>different embedding models</td><td>must be identical</td></tr><tr><td>"more chunks is better"</td><td>cost, lost in the middle</td></tr><tr><td>agentic everything</td><td>only when needed; cap steps</td></tr></tbody></table></div>
+</div>
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
 <ul>
   <li><strong>Chunk-count slips:</strong> using N/chunk size and ignoring overlap; forgetting the "+1"; not rounding up the last partial chunk; using overlap as the stride.</li>
@@ -519,46 +511,88 @@ Maternity leave?, -</textarea></label>
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 14 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [3] A 25,000-token manual, chunk size 400, overlap 20%. Overlap, stride, number of chunks.</summary>
-<div class="answer"><p>Overlap = 400 × 0.20 = <strong>80</strong>; stride = 400 − 80 = <strong>320</strong>. Chunks = ⌈(25,000 − 400)/320⌉ + 1 = ⌈24,600/320⌉ + 1 = ⌈76.875⌉ + 1 = 77 + 1 = <strong>78 chunks</strong>.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{chunks}=\left\lceil\frac{N-C}{C-O}\right\rceil+1$$</div>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>overlap</td><td>400 × 0.20</td><td>80</td></tr><tr><td>stride</td><td>400 − 80</td><td>320</td></tr><tr><td>chunks</td><td>⌈24,600 ÷ 320⌉ + 1 = 77 + 1</td><td><strong>78</strong></td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [3] Same manual with no overlap: chunk count? What does overlap cost?</summary>
-<div class="answer"><p>Stride = chunk size = 400, so chunks = ⌈(25,000 − 400)/400⌉ + 1 = ⌈61.5⌉ + 1 = 62 + 1 = <strong>63</strong> (the last one is partial; same as ⌈25,000/400⌉). Overlap raised it to 78: <strong>+15 chunks (+24%)</strong> more vectors to store and search, in return for boundary facts staying whole.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Stride</th><th>Working</th><th>Chunks</th></tr></thead><tbody><tr><td>no overlap</td><td>400</td><td>⌈24,600 ÷ 400⌉ + 1</td><td><strong>63</strong></td></tr><tr><td>20% overlap</td><td>320</td><td>from P1</td><td>78</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Overlap costs +15 chunks (+24%) but keeps boundary facts whole.</p>
+</div></details>
 
 <details class="collapsible"><summary>P3 [3] Top-k = 6 with 512-token chunks versus top-k = 3 with 256-token chunks. Retrieved tokens and the difference?</summary>
-<div class="answer"><p>6 × 512 = <strong>3,072</strong>; 3 × 256 = <strong>768</strong>. The first is 4× bigger: a larger bill, a longer wait before the first output token, more risk of lost-in-the-middle. The second is cheaper and more precise but may lack context.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Setting</th><th>Tokens</th><th>Effect</th></tr></thead><tbody><tr><td>top-6 × 512</td><td>3,072</td><td>4× bigger bill, slower, lost-in-the-middle risk</td></tr><tr><td>top-3 × 256</td><td>768</td><td>cheaper, precise, may lack context</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] 16K window; instructions 800; history 2,200; answer headroom 1,500; chunks of 512. How many chunks fit? What if history grows to 6,000?</summary>
-<div class="answer"><p>16,384 − 800 − 2,200 − 1,500 = <strong>11,884</strong> → ⌊11,884/512⌋ = <strong>23 chunks</strong>. With 6,000 history: 16,384 − 800 − 6,000 − 1,500 = 8,084 → ⌊8,084/512⌋ = <strong>15 chunks</strong>. Action: summarise or truncate history; retrieve fewer, better chunks (23 chunks would hit lost-in-the-middle anyway).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>History</th><th>Room</th><th>Chunks of 512</th></tr></thead><tbody><tr><td>2,200</td><td>16,384 − 800 − 2,200 − 1,500 = 11,884</td><td><strong>23</strong></td></tr><tr><td>6,000</td><td>8,084</td><td><strong>15</strong></td></tr></tbody></table></div>
+<ul><li>Summarise or truncate history; retrieve fewer, better chunks.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P5 [4] Five test queries; the correct chunk is at rank 1, 3, 2, not retrieved, 6. Compute hit rate@1, @3, @5.</summary>
-<div class="answer"><p>@1: only the rank-1 query → <strong>1/5 = 20%</strong>. @3: ranks 1, 3, 2 → <strong>3/5 = 60%</strong>. @5: ranks 1, 3, 2 (rank 6 is outside) → <strong>3/5 = 60%</strong>. The rank-6 and not-retrieved queries need better retrieval (hybrid, larger k then rerank), not a better prompt.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Metric</th><th>Ranks counted (1, 3, 2, none, 6)</th><th>Result</th></tr></thead><tbody><tr><td>hit rate@1</td><td>1</td><td>20%</td></tr><tr><td>hit rate@3</td><td>1, 3, 2</td><td>60%</td></tr><tr><td>hit rate@5</td><td>1, 3, 2 (6 is outside)</td><td>60%</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Fix retrieval (hybrid, larger k then rerank), not the prompt.</p>
+</div></details>
 
 <details class="collapsible"><summary>P6 [5] An HR bot answers "10 days carry-forward" for a 2023 employee but the 2025 policy says 15. The cited chunk is the 2023 one. Diagnose and fix.</summary>
-<div class="answer"><p>Answer is <strong>wrong but supported</strong> by its (stale) chunk → <strong>retrieval bug</strong>: an outdated version outranks the current one. Fixes: store <strong>version/effective-date metadata</strong> and filter or boost the latest (or the version matching the employee's date); remove or archive superseded chunks at indexing; add the date to the prompt and a conflict rule ("prefer the newest chunk"); measure with hit rate@k on version-sensitive test queries.</p></div></details>
+<div class="answer">
+<p><strong>Answer:</strong> Wrong but supported by a stale chunk: <strong>retrieval bug</strong>.</p>
+<div class="table-scroll"><table><thead><tr><th>Fix</th></tr></thead><tbody><tr><td>version and effective-date metadata; filter or boost latest or matching</td></tr><tr><td>archive superseded chunks at indexing</td></tr><tr><td>add date to prompt and "prefer newest" rule</td></tr><tr><td>hit rate@k on version-sensitive queries</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] The right chunk is in the prompt (rank 8 of 10, mid-prompt) but the bot answers from memory. Diagnose and give three fixes.</summary>
-<div class="answer"><p><strong>Prompt bug</strong> (context ignored; plausibly lost in the middle). Fixes: (1) add grounding rules ("answer only from the context; cite chunk ids; if absent say Not in the provided policy"); (2) put the best chunk <strong>first</strong>, question last, and send fewer chunks (rerank to 3–5); (3) trim or summarise long history; optionally add citation verification to reject unsupported answers.</p></div></details>
+<div class="answer">
+<p><strong>Answer:</strong> <strong>Prompt bug</strong>: context ignored, probably lost in the middle.</p>
+<div class="table-scroll"><table><thead><tr><th>Fix</th><th>Detail</th></tr></thead><tbody><tr><td>Grounding rules</td><td>answer only from context, cite ids, "Not in the provided policy"</td></tr><tr><td>Order and number</td><td>best chunk first, question last, rerank to 3–5</td></tr><tr><td>History</td><td>trim or summarise; verify citations</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [5] Choose RAG, fine-tuning or both: (a) a tax-rules assistant updated every quarter with citations; (b) a bot that must answer in a brand's playful tone; (c) a support bot for private manuals that also needs a consistent style.</summary>
-<div class="answer"><p>(a) <strong>RAG</strong>: frequently changing knowledge, citations needed. (b) <strong>Fine-tuning</strong> (or a system prompt): the need is style/behaviour, not knowledge. (c) <strong>Both</strong>: RAG supplies private, current knowledge with access control; fine-tuning shapes the behaviour. "RAG decides what the model knows; fine-tuning decides how it behaves."</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Choice</th><th>Why</th></tr></thead><tbody><tr><td>(a) quarterly tax rules with citations</td><td>RAG</td><td>changing knowledge</td></tr><tr><td>(b) playful brand tone</td><td>fine-tuning or system prompt</td><td>behaviour</td></tr><tr><td>(c) private manuals + style</td><td>both</td><td>knowledge and behaviour</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> RAG decides what the model knows; fine-tuning decides how it behaves.</p>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] Why must the online query embedding use the same model (and dimension) as the offline chunk embeddings?</summary>
-<div class="answer"><p>Embedding models define their own coordinate systems; vectors from different models are not comparable, and a different dimension cannot even be compared (e.g. 384-d query vs 768-d index). Similarity scores would be meaningless, so retrieval would return wrong chunks. If you change the embedding model, <strong>re-embed and rebuild the whole index</strong>.</p></div></details>
+<div class="answer">
+<ul><li>Each model has its own vector space; vectors are not comparable.</li><li>Dimensions may not even match (384 vs 768).</li></ul>
+<p><strong>Answer:</strong> Changing the model means re-embed and rebuild the index.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] "What currency is used in Billy Giles' birthplace?" Why does single-step RAG fail and what fixes it?</summary>
-<div class="answer"><p>It is a <strong>multi-hop</strong> question: the first hop finds Billy Giles' birthplace; only then can you search that place's currency. One search with the whole question retrieves neither reliably. Fix: <strong>multi-step/agentic retrieval</strong> (the answer of hop 1 feeds hop 2), chosen by <strong>Adaptive-RAG routing</strong> (class C: multi-step). Cap the loop (e.g. 3 rounds).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Hop</th><th>Search</th></tr></thead><tbody><tr><td>1</td><td>Billy Giles' birthplace</td></tr><tr><td>2</td><td>currency of that place (uses hop 1)</td></tr></tbody></table></div>
+<ul><li>Single search fails: <strong>multi-hop</strong>.</li><li>Fix: multi-step / agentic retrieval, chosen by Adaptive-RAG (class C); cap at about 3 rounds.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P11 [5] Compare Self-RAG and CRAG: when does each act, and what does each output?</summary>
-<div class="answer"><p><strong>CRAG</strong> acts <em>before generation</em>: an external retrieval evaluator grades each document (Correct → refine; Incorrect → discard, rewrite, web search; Ambiguous → both), so it fixes <em>bad evidence</em>. <strong>Self-RAG</strong> acts <em>during generation</em>: the model emits reflection tokens ([Retrieve], [IsREL], [IsSUP], [IsUSE]) to decide when to retrieve and to critique each segment for relevance, support and usefulness, so it fixes <em>unsupported claims</em>. Self-RAG is one model trained with a critic's labels; CRAG adds a small evaluator.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>CRAG</th><th>Self-RAG</th></tr></thead><tbody><tr><td>Acts</td><td>before generation</td><td>during generation</td></tr><tr><td>Mechanism</td><td>external evaluator grades documents</td><td>reflection tokens [Retrieve], [IsREL], [IsSUP], [IsUSE]</td></tr><tr><td>Output</td><td>Correct: refine; Incorrect: rewrite, web search; Ambiguous: both</td><td>critiques each segment</td></tr><tr><td>Fixes</td><td>bad evidence</td><td>unsupported claims</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P12 [4] An agentic RAG notebook allows max_iterations = 3, top_k = 4, and each iteration makes 3 LLM calls (rewrite, answer, judge). Maximum LLM calls for one question? What does a classical pipeline use?</summary>
-<div class="answer"><p>Worst case 3 × 3 = <strong>9 LLM calls</strong> (the first iteration does not need a rewrite, so 8 in practice). Classical RAG uses <strong>1</strong> generation call. Agentic RAG buys accuracy on hard questions with up to ~9× the calls, cost and latency: hence "agentic only when needed" and a loop cap.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Pipeline</th><th>Working</th><th>LLM calls</th></tr></thead><tbody><tr><td>Agentic</td><td>3 iterations × 3 calls</td><td><strong>9</strong> max (8 in practice)</td></tr><tr><td>Classical RAG</td><td>one generation</td><td>1</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Up to ~9× cost and latency: agentic only when needed, cap the loop.</p>
+</div></details>
 
 <details class="collapsible"><summary>P13 [4] Give two reasons to rerank after hybrid retrieval and two reasons not to rerank the whole index.</summary>
-<div class="answer"><p><strong>Why rerank:</strong> (1) fused scores of the top candidates are nearly equal, so the order is unreliable; (2) a cross-encoder reads query and chunk together, so it judges relevance more precisely and puts the best chunk first (also helps lost-in-the-middle). <strong>Why not the whole index:</strong> (1) it must run once per query–chunk pair at query time with nothing precomputed; (2) latency and cost would explode for millions of chunks. So retrieve wide (top 50) then rerank narrow (top 3–5).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Why rerank</th><th>Why not the whole index</th></tr></thead><tbody><tr><td>fused scores nearly equal</td><td>one run per pair, nothing precomputed</td></tr><tr><td>reads query and chunk together; best first</td><td>latency and cost explode</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Retrieve wide (top 50), rerank narrow (top 3–5).</p>
+</div></details>
 
 <details class="collapsible"><summary>P14 [6] Design a RAG pipeline for a bank's policy assistant: offline and online steps, with the main parameters.</summary>
-<div class="answer"><p><strong>Offline:</strong> ingest policy PDFs/wikis; parse and clean; <strong>recursive chunking</strong> at ~512 tokens with 15% overlap (stride 435) and heading/version/date/access-level metadata; embed with one embedding model; build an HNSW index plus a BM25 index. <strong>Online:</strong> embed the query (same model); <strong>hybrid retrieve</strong> top 50 (dense + BM25) fused with RRF (k = 60); apply permission and version filters; <strong>cross-encoder rerank</strong> to top 5; build a <strong>grounded prompt</strong> (rules, chunks with ids first, question last) within the token budget (window − instructions − history − answer headroom); generate with citations; <strong>verify</strong> that cited chunks contain the claims; refuse with a fixed text if unsupported. <strong>Govern:</strong> hit rate@k and faithfulness tests, index refresh, no PII in logs.</p></div></details>
+<div class="answer">
+<p><strong>Offline</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Setting</th></tr></thead><tbody><tr><td>parse, clean, recursive chunking</td><td>~512 tokens, 15% overlap (stride 435), heading/version/date/access metadata</td></tr><tr><td>embed and index</td><td>one embedding model; HNSW + BM25</td></tr></tbody></table></div>
+<p><strong>Online</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Setting</th></tr></thead><tbody><tr><td>embed query (same model), hybrid retrieve</td><td>top 50, RRF k = 60</td></tr><tr><td>filter and rerank</td><td>permissions, versions; cross-encoder to top 5</td></tr><tr><td>grounded prompt</td><td>rules, chunks with ids first, question last; within budget</td></tr><tr><td>generate and verify</td><td>citations checked; fixed refusal text</td></tr><tr><td>govern</td><td>hit rate@k, faithfulness, refresh, no PII in logs</td></tr></tbody></table></div>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

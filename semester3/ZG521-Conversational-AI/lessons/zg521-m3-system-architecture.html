@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -270,7 +271,7 @@
   <li><strong>Runtime metadata:</strong> one trace per turn, one span per step (load_state, retrieve_docs, llm.chat, tool, save_state); attributes follow the OpenTelemetry GenAI conventions (trace_id, model, prompt_version, input/output tokens, latency_ms).</li>
 </ul>
 <div class="card green"><h4><span class="k">Worked example (slide 18): the four records after turn 3</span></h4>
-<p>Conversation: U1 "I missed my mid-sem." A1 "Would you like a makeup exam?" U2 "Yes, for AIMLCZG521." A2 "Which exam, mid-sem or comprehensive?" U3 "The mid-sem one." Then: <strong>history</strong> = 6 messages (3 user + 3 assistant), cache TTL renewed (30 min), copied to the DB transcript; <strong>task state</strong> = intent register_makeup_exam, slots course AIMLCZG521 and exam mid-sem, step collect_reason; <strong>profile</strong> = en-IN, M.Tech WILP, consent store_history true (unchanged); <strong>metadata</strong> = trace t-5c9a, prompt v12, 1,240 in / 58 out tokens, 820 ms, no personal data in logs. If the server restarts now, any server can reload these four records and ask for the reason.</p></div>
+<ul><li>Conversation: U1 "I missed my mid-sem." A1 "Would you like a makeup exam?" U2 "Yes, for AIMLCZG521." A2 "Which exam, mid-sem or comprehensive?" U3 "The mid-sem one." Then: <strong>history</strong> = 6 messages (3 user + 3 assistant), cache TTL renewed (30 min), copied to the DB transcript;</li><li><strong>task state</strong> = intent register_makeup_exam, slots course AIMLCZG521 and exam mid-sem, step collect_reason;</li><li><strong>profile</strong> = en-IN, M.Tech WILP, consent store_history true (unchanged);</li><li><strong>metadata</strong> = trace t-5c9a, prompt v12, 1,240 in / 58 out tokens, 820 ms, no personal data in logs.</li><li>If the server restarts now, any server can reload these four records and ask for the reason.</li></ul></div>
 
 <!-- ============ 2 ============ -->
 <h2 id="loop">2 · The per-turn state loop and the token budget (slides 13, 19–21)</h2>
@@ -460,7 +461,7 @@ State and memory    : session cache, database, vector store
 $$ M_{KV} = 2 \times L \times H \times d_{head} \times n \times B \times \text{bytes} $$
 <p>\( L \) = layers, \( H \) = KV heads, \( d_{head} \) = dimension per head, \( n \) = sequence length, \( B \) = batch size, bytes = per element (BF16 = 2). <strong>The "2" is one for the key and one for the value.</strong> <em>She said this formula will be given to you in the exam; you need to substitute and compute.</em></p>
 <div class="card green"><h4><span class="k">Worked example (slide 39): Llama 2 7B, 2K context, batch 1, BF16</span></h4>
-<p>L = 32, H = 32, \( d_{head} \) = 128, n = 2,048, B = 1, 2 bytes: \( 2\times32\times32\times128\times2048\times1\times2 = 1{,}073{,}741{,}824 \) bytes ≈ <strong>1.07 GB</strong> (1 GiB), against ~13.5 GB of weights. <strong>Scaling warning:</strong> at 128K context with batch 8 the cache is ≈ <strong>550 GB, about 40× the weights</strong>; <strong>GQA</strong> with 8 KV heads (Llama 3.1 8B) cuts it 4× to ≈ 137 GB.</p></div>
+<ul><li>L = 32, H = 32, \( d_{head} \) = 128, n = 2,048, B = 1, 2 bytes: \( 2\times32\times32\times128\times2048\times1\times2 = 1{,}073{,}741{,}824 \) bytes ≈ <strong>1.07 GB</strong> (1 GiB), against ~13.5 GB of weights.</li><li><strong>Scaling warning:</strong> at 128K context with batch 8 the cache is ≈ <strong>550 GB, about 40× the weights</strong>;</li><li><strong>GQA</strong> with 8 KV heads (Llama 3.1 8B) cuts it 4× to ≈ 137 GB.</li></ul></div>
 <h3>GPU memory estimation (slide 40)</h3>
 $$ M_{total} = M_{weights} + M_{KV} + M_{activation} $$
 <ul>
@@ -535,36 +536,32 @@ $$ M_{total} = M_{weights} + M_{KV} + M_{activation} $$
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A team wants to fine-tune a 70B-parameter model for a medical diagnosis assistant but has only one 48 GB GPU. A colleague says full FP32 fine-tuning needs about 1,120 GB (weights, gradients and optimiser states). You propose QLoRA with NF4 (0.5 byte per parameter); LoRA adapters need about 1 GB. <strong>(a)</strong> Memory to store the 70B weights in NF4. [2] <strong>(b)</strong> Total memory for QLoRA including adapters. [1] <strong>(c)</strong> Can it be fine-tuned on one 48 GB GPU? [1] <strong>(d)</strong> The memory reduction factor versus full FP32 fine-tuning. [2]</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<p><strong>(a)</strong> Memory = parameters × bytes per parameter = 70 × 10⁹ × 0.5 bytes = 35 × 10⁹ bytes = <strong>35 GB</strong>.</p>
-<p><strong>(b)</strong> 35 GB + 1 GB (adapters) = <strong>36 GB</strong>.</p>
-<p><strong>(c)</strong> 36 GB ≤ 48 GB, so <strong>yes, it fits</strong>, with about <strong>12 GB spare</strong> for activations, the small optimiser state for the adapters, and the KV/working buffers (so batch size and sequence length must be kept modest).</p>
-<p><strong>(d)</strong> Reduction factor = 1,120 / 36 ≈ <strong>31.1× smaller</strong> (about a 96.8% saving). Why QLoRA is so small: the 70B weights are stored in 4 bits (not 32), and only the tiny adapters are trained, so gradients and optimiser states exist only for them. Full FP32 fine-tuning needs 16 bytes per parameter (4 weights + 4 gradients + 8 Adam states) = 1,120 GB.</p>
-<p><strong>Expected marking:</strong> (a) 1 for the formula/bytes, 1 for 35 GB; (b) 1; (c) 1 for comparing with 48 GB and concluding "fits"; (d) 1 for the ratio set-up, 1 for ≈ 31×.</p></div>
+<div class="eqbox">$$\text{memory}=\text{parameters}\times\text{bytes per parameter}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) 70B in NF4</td><td>\(70\times10^9\times0.5\)</td><td><strong>35 GB</strong></td></tr><tr><td>(b) with adapters</td><td>35 + 1</td><td><strong>36 GB</strong></td></tr><tr><td>(c) on 48 GB</td><td>36 ≤ 48</td><td><strong>fits</strong>, 12 GB spare (keep batch and length modest)</td></tr><tr><td>(d) reduction</td><td>1,120 ÷ 36</td><td><strong>≈ 31.1×</strong> (96.8% saving)</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Full FP32 per parameter</th><th>weights</th><th>gradients</th><th>Adam states</th><th>total</th></tr></thead><tbody><tr><td>Bytes</td><td>4</td><td>4</td><td>8</td><td>16 (= 1,120 GB)</td></tr></tbody></table></div>
+<ul><li>QLoRA is small: base in 4 bits; only adapters have gradients and optimiser states.</li></ul>
+<p><strong>Answer:</strong> Marks: (a) bytes 1, 35 GB 1; (b) 1; (c) 1; (d) set-up 1, answer 1.</p>
+</div>
 
 <h2 id="pp2">EC-2 Set 2 · Q3 — routing a legal assistant [6 marks] <span class="pill">my answer</span></h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A startup's legal-document assistant gets three kinds of request daily: 80% simple intent detection ("Is this a contract?"), 15% moderate clause summarisation, 5% complex multi-step legal reasoning. All go to GPT-4o at $5/1M tokens: unaffordable. Redesign the routing: assign <strong>SLM, MoE or Dense</strong> to each tier, name one example model per tier from the 2025 landscape, and calculate the effective cost per 1K requests versus GPT-4o-only, using approximate costs of <strong>$0.01 (SLM), $0.08 (MoE) and $0.80 (Dense) per 1K requests</strong>. [6]</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<div class="table-scroll"><table>
-<thead><tr><th>Tier</th><th>Share</th><th>Model type</th><th>Example</th><th>Why</th></tr></thead>
-<tbody>
-<tr><td>Simple intent detection</td><td>80%</td><td><strong>SLM</strong></td><td>Phi-3 / Gemma / Llama 3 8B</td><td>A narrow classification task needs few parameters; cheapest and fastest</td></tr>
-<tr><td>Clause summarisation</td><td>15%</td><td><strong>MoE</strong></td><td>Mixtral 8x7B / DeepSeek-V3</td><td>Needs more capability, but only a few experts are active per token, so cost stays low</td></tr>
-<tr><td>Multi-step legal reasoning</td><td>5%</td><td><strong>Dense</strong></td><td>GPT-4o-class / Llama 3 70B</td><td>All parameters active; best reasoning where quality matters and volume is tiny</td></tr>
-</tbody></table></div>
-<p><strong>Effective cost per 1K requests</strong> = 0.80 × $0.01 + 0.15 × $0.08 + 0.05 × $0.80 = $0.008 + $0.012 + $0.040 = <strong>$0.06</strong>.</p>
-<p><strong>Baseline (GPT-4o for everything):</strong> treat GPT-4o as the Dense tier at <strong>$0.80 per 1K requests</strong>. Saving = ($0.80 − $0.06)/$0.80 = <strong>92.5%</strong>, i.e. the routed system is <strong>13.3× cheaper</strong>. Note that the Dense tier is still 2/3 of the new bill (0.04 of 0.06), so the remaining lever is a cascade that escalates to Dense only when the cheaper tier is not confident.</p>
-<p><strong>State your assumption:</strong> the question gives the $5/1M GPT-4o price but no tokens per request, so the $0.80 per 1K requests figure is the only comparable baseline. If a paper gives tokens per request, compute GPT-4o as (tokens per request × 1,000 × $5/1M) instead.</p>
-<p><strong>Add one line on risk:</strong> misrouting a complex request to the SLM hurts quality, so use a validator or confidence threshold with escalation (the cascade on slide 35).</p></div>
+<div class="table-scroll"><table><thead><tr><th>Tier</th><th>Share</th><th>Model type</th><th>Example</th><th>Why</th></tr></thead><tbody><tr><td>Intent detection</td><td>80%</td><td><strong>SLM</strong></td><td>Phi-3 / Gemma / Llama 3 8B</td><td>narrow task, cheapest, fastest</td></tr><tr><td>Clause summary</td><td>15%</td><td><strong>MoE</strong></td><td>Mixtral 8x7B / DeepSeek-V3</td><td>capable; few experts active per token</td></tr><tr><td>Legal reasoning</td><td>5%</td><td><strong>Dense</strong></td><td>GPT-4o class / Llama 3 70B</td><td>all parameters; quality matters, volume tiny</td></tr></tbody></table></div>
+<div class="eqbox">$$\text{cost}=0.80(0.01)+0.15(0.08)+0.05(0.80)=0.008+0.012+0.040=\$0.06$$</div>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>Baseline (all Dense)</td><td>$0.80 per 1K requests</td><td>$0.80</td></tr><tr><td>Saving</td><td>(0.80 − 0.06) ÷ 0.80</td><td><strong>92.5%</strong> (13.3× cheaper)</td></tr></tbody></table></div>
+<ul><li>State the assumption: no tokens per request given, so $0.80/1K is the baseline.</li><li>Dense is still 2/3 of the new bill; escalate only on low confidence (cascade).</li><li>Risk: misrouted complex request hurts quality; add a validator or threshold.</li></ul>
+</div>
 
 <h2 id="pp3">Sample paper · Q5 — MoE and model choice [6 marks, Ma'am's own answer]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A Mixture-of-Experts model has 640B total parameters; the router selects the top-2 experts per token, and the selected experts together contain 40B active parameters per token. <strong>(a)</strong> The percentage of total parameters activated per token, and the percentage inactive. [2] <strong>(b)</strong> Recommend Dense, MoE or SLM, and justify using parameters activated per token, computational requirements and deployment characteristics, for: 1. intent classification on a mobile/edge device; 2. a high-volume production API where cost per token matters most; 3. a low-volume application where reasoning quality matters more than inference cost. [3] <strong>(c)</strong> During MoE training the router sends most tokens to one or two experts and the others are under-used. Name the problem and one technique to address it. [1]</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">official</span></h4>
-<p><strong>(a)</strong> Active = 40/640 × 100 = <strong>6.25%</strong>. Inactive = 100 − 6.25 = <strong>93.75%</strong>.</p>
-<p><strong>(b)</strong> (i) Mobile/edge intent classification → <strong>SLM</strong>: fewer parameters and lower memory/compute, suitable for on-device inference. (ii) High-volume cost-sensitive API → <strong>MoE</strong>: activates only selected experts per token, giving large total capacity with a small active parameter count. (iii) Low-volume, quality-focused reasoning → <strong>Dense</strong>: activates all parameters for every token, strong consistent capacity when inference cost matters less.</p>
-<p><strong>(c)</strong> <strong>Expert collapse / load imbalance.</strong> Fix: an <strong>auxiliary load-balancing loss</strong> that encourages tokens to be spread evenly across experts.</p>
-<p><strong>Marking scheme (a):</strong> 1 mark each for the two percentages. <strong>(b)</strong> 1 mark per scenario for the right architecture with a justification that uses the three criteria. <strong>(c)</strong> 0.5 for the problem, 0.5 for one technique.</p></div>
+<div class="table-scroll"><table><thead><tr><th>(a)</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>Active</td><td>40 ÷ 640</td><td><strong>6.25%</strong></td></tr><tr><td>Inactive</td><td>100 − 6.25</td><td><strong>93.75%</strong></td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>(b) Scenario</th><th>Choice</th><th>Parameters per token</th><th>Compute</th><th>Deployment</th></tr></thead><tbody><tr><td>Mobile intent</td><td><strong>SLM</strong></td><td>few</td><td>low</td><td>on-device, low memory</td></tr><tr><td>High-volume API</td><td><strong>MoE</strong></td><td>small active, large total</td><td>low per token</td><td>needs memory for all</td></tr><tr><td>Low-volume reasoning</td><td><strong>Dense</strong></td><td>all</td><td>high</td><td>consistent quality</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (c) Expert collapse (load imbalance). Fix: auxiliary load-balancing loss.</p>
+<div class="table-scroll"><table><thead><tr><th>Where marks are lost</th><th>Correct</th></tr></thead><tbody><tr><td>"active" = memory</td><td>640B still needs memory for all (1.28 TB BF16)</td></tr><tr><td>bits as bytes</td><td>NF4 = 4 bits = 0.5 byte</td></tr><tr><td>no adapters in total</td><td>35 + 1 = 36, then say "fits"</td></tr><tr><td>adding the three prices</td><td>weight by share</td></tr></tbody></table></div>
+</div>
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
 <ul>
   <li><strong>"Active" is not "memory".</strong> A 640B MoE still needs memory for all 640B (1.28 TB in BF16); only the <em>compute</em> per token is cut to 40B. A good answer to (b)(ii) says both.</li>
@@ -576,40 +573,74 @@ $$ M_{total} = M_{weights} + M_{KV} + M_{activation} $$
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 12 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [3] KV cache of Llama-3-8B-style GQA: 32 layers, 8 KV heads, d_head = 128, 8,192 tokens, batch 4, BF16.</summary>
-<div class="answer"><p>\( 2\times32\times8\times128\times8192\times4\times2 = 4{,}294{,}967{,}296 \) bytes ≈ <strong>4.29 GB</strong> (exactly 4 GiB). With 32 KV heads (full multi-head) it would be 4× larger: 17.2 GB. That is why grouped-query attention is used.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{KV}=2\times L\times h_{kv}\times d_{head}\times T\times B\times\text{bytes}$$</div>
+<div class="eqbox">$$2\times32\times8\times128\times8192\times4\times2=4{,}294{,}967{,}296\ \text{bytes}\approx4.29\ \text{GB}$$</div>
+<div class="table-scroll"><table><thead><tr><th>KV heads</th><th>Cache</th></tr></thead><tbody><tr><td>8 (GQA)</td><td>4.29 GB</td></tr><tr><td>32 (full)</td><td>17.2 GB</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [5] A 13B model is to be served on a 24 GB GPU. KV cache needs 3 GB and activations are 15% of the weights. Does it fit in BF16, INT8 and NF4?</summary>
-<div class="answer"><p><strong>BF16:</strong> weights 13 × 2 = 26 GB; activations 0.15 × 26 = 3.9; total 26 + 3 + 3.9 = <strong>32.9 GB → no</strong>. <strong>INT8:</strong> 13 + 3 + 1.95 = <strong>17.95 GB → yes</strong>. <strong>NF4:</strong> 6.5 + 3 + 0.975 = <strong>10.5 GB → yes</strong>, with plenty of room for a longer context. Choose INT8 (≈99% quality) unless you need the space.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Format</th><th>Weights</th><th>KV</th><th>Activations (15%)</th><th>Total</th><th>Fits 24 GB?</th></tr></thead><tbody><tr><td>BF16</td><td>13 × 2 = 26</td><td>3</td><td>3.9</td><td>32.9 GB</td><td>no</td></tr><tr><td>INT8</td><td>13</td><td>3</td><td>1.95</td><td>17.95 GB</td><td><strong>yes</strong></td></tr><tr><td>NF4</td><td>6.5</td><td>3</td><td>0.975</td><td>10.5 GB</td><td>yes</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Choose INT8 (≈ 99% quality) unless you need the space.</p>
+</div></details>
 
 <details class="collapsible"><summary>P3 [5] QLoRA on a 34B model: adapters 0.8 GB, 24 GB GPU. Weights memory, total, fit, and reduction versus full FP32 fine-tuning at 16 bytes/parameter?</summary>
-<div class="answer"><p>Weights = 34 × 0.5 = 17 GB; total 17.8 GB; <strong>fits</strong> in 24 GB with 6.2 GB spare. Full FP32 fine-tuning = 34 × 16 = 544 GB. Reduction = 544/17.8 ≈ <strong>30.6×</strong>.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>NF4 weights</td><td>34 × 0.5</td><td>17 GB</td></tr><tr><td>Total</td><td>17 + 0.8</td><td>17.8 GB; fits, 6.2 spare</td></tr><tr><td>Full FP32</td><td>34 × 16</td><td>544 GB</td></tr><tr><td>Reduction</td><td>544 ÷ 17.8</td><td>≈ 30.6×</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [3] A MoE model has 1.2T total parameters and 60B active. Active and inactive percentages? Does it need less GPU memory than a 60B dense model? Why use it?</summary>
-<div class="answer"><p>Active = 60/1,200 = <strong>5%</strong>; inactive = <strong>95%</strong>. <strong>No</strong>: all 1.2T parameters must be resident in memory (2.4 TB in BF16), versus 120 GB for the 60B dense model. Its advantage is <strong>compute per token</strong> (about the same as a 60B model) while having the capacity of a 1.2T model, so cost per token is low at high volume, provided you can afford the memory (a multi-GPU cluster).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Active / inactive</td><td>60 ÷ 1,200 = 5% / 95%</td></tr><tr><td>Less memory than 60B dense?</td><td><strong>No</strong>: 2.4 TB vs 120 GB (BF16)</td></tr><tr><td>Why use it</td><td>compute per token like 60B, capacity of 1.2T; needs a multi-GPU cluster</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P5 [5] 50,000 turns/day, 1,500 input and 200 output tokens per turn. Large model $5 in / $20 out per 1M; small model $0.25 in / $1 out. 75% of turns go to the small model. Daily cost and saving versus large-only?</summary>
-<div class="answer"><p>Large per turn = 1,500×5/1M + 200×20/1M = 0.0075 + 0.004 = $0.0115 → <strong>$575/day</strong>. Small per turn = 0.000375 + 0.0002 = $0.000575 → <strong>$28.75/day</strong>. Routed = 0.75×28.75 + 0.25×575 = 21.56 + 143.75 = <strong>$165.31/day</strong>. Saving = 1 − 165.31/575 = <strong>71.3%</strong>. (Note the 25% on the large model is 87% of the routed bill.)</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Per turn</th><th>Per day (50,000)</th></tr></thead><tbody><tr><td>Large only</td><td>1,500×5/1M + 200×20/1M</td><td>$0.0115</td><td>$575</td></tr><tr><td>Small only</td><td>1,500×0.25/1M + 200×1/1M</td><td>$0.000575</td><td>$28.75</td></tr><tr><td>Routed 75/25</td><td>0.75×28.75 + 0.25×575</td><td>—</td><td><strong>$165.31</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Saving = 1 − 165.31 ÷ 575 = 71.3% (the 25% on the large model is 87% of the bill).</p>
+</div></details>
 
 <details class="collapsible"><summary>P6 [2] An SLM tier handles 70% of traffic at 1/10 of the large model's price. By what percentage does total spend fall?</summary>
-<div class="answer"><p>New cost = 0.7 × (1/10) + 0.3 × 1 = 0.07 + 0.30 = 0.37 of the original, so spend falls by <strong>63%</strong>.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$0.7\times\tfrac{1}{10}+0.3\times1=0.07+0.30=0.37$$</div>
+<p><strong>Answer:</strong> Spend falls by <strong>63%</strong>.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] Pick workflow, router or agent: (a) "reset my password" form with fixed steps (b) one chat entry that must reach billing, tech support or sales (c) "research three vendors, compare and draft a recommendation" (d) block a lost card.</summary>
-<div class="answer"><p>(a) <strong>Workflow</strong>: fixed, form-like, regulated. (b) <strong>Router</strong>: classify then send to the right path (with a fallback for misrouting). (c) <strong>Agent loop</strong>: open-ended, multi-step; accept variable cost and latency. (d) <strong>Workflow</strong> with explicit confirmation (slide 49).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Choice</th><th>Why</th></tr></thead><tbody><tr><td>(a) password reset</td><td>workflow</td><td>fixed, regulated steps</td></tr><tr><td>(b) one entry, three teams</td><td>router</td><td>classify and send; fallback for misroutes</td></tr><tr><td>(c) research vendors</td><td>agent loop</td><td>open-ended, variable cost and latency</td></tr><tr><td>(d) block card</td><td>workflow</td><td>explicit confirmation</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [4] Classify as context, state or memory: (a) "window seat" preference saved last month (b) the last six messages sent in this API call (c) the slots destination = Delhi, date = tomorrow (d) the system prompt in this call.</summary>
-<div class="answer"><p>(a) <strong>Memory</strong> (long-term, across sessions). (b) <strong>Context</strong> (what is sent on this call; also stored as dialogue history in the state). (c) <strong>Conversation state</strong> (task state, session lifetime). (d) <strong>Context</strong> (rebuilt every call).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Class</th><th>Lifetime</th></tr></thead><tbody><tr><td>(a) saved window-seat preference</td><td>memory</td><td>across sessions</td></tr><tr><td>(b) last six messages in this call</td><td>context</td><td>this call (history also in state)</td></tr><tr><td>(c) destination, date slots</td><td>conversation state</td><td>session</td></tr><tr><td>(d) system prompt</td><td>context</td><td>rebuilt every call</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [3] A 16,000-token window uses the slide's split. How many tokens does each part get?</summary>
-<div class="answer"><p>System 10% = 1,600; state/summary 10% = 1,600; retrieved knowledge 30% = 4,800; recent turns 30% = 4,800; user message 5% = 800; reserved for output 15% = 2,400 (total 16,000). If retrieval returns 6,000 tokens, trim to 4,800 (or reduce recent turns), never the output reserve.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Share</th><th>Tokens (16,000)</th></tr></thead><tbody><tr><td>System</td><td>10%</td><td>1,600</td></tr><tr><td>State / summary</td><td>10%</td><td>1,600</td></tr><tr><td>Retrieved knowledge</td><td>30%</td><td>4,800</td></tr><tr><td>Recent turns</td><td>30%</td><td>4,800</td></tr><tr><td>User message</td><td>5%</td><td>800</td></tr><tr><td>Reserved output</td><td>15%</td><td>2,400</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> If retrieval returns 6,000, trim to 4,800; never the output reserve.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] 150 tokens per turn. At turn 10, how many history tokens are sent with a full buffer, a window of 4, and a 300-token rolling summary (plus the last turn)? Which one loses a fact from turn 1?</summary>
-<div class="answer"><p>Full buffer = 10 × 150 = <strong>1,500</strong>. Window k = 4 → 4 × 150 = <strong>600</strong>. Rolling summary ≈ 300 + 150 = <strong>450</strong> (plus one extra LLM call per turn). The <strong>window</strong> has lost turn 1; the summary may have dropped it; the full buffer keeps it. Safer: store the fact as structured task state.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Strategy</th><th>Working</th><th>Tokens</th><th>Loses turn 1?</th></tr></thead><tbody><tr><td>Full buffer</td><td>10 × 150</td><td>1,500</td><td>no</td></tr><tr><td>Window k = 4</td><td>4 × 150</td><td>600</td><td><strong>yes</strong></td></tr><tr><td>Rolling summary + last turn</td><td>300 + 150</td><td>450 (+1 LLM call/turn)</td><td>may</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Safer: keep the fact as structured task state.</p>
+</div></details>
 
 <details class="collapsible"><summary>P11 [4] A voice bot: ASR 250 ms, retrieval 120, LLM first token 700, TTS first audio 180, network 100. Total, and what would you change to get under 1 second?</summary>
-<div class="answer"><p>Total = 250 + 120 + 700 + 180 + 100 = <strong>1,350 ms</strong>. To get under 1,000 ms: <strong>stream</strong> the LLM and start TTS on the first sentence; <strong>parallelise</strong> retrieval with ASR finalisation; use a <strong>smaller or cached-prefix model</strong> to cut first-token time; <strong>trim context</strong> to shorten prefill. Report P50 and P99, not the average.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$250+120+700+180+100=1{,}350\ \text{ms}$$</div>
+<div class="table-scroll"><table><thead><tr><th>To get under 1 s</th><th>Effect</th></tr></thead><tbody><tr><td>stream LLM, start TTS on first sentence</td><td>earlier audio</td></tr><tr><td>retrieve in parallel with ASR finalisation</td><td>removes waiting</td></tr><tr><td>smaller or cached-prefix model, trim context</td><td>faster first token</td></tr></tbody></table></div>
+<ul><li>Report P50 and P99, not the average.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P12 [5] A payments tool times out during a transfer request. Design the reliable behaviour.</summary>
-<div class="answer"><p><strong>Timeout</strong> the call; <strong>bounded retries</strong> with backoff and jitter; make the transfer <strong>idempotent</strong> (an idempotency key) so a retry never double-charges; a <strong>circuit breaker</strong> that stops calling a failing payments service and recovers gradually; <strong>graceful degradation</strong> (tell the user the service is unavailable and show their balance from the knowledge base); and a <strong>human handoff</strong> with the conversation summary if it keeps failing. Ask for confirmation before any retry that could move money.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody><tr><td>Timeout</td><td>stops hanging calls</td></tr><tr><td>Bounded retries, backoff + jitter</td><td>recovers from blips</td></tr><tr><td>Idempotency key</td><td>retry never double-charges</td></tr><tr><td>Circuit breaker</td><td>stops calling a failing service</td></tr><tr><td>Graceful degradation</td><td>say it is unavailable; show balance</td></tr><tr><td>Human handoff</td><td>pass conversation summary</td></tr></tbody></table></div>
+<ul><li>Confirm before any retry that could move money.</li></ul>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

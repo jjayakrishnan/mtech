@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -416,77 +417,122 @@
 <div class="card"><h4><span class="k">Setup</span></h4>
 <p>N = 3 tokens, \( d_{model}=d_k=2 \). Embeddings: Cats = (1,0), eat = (0,1), fish = (1,1). \( W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix},\ W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ W_V=\begin{pmatrix}2&0\\0&3\end{pmatrix} \). (The deck shows full bidirectional attention for clarity; real LLMs apply a causal mask.)</p></div>
 <div class="card green"><h4><span class="k">Solution</span></h4>
-<p><strong>Step 1–2 (Q, K, V).</strong> \( Q=XW_Q=X=\begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix} \); \( K=XW_K=\begin{pmatrix}1&1\\0&1\\1&2\end{pmatrix} \); \( V=XW_V=\begin{pmatrix}2&0\\0&3\\2&3\end{pmatrix} \).</p>
-<p><strong>Step 3 (scores).</strong> \( QK^T=\begin{pmatrix}1&0&1\\1&1&2\\2&1&3\end{pmatrix} \). E.g. row "eat" (query (0,1)): with Cats key (1,1): 0·1+1·1 = 1; eat key (0,1): 1; fish key (1,2): 2.</p>
-<p><strong>Step 4 (scale).</strong> divide by \( \sqrt{d_k}=\sqrt2\approx1.414 \): \( \begin{pmatrix}0.71&0.00&0.71\\0.71&0.71&1.41\\1.41&0.71&2.12\end{pmatrix} \).</p>
-<p><strong>Step 5 (softmax per row).</strong> Cats row: \( e^{0.71}=2.03,\ e^{0}=1.00,\ e^{0.71}=2.03 \); sum 5.06 → <strong>0.40, 0.20, 0.40</strong>. Full matrix \( A=\begin{pmatrix}0.40&0.20&0.40\\0.25&0.25&0.50\\0.28&0.14&0.58\end{pmatrix} \) (each row sums to 1).</p>
-<p><strong>Step 6 (output \( =AV \)).</strong> For "eat": \( 0.25(2,0)+0.25(0,3)+0.50(2,3)=(0.50,0)+(0,0.75)+(1.00,1.50)=\mathbf{(1.50,\,2.25)} \). All rows: \( \begin{pmatrix}1.60&1.80\\1.50&2.25\\1.72&2.16\end{pmatrix} \). Before attention "eat" was the generic (0,1); afterwards it carries "who eats" and "what is eaten".</p>
-<p class="note">The deck rounds the weights to 2 decimals first. With unrounded weights "eat" comes out (1.50, 2.26) and "fish" (1.72, 2.15) — a rounding difference, not a mistake; use the deck's rounded numbers if the question gives them.</p></div>
+<p><strong>Steps 1–2: project</strong></p>
+<div class="eqbox">$$Q=XW_Q=\begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{pmatrix},\ K=XW_K=\begin{pmatrix}1&amp;1\\0&amp;1\\1&amp;2\end{pmatrix},\ V=XW_V=\begin{pmatrix}2&amp;0\\0&amp;3\\2&amp;3\end{pmatrix}$$</div>
+<p><strong>Steps 3–4: score and scale</strong></p>
+<div class="eqbox">$$QK^T=\begin{pmatrix}1&amp;0&amp;1\\1&amp;1&amp;2\\2&amp;1&amp;3\end{pmatrix}\ \xrightarrow{\div\sqrt2}\ \begin{pmatrix}0.71&amp;0.00&amp;0.71\\0.71&amp;0.71&amp;1.41\\1.41&amp;0.71&amp;2.12\end{pmatrix}$$</div>
+<p><strong>Step 5: softmax each row</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Row</th><th>Working (first row)</th><th>Weights (Cats, eat, fish)</th></tr></thead><tbody><tr><td>Cats</td><td>e^0.71 = 2.03, e^0 = 1, 2.03; sum 5.06</td><td>0.40, 0.20, 0.40</td></tr><tr><td>eat</td><td>same method</td><td>0.25, 0.25, 0.50</td></tr><tr><td>fish</td><td>same method</td><td>0.28, 0.14, 0.58</td></tr></tbody></table></div>
+<p><strong>Step 6: output = AV</strong></p>
+<div class="eqbox">$$z_{eat}=0.25(2,0)+0.25(0,3)+0.50(2,3)=(1.50,\ 2.25)$$</div>
+<div class="eqbox">$$Z=\begin{pmatrix}1.60&amp;1.80\\1.50&amp;2.25\\1.72&amp;2.16\end{pmatrix}$$</div>
+<ul><li>Before attention "eat" was the generic (0,1); after, it carries who eats and what is eaten.</li><li>Unrounded weights give (1.50, 2.26) and (1.72, 2.15): use the deck's rounded numbers if given.</li></ul>
+</div>
 
 <h2 id="pp2">Worked: "Red apple" — multi-head attention with 2 heads (numerical deck)</h2>
 <div class="card"><h4><span class="k">Setup</span></h4>
 <p>N = 2 ("Red", "apple"), \( d_{model}=4 \), h = 2, so \( d_k=4/2=2 \). Given (after the \( W_Q,W_K,W_V \) projections), with the columns 0–1 going to head 1 and columns 2–3 to head 2: \( Q=\begin{pmatrix}2&0&1&1\\0&2&3&0\end{pmatrix},\ K=\begin{pmatrix}1&2&2&0\\2&1&0&2\end{pmatrix},\ V=\begin{pmatrix}1&0&4&2\\0&3&1&5\end{pmatrix} \).</p></div>
 <div class="card green"><h4><span class="k">Solution</span></h4>
-<p><strong>Split.</strong> Head 1: \( Q_1=\begin{pmatrix}2&0\\0&2\end{pmatrix},K_1=\begin{pmatrix}1&2\\2&1\end{pmatrix},V_1=\begin{pmatrix}1&0\\0&3\end{pmatrix} \). Head 2: \( Q_2=\begin{pmatrix}1&1\\3&0\end{pmatrix},K_2=\begin{pmatrix}2&0\\0&2\end{pmatrix},V_2=\begin{pmatrix}4&2\\1&5\end{pmatrix} \).</p>
-<p><strong>Head 1.</strong> \( Q_1K_1^T=\begin{pmatrix}2&4\\4&2\end{pmatrix} \); ÷1.414 → (1.41, 2.83 / 2.83, 1.41); softmax → \( A_1=\begin{pmatrix}0.20&0.80\\0.80&0.20\end{pmatrix} \); \( A_1V_1=\begin{pmatrix}0.20&2.40\\0.80&0.60\end{pmatrix} \).</p>
-<p><strong>Head 2.</strong> \( Q_2K_2^T=\begin{pmatrix}2&2\\6&0\end{pmatrix} \); ÷1.414 → (1.41, 1.41 / 4.24, 0.00); softmax → \( A_2=\begin{pmatrix}0.50&0.50\\0.99&0.01\end{pmatrix} \); \( A_2V_2=\begin{pmatrix}2.50&3.50\\3.97&2.03\end{pmatrix} \). The two heads give <em>completely different attention maps</em> for the same sentence.</p>
-<p><strong>Concatenate.</strong> \( Z=\begin{pmatrix}0.20&2.40&2.50&3.50\\0.80&0.60&3.97&2.03\end{pmatrix} \) (2×4).</p>
-<p><strong>Output projection.</strong> With \( W_O=\begin{pmatrix}1&0&1&0\\0&1&0&0\\1&0&0&1\\0&1&0&1\end{pmatrix} \): \( ZW_O=\begin{pmatrix}2.70&5.90&0.20&6.00\\4.77&2.63&0.80&6.00\end{pmatrix} \). Before \( W_O \) columns 0–1 held only head 1's findings and columns 2–3 only head 2's; \( W_O \) mixes the heads. <strong>Shapes:</strong> X 2×4 → Q,K,V 2×4 → per head 2×2 → Z 2×4 → output 2×4 (ready for the residual add). Total cost is virtually the same as one head of width 4.</p></div>
+<p><strong>Step 1: split columns into heads</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Q</th><th>K</th><th>V</th></tr></thead><tbody><tr><td>Head 1</td><td>\(\begin{pmatrix}2&amp;0\\0&amp;2\end{pmatrix}\)</td><td>\(\begin{pmatrix}1&amp;2\\2&amp;1\end{pmatrix}\)</td><td>\(\begin{pmatrix}1&amp;0\\0&amp;3\end{pmatrix}\)</td></tr><tr><td>Head 2</td><td>\(\begin{pmatrix}1&amp;1\\3&amp;0\end{pmatrix}\)</td><td>\(\begin{pmatrix}2&amp;0\\0&amp;2\end{pmatrix}\)</td><td>\(\begin{pmatrix}4&amp;2\\1&amp;5\end{pmatrix}\)</td></tr></tbody></table></div>
+<p><strong>Steps 2–4: attention in each head (÷ 1.414, softmax)</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>\(QK^T\)</th><th>A</th><th>AV</th></tr></thead><tbody><tr><td>Head 1</td><td>\(\begin{pmatrix}2&amp;4\\4&amp;2\end{pmatrix}\)</td><td>\(\begin{pmatrix}0.20&amp;0.80\\0.80&amp;0.20\end{pmatrix}\)</td><td>\(\begin{pmatrix}0.20&amp;2.40\\0.80&amp;0.60\end{pmatrix}\)</td></tr><tr><td>Head 2</td><td>\(\begin{pmatrix}2&amp;2\\6&amp;0\end{pmatrix}\)</td><td>\(\begin{pmatrix}0.50&amp;0.50\\0.99&amp;0.01\end{pmatrix}\)</td><td>\(\begin{pmatrix}2.50&amp;3.50\\3.97&amp;2.03\end{pmatrix}\)</td></tr></tbody></table></div>
+<p><strong>Step 5: concatenate, then project with \(W_O\)</strong></p>
+<div class="eqbox">$$Z=\begin{pmatrix}0.20&amp;2.40&amp;2.50&amp;3.50\\0.80&amp;0.60&amp;3.97&amp;2.03\end{pmatrix},\quad ZW_O=\begin{pmatrix}2.70&amp;5.90&amp;0.20&amp;6.00\\4.77&amp;2.63&amp;0.80&amp;6.00\end{pmatrix}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Shapes</th><th>X</th><th>Q, K, V</th><th>per head</th><th>Z</th><th>output</th></tr></thead><tbody><tr><td></td><td>2×4</td><td>2×4</td><td>2×2</td><td>2×4</td><td>2×4</td></tr></tbody></table></div>
+<ul><li>\(W_O\) mixes the two heads; cost is about the same as one head of width 4.</li></ul>
+</div>
 
 <h2 id="pp3">Ma'am's sample deck · Q2 — multi-head shape calculations</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>N = 6, d = 768, h = 12, equal-split scheme. (a) \( d_k,d_v \). (b) Shapes of \( W_Q^i,W_K^i,W_V^i \). (c) Shapes of Q, K, V for one head. (d) Shape of the concatenated output and of \( W_O \). (e) Final shape of A, and why per-head dimension reduction keeps compute similar to single-head full-dimension attention.</p></div>
 <div class="card green"><h4><span class="k">Her model answer</span></h4>
-<p><strong>(a)</strong> \( d_k=d_v=d/h=768/12=64 \). <strong>(b)</strong> each of \( W_Q^i,W_K^i,W_V^i \) is \( [d\times d_k]=[768\times64] \). <strong>(c)</strong> X is \( [6\times768] \); per head Q, K, V are \( [N\times d_k]=[6\times64] \). <strong>(d)</strong> each head outputs \( [6\times64] \); concatenated: \( [N\times(h\cdot d_v)]=[6\times768] \); \( W_O \) is \( [(h\cdot d_v)\times d]=[768\times768] \). <strong>(e)</strong> A is \( [N\times d]=[6\times768] \). Each head works in a \( d/h \)-dimensional subspace; per-head cost \( O(N^2d_k) \) and there are \( h \) heads, so \( h\cdot N^2\cdot(d/h)=N^2d \) — the same as single-head full-dimension attention. Smaller heads keep FLOPs comparable while allowing multiple representation subspaces.</p></div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>What</th><th>Working</th><th>Shape</th></tr></thead><tbody><tr><td>(a)</td><td>\(d_k=d_v=d/h\)</td><td>768 ÷ 12</td><td>64</td></tr><tr><td>(b)</td><td>each \(W_Q^i,W_K^i,W_V^i\)</td><td>d × d_k</td><td>[768 × 64]</td></tr><tr><td>(c)</td><td>X, then Q, K, V per head</td><td>N × d, N × d_k</td><td>[6 × 768] → [6 × 64]</td></tr><tr><td>(d)</td><td>concatenated</td><td>N × (h·d_v)</td><td>[6 × 768]</td></tr><tr><td>(d)</td><td>\(W_O\)</td><td>(h·d_v) × d</td><td>[768 × 768]</td></tr><tr><td>(e)</td><td>final A</td><td>N × d</td><td>[6 × 768]</td></tr></tbody></table></div>
+<p><strong>Why compute stays similar</strong></p>
+<div class="eqbox">$$h\cdot N^2\cdot\frac{d}{h}=N^2d$$</div>
+<ul><li>Each head works in a smaller \(d/h\) subspace, so total cost equals one full-width head, with several representation subspaces.</li></ul>
+</div>
 
 <h2 id="pp4">EC-2 Makeup · Q6 — Rotary Positional Embeddings [2 + 2 = 4]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>Briefly explain the key idea behind RoPE and state any two reasons why modern open-weight LLMs prefer it over learned absolute positional embeddings. (Math is not required.)</p></div>
 <div class="card green"><h4><span class="k">Model answer</span></h4>
-<p><strong>Key idea:</strong> instead of adding a separate "I am at position k" vector to each input embedding, RoPE <strong>rotates the query and key vectors by position-dependent angles</strong> (using sine and cosine terms). The <strong>relative distance</strong> between two tokens ends up encoded directly in the \( Q\cdot K \) dot product that attention uses — token pairs implicitly say "we are k tokens apart" instead of declaring absolute positions.</p>
-<p><strong>Reasons (any two):</strong> (1) <strong>better long-context behaviour</strong> — easier to extend or adapt to context windows longer than those seen in training; (2) <strong>cleaner integration with attention</strong> — position information is placed exactly where it matters (the Q·K interaction) rather than added at the input; (3) <strong>naturally relative</strong> — most linguistic dependencies (adjective–noun, pronoun–antecedent, verb–subject) are relative, not tied to absolute positions. <em>Bonus:</em> no learned parameters, applied to Q and K only.</p></div>
+<p><strong>Key idea</strong></p>
+<ul><li>RoPE <strong>rotates Q and K</strong> by position-dependent angles (sine and cosine) instead of adding a position vector to the input.</li><li>The \(Q\cdot K\) score then carries the <strong>relative distance</strong> between tokens.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Reason (any two)</th><th>Explanation</th></tr></thead><tbody><tr><td>Long context</td><td>easier to extend beyond the training window</td></tr><tr><td>Fits attention</td><td>position enters exactly where Q and K interact</td></tr><tr><td>Naturally relative</td><td>grammar links are mostly relative (adjective–noun, pronoun–antecedent)</td></tr><tr><td>No parameters</td><td>nothing to learn; applied to Q and K only</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp5">CS-4 slide 18 · sample question — which normalization?</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>You are designing a decoder-only LLM with more than 100 layers and want stable training with lower computation. Which normalization strategy would you choose, and why?</p></div>
 <div class="card green"><h4><span class="k">Her answer</span></h4>
-<p><strong>Choice: RMSNorm with Pre-Norm placement.</strong> <em>Why RMSNorm (lower computation):</em> it drops LayerNorm's mean subtraction and bias \( \beta \) and rescales by RMS only, \( \bar a_i=\frac{a_i}{\text{RMS}(a)}g_i \) — one reduction instead of two, cheaper per call, comparable quality. <em>Why Pre-Norm (stable deep training):</em> \( x\leftarrow x+\text{Sublayer}(\text{Norm}(x)) \) — the skip path is a clean identity, so gradients reach early layers intact; trains without LR warm-up and tolerates higher learning rates, unlike Post-Norm. <em>Depth (100+ layers):</em> the residual stream grows with depth, so <strong>add a final Norm before the LM head</strong>; optionally a hybrid placement (OLMo 2, Gemma 3) for extra stability. <em>Examples:</em> Llama 3, Qwen, DeepSeek and Mistral all use RMSNorm + Pre-Norm.</p></div>
+<p><strong>Answer:</strong> RMSNorm with Pre-Norm placement.</p>
+<div class="table-scroll"><table><thead><tr><th>Choice</th><th>Reason</th></tr></thead><tbody><tr><td>RMSNorm (cheaper)</td><td>no mean subtraction, no bias: \(\bar a_i=\frac{a_i}{\text{RMS}(a)}g_i\)</td></tr><tr><td>Pre-Norm (stable)</td><td>\(x\leftarrow x+\text{Sublayer}(\text{Norm}(x))\): clean skip path, gradients reach early layers</td></tr><tr><td>100+ layers</td><td>add a final Norm before the LM head; optional hybrid placement (OLMo 2, Gemma 3)</td></tr><tr><td>Examples</td><td>Llama 3, Qwen, DeepSeek, Mistral</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp6">Ma'am's sample deck · Q8 — why GELU / SwiGLU instead of ReLU?</h2>
 <div class="card green"><h4><span class="k">Her model answer</span></h4>
-<p>The Transformer feed-forward layer applies \( \text{FFN}(x)=W_2\,g(W_1x) \) where \( g \) is the activation. ReLU, \( \max(0,x) \), is simple, but modern LLMs use smoother and gated activations such as GELU or SwiGLU. A gated activation: \( \text{SwiGLU}(x)=\text{Swish}(W_ax)\odot W_bx \) — the model does not merely pass information forward, it also <strong>learns how much information should pass</strong>. <strong>Intuition:</strong> ReLU is an on/off switch; SwiGLU is a smart valve controlling the strength of the signal. <strong>Conclusion:</strong> advanced activations improve non-linear representation capacity, gradient smoothness and information gating.</p></div>
+<div class="eqbox">$$\text{FFN}(x)=W_2\,g(W_1x),\qquad \text{SwiGLU}(x)=\text{Swish}(W_ax)\odot W_bx$$</div>
+<div class="table-scroll"><table><thead><tr><th></th><th>ReLU</th><th>GELU / SwiGLU</th></tr></thead><tbody><tr><td>Shape</td><td>\(\max(0,x)\), hard on/off</td><td>smooth, gated</td></tr><tr><td>Behaviour</td><td>passes or blocks</td><td>learns <strong>how much</strong> to pass (a valve)</td></tr><tr><td>Benefit</td><td>simple</td><td>richer non-linearity, smoother gradients, information gating</td></tr></tbody></table></div>
+</div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [5] Shapes. N = 8, d = 1024, h = 16. Give \( d_k \), \( W_Q^i \), Q per head, score matrix per head, concatenated output, \( W_O \), final output.</summary>
-<div class="answer"><p>\( d_k=1024/16=64 \). \( W_Q^i:\ 1024\times64 \). Q per head: \( 8\times64 \). Scores per head: \( 8\times8 \) (16 such matrices). Concatenated: \( 8\times(16\cdot64)=8\times1024 \). \( W_O:\ 1024\times1024 \). Final: \( 8\times1024 \).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Shape</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>1024 ÷ 16</td><td>64</td></tr><tr><td>\(W_Q^i\)</td><td>d × d_k</td><td>1024 × 64</td></tr><tr><td>Q per head</td><td>N × d_k</td><td>8 × 64</td></tr><tr><td>Scores per head</td><td>N × N (16 matrices)</td><td>8 × 8</td></tr><tr><td>Concatenated</td><td>N × h·d_k</td><td>8 × 1024</td></tr><tr><td>\(W_O\)</td><td>d × d</td><td>1024 × 1024</td></tr><tr><td>Output</td><td>N × d</td><td>8 × 1024</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] Parameters. A dense layer has d = 2048 with \( d_{ff}=4d \). (a) Attention parameters, (b) FFN parameters, (c) per-layer total and FFN share, (d) 24 layers.</summary>
-<div class="answer"><p>(a) \( 4d^2=4\times4{,}194{,}304=16{,}777{,}216 \). (b) \( 8d^2=33{,}554{,}432 \). (c) 50,331,648 (\( =12d^2 \)); FFN share 66.7%. (d) \( 24\times50{,}331{,}648=1{,}207{,}959{,}552\approx1.2\text{B} \) (ignoring embeddings, norms and biases).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Result (d = 2048)</th></tr></thead><tbody><tr><td>(a) attention</td><td>\(4d^2\)</td><td>16,777,216</td></tr><tr><td>(b) FFN, \(d_{ff}=4d\)</td><td>\(8d^2\)</td><td>33,554,432</td></tr><tr><td>(c) per layer</td><td>\(12d^2\)</td><td>50,331,648; FFN share 66.7%</td></tr><tr><td>(d) 24 layers</td><td>× 24</td><td>1,207,959,552 ≈ 1.2B</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P3 [3] Softmax and scaling. A token's raw scores against three keys are (2, 1, 0). (a) Softmax. (b) With \( d_k=4 \) first divide by \( \sqrt{d_k} \). (c) What does scaling do?</summary>
-<div class="answer"><p>(a) \( e^2=7.389,\ e^1=2.718,\ e^0=1 \), sum 11.107 → (0.665, 0.245, 0.090). (b) scores (1, 0.5, 0) → 2.718, 1.649, 1; sum 5.367 → (0.506, 0.307, 0.186). (c) Scaling flattens the distribution; without it, large dot products in high dimension saturate softmax and give tiny gradients.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>(a) unscaled</th><th>(b) scaled by \(\sqrt{4}=2\)</th></tr></thead><tbody><tr><td>Scores</td><td>(2, 1, 0)</td><td>(1, 0.5, 0)</td></tr><tr><td>\(e^{s}\)</td><td>7.389, 2.718, 1</td><td>2.718, 1.649, 1</td></tr><tr><td>Sum</td><td>11.107</td><td>5.367</td></tr><tr><td>Softmax</td><td>0.665, 0.245, 0.090</td><td>0.506, 0.307, 0.186</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (c) Scaling flattens the distribution, so softmax does not saturate and gradients stay usable.</p>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] Normalise \( a=(1,2,3,4) \) with (a) LayerNorm (γ = 1, β = 0, ε = 0), (b) RMSNorm (g = 1). (c) Learnable parameters per token vector?</summary>
-<div class="answer"><p>(a) mean 2.5, variance 1.25, std 1.118 → \( (-1.342,-0.447,0.447,1.342) \): zero mean, unit variance. (b) RMS \( =\sqrt{(1+4+9+16)/4}=\sqrt{7.5}=2.739 \) → \( (0.365,0.730,1.095,1.461) \): not centred (mean 0.913). (c) LayerNorm \( 2d \) (γ and β); RMSNorm \( d \) (g only).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>(a) LayerNorm</th><th>(b) RMSNorm</th></tr></thead><tbody><tr><td>Statistic</td><td>mean 2.5, std 1.118</td><td>RMS = √7.5 = 2.739</td></tr><tr><td>Formula</td><td>(a − mean) ÷ std</td><td>a ÷ RMS</td></tr><tr><td>Output</td><td>(−1.342, −0.447, 0.447, 1.342)</td><td>(0.365, 0.730, 1.095, 1.461)</td></tr><tr><td>Centred?</td><td>yes</td><td>no (mean 0.913)</td></tr><tr><td>(c) Parameters</td><td>2d (γ, β)</td><td>d (g only)</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P5 [4] RoPE. Query at position 5 and key at position 2 give score S. (a) What is the relative distance? (b) Which other position pairs give the same S (same q, k vectors)? (c) Why is RoPE applied to Q and K but not V?</summary>
-<div class="answer"><p>(a) 3. (b) Any pair with the same distance, e.g. (8,5), (13,10), (103,100) — the RoPE score depends on \( m-n \) only. (c) Position should decide <em>who attends to whom</em> (the Q·K scores); V carries <em>content</em> that is mixed according to those weights.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) relative distance</td><td>5 − 2 = 3</td></tr><tr><td>(b) same score</td><td>any pair with distance 3: (8,5), (13,10), (103,100)</td></tr><tr><td>(c) why Q and K only</td><td>position decides who attends to whom; V carries the content being mixed</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [3] SwiGLU width. d = 4096. A normal FFN has \( d_{ff}=4d \) with two matrices. For a SwiGLU FFN with three matrices to keep the same number of parameters, what \( d_{ff} \)?</summary>
-<div class="answer"><p>Regular: \( 2\cdot d\cdot4d=8d^2 \). Gated: \( 3\cdot d\cdot d_{ff}=8d^2\Rightarrow d_{ff}=\tfrac83d=10{,}923 \); Llama rounds to 11,008 (a multiple of 256).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>FFN</th><th>Parameters</th></tr></thead><tbody><tr><td>Regular (2 matrices)</td><td>\(2\cdot d\cdot4d=8d^2\)</td></tr><tr><td>Gated (3 matrices)</td><td>\(3\cdot d\cdot d_{ff}\)</td></tr></tbody></table></div>
+<div class="eqbox">$$3\,d\,d_{ff}=8d^2\Rightarrow d_{ff}=\tfrac{8}{3}d=10{,}923$$</div>
+<p><strong>Answer:</strong> Llama rounds to 11,008 (multiple of 256).</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [5] MoE counting. A model has 2B non-expert parameters and 64 routed experts of 0.5B each, top-2 routing, no shared expert. (a) Total, (b) active per token, (c) FP16 weight memory, (d) what drives memory and what drives compute?</summary>
-<div class="answer"><p>(a) \( 2+64\times0.5=34\text{B} \). (b) \( 2+2\times0.5=3\text{B} \). (c) all experts resident: 34B × 2 bytes = <strong>68 GB</strong>. (d) <strong>Total</strong> parameters drive memory (every expert must be loaded); <strong>active</strong> parameters drive FLOPs per token (~3B). The MoE gives 34B of capacity at the compute cost of a 3B dense model, but needs 34B of memory.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) total</td><td>2 + 64 × 0.5</td><td>34B</td></tr><tr><td>(b) active (top-2)</td><td>2 + 2 × 0.5</td><td>3B</td></tr><tr><td>(c) FP16 memory</td><td>34B × 2 bytes</td><td>68 GB</td></tr></tbody></table></div>
+<ul><li>(d) <strong>Total</strong> parameters drive memory (every expert is loaded); <strong>active</strong> parameters drive compute per token.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P8 [4] Mixtral 8×7B: ≈ 47B total, ≈ 13B active. (a) FP16 weights memory. (b) Which dense model has similar per-token compute? (c) The ratio total/active and what it means.</summary>
-<div class="answer"><p>(a) 47B × 2 = ≈ 94 GB. (b) A ~13B dense model has similar FLOPs per token. (c) 47/13 ≈ 3.6: it has 3.6× more capacity than it uses per token, but you must hold all 47B in memory (so a bigger GPU or several GPUs, with expert parallelism).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) FP16 memory</td><td>47B × 2 bytes</td><td>≈ 94 GB</td></tr><tr><td>(b) similar dense compute</td><td>active parameters</td><td>~13B model</td></tr><tr><td>(c) capacity ratio</td><td>47 ÷ 13</td><td>≈ 3.6× more capacity than used per token</td></tr></tbody></table></div>
+<ul><li>All 47B must be in memory: bigger GPU or several (expert parallelism).</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] Why does MoE need a load-balancing loss? Describe two failure modes without it.</summary>
-<div class="answer"><p>The router can learn to favour a few experts. <strong>Failure 1 (router collapse):</strong> most tokens go to a handful of experts, so only those receive gradient updates and the rest never learn — the model behaves like a small dense model while paying MoE memory. <strong>Failure 2 (capacity overflow):</strong> over-loaded experts exceed their capacity, so tokens overflow to other experts or skip the layer, hurting quality and creating GPU stragglers. The <strong>auxiliary loss</strong> penalises uneven traffic so the router spreads tokens; capacity limits bound the worst case.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Without the loss</th><th>What happens</th></tr></thead><tbody><tr><td>Router collapse</td><td>a few experts get most tokens; the rest never learn; behaves like a small model but costs MoE memory</td></tr><tr><td>Capacity overflow</td><td>overloaded experts overflow or skip tokens; worse quality and GPU stragglers</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> The auxiliary loss penalises uneven traffic; capacity limits bound the worst case.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [5] Compare the two multi-head claims: (a) N = 1000, d = 4096, h = 32: compute for attention scores with 32 heads vs one full-width head. (b) What grows with h?</summary>
-<div class="answer"><p>(a) \( d_k=128 \). Per head \( N^2d_k=10^6\times128=1.28\times10^8 \) multiply-adds; 32 heads: \( 4.096\times10^9=N^2d \) — identical to one head of width 4096. (b) The number of score matrices: 32 matrices of \( 1000\times1000 \) = 32M entries instead of 1M — memory for scores grows with h (one reason for FlashAttention, Module 6).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>4096 ÷ 32</td><td>128</td></tr><tr><td>Per head</td><td>\(N^2d_k=10^6\times128\)</td><td>\(1.28\times10^8\)</td></tr><tr><td>32 heads</td><td>× 32</td><td>\(4.096\times10^9=N^2d\), same as one wide head</td></tr><tr><td>(b) grows with h</td><td>number of score matrices</td><td>32 × (1000×1000) = 32M entries, not 1M</td></tr></tbody></table></div>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

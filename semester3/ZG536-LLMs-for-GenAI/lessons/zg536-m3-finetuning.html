@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -208,7 +209,7 @@
 </div>
 <div class="card green">
   <h4><span class="k">Worked mini-example</span>How many numbers does LoRA really train?</h4>
-  <p>One weight matrix in a model is \( 4096\times4096 \): <strong>16,777,216</strong> numbers. Full fine-tuning updates all of them. LoRA with rank \( r=8 \) trains \( A \) (\( 8\times4096 \)) and \( B \) (\( 4096\times8 \)): \( 2\times4096\times8=\mathbf{65{,}536} \) numbers — only <strong>0.39%</strong> of the matrix (256× fewer). With rank 16 it is 131,072 (0.78%). Still, when you multiply \( B\times A \) you get a full \( 4096\times4096 \) correction sheet — the same shape as \( W \), so it can be added on top.</p>
+  <ul><li>One weight matrix in a model is \( 4096\times4096 \): <strong>16,777,216</strong> numbers.</li><li>Full fine-tuning updates all of them.</li><li>LoRA with rank \( r=8 \) trains \( A \) (\( 8\times4096 \)) and \( B \) (\( 4096\times8 \)): \( 2\times4096\times8=\mathbf{65{,}536} \) numbers — only <strong>0.39%</strong> of the matrix (256× fewer).</li><li>With rank 16 it is 131,072 (0.78%).</li><li>Still, when you multiply \( B\times A \) you get a full \( 4096\times4096 \) correction sheet — the same shape as \( W \), so it can be added on top.</li></ul>
 </div>
 
 <h2 id="pattern">What the exam asks</h2>
@@ -361,56 +362,93 @@ $$ h=W x+\Delta W x=Wx+\frac{\alpha}{r}\,B A\,x $$</p>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A team adapts a pre-trained LLM for medical question answering with only a small GPU budget — they cannot update all parameters. (a) Which fine-tuning approach? (b) Why is it more suitable than full fine-tuning? (c) One example method. (d) The team instead trains with the <em>original language-modelling objective</em> on unlabeled text rather than labeled instruction–response data — what is this called, and why is it different from instruction fine-tuning?</p></div>
 <div class="card green"><h4><span class="k">Model answer</span></h4>
-<p><strong>(a)</strong> <strong>Parameter-Efficient Fine-Tuning (PEFT).</strong> <strong>(b)</strong> PEFT updates only a <em>small subset</em> of parameters (or small added modules) instead of the whole model, so it <strong>uses less memory, lowers training cost and is feasible on limited hardware</strong>. Full fine-tuning updates all weights — far more expensive (weights + gradients + optimizer state) — and the result is as large as the base model, so it is harder to store and deploy separately for each task. <strong>(c)</strong> <strong>LoRA</strong> (others accepted: prompt tuning, prefix tuning, adapters). <strong>(d)</strong> <strong>Continued pre-training (CPT).</strong> It uses <em>unlabeled text</em> and the <em>original LM objective</em>, helping the model adapt to a new domain by learning domain vocabulary and patterns. <strong>Instruction fine-tuning</strong> uses <em>instruction–response examples</em> and aims to make the model follow user commands. So CPT improves <strong>domain adaptation</strong>; instruction tuning improves <strong>interaction behaviour</strong>.</p></div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) Approach</td><td><strong>Parameter-Efficient Fine-Tuning (PEFT)</strong></td></tr><tr><td>(c) Example</td><td><strong>LoRA</strong> (also prompt tuning, prefix tuning, adapters)</td></tr><tr><td>(d) Name</td><td><strong>Continued pre-training (CPT)</strong></td></tr></tbody></table></div>
+<p><strong>(b) PEFT vs full fine-tuning</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>PEFT</th><th>Full fine-tuning</th></tr></thead><tbody><tr><td>Updates</td><td>small subset or added modules</td><td>all weights</td></tr><tr><td>Memory and cost</td><td>low; runs on limited hardware</td><td>weights + gradients + optimizer state</td></tr><tr><td>Result size</td><td>tiny per task</td><td>as large as the base model</td></tr></tbody></table></div>
+<p><strong>(d) CPT vs instruction fine-tuning</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>CPT</th><th>Instruction fine-tuning</th></tr></thead><tbody><tr><td>Data</td><td>unlabeled text</td><td>instruction–response pairs</td></tr><tr><td>Objective</td><td>original LM objective</td><td>follow user commands</td></tr><tr><td>Improves</td><td>domain adaptation</td><td>interaction behaviour</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp2">EC-2 Regular Set 2 · Q3 — one model, 30 enterprise tasks [0.5 + 2 + 0.5 + 2 = 5]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A SaaS provider deploys one pre-trained LLM across 30 downstream tasks for different clients, and cannot afford a separately fine-tuned full copy for each task. (a) Which approach? (b) Why more suitable than full fine-tuning? (c) One example method. (d) Difference between supervised fine-tuning and continued pre-training.</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; derived from the slides</span></h4>
-<p><strong>(a)</strong> <strong>PEFT</strong> — specifically <strong>multi-tenant LoRA adapters</strong>. <strong>(b)</strong> Full fine-tuning produces a <em>full-size model per task</em> — 30 copies of the weights to store, load and serve. With PEFT the large base model stays <strong>frozen and shared</strong>, and each task needs only a <strong>small adapter</strong> (a tiny fraction of the base size). Training cost and memory are far lower; adapters can be swapped per request on one deployed base; and because the base is untouched there is less catastrophic forgetting. <em>Numbers (e.g. 7B FP16 = 14 GB):</em> 30 full copies ≈ 420 GB, versus one 14 GB base plus 30 adapters of ~8 MB each (r = 8 on q and v) ≈ 14.3 GB. <strong>(c)</strong> <strong>LoRA</strong> (or adapters, prefix/prompt tuning). <strong>(d)</strong> <strong>SFT:</strong> trains on <em>labeled</em> input–output (instruction–response) pairs with a supervised loss, to teach a task or behaviour (instruction following). <strong>CPT:</strong> trains on <em>unlabeled</em> text with the original language-modelling objective to absorb new domain knowledge; no labelled targets and no instruction format.</p></div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(a) Approach</td><td><strong>PEFT: multi-tenant LoRA adapters</strong></td></tr><tr><td>(c) Example</td><td><strong>LoRA</strong> (also adapters, prefix / prompt tuning)</td></tr></tbody></table></div>
+<p><strong>(b) Why not 30 full copies</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>30 full fine-tunes</th><th>One base + 30 adapters</th></tr></thead><tbody><tr><td>Weights</td><td>30 full copies to store and serve</td><td>base frozen and shared; small adapter per task</td></tr><tr><td>Storage (7B FP16 = 14 GB)</td><td>≈ 420 GB</td><td>≈ 14.3 GB (about 8 MB per adapter)</td></tr><tr><td>Serving</td><td>one deployment per task</td><td>swap adapters per request</td></tr><tr><td>Forgetting</td><td>higher</td><td>low (base untouched)</td></tr></tbody></table></div>
+<p><strong>(d) SFT vs CPT</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>SFT</th><th>CPT</th></tr></thead><tbody><tr><td>Data</td><td>labeled input–output pairs</td><td>unlabeled text</td></tr><tr><td>Loss / goal</td><td>supervised; teaches a task or behaviour</td><td>language modelling; adds domain knowledge</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp3">EC-2 Makeup · Q3 — LoRA, QLoRA, adapters [2 + 1 + 1 + 1 = 5]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>A developer must adapt a pre-trained model to a new domain with minimal memory using LoRA and QLoRA. (a) Explain how LoRA modifies the weight update process. (b) What additional idea does QLoRA introduce? (c) Name two memory-saving techniques used in QLoRA. (d) What are adapters?</p></div>
 <div class="card green"><h4><span class="k">Model answer</span></h4>
-<p><strong>(a)</strong> LoRA keeps the pre-trained weight matrix \( W \) <strong>frozen</strong> and learns a <strong>low-rank decomposition of the update</strong>: instead of training a full \( d\times k \) matrix \( \Delta W \), it trains two small matrices \( B\ (d\times r) \) and \( A\ (r\times k) \) with \( r\ll\min(d,k) \), so \( \Delta W=BA \) and the output is \( h=Wx+\tfrac{\alpha}{r}BAx \). This greatly reduces the number of trainable parameters (from \( dk \) to \( r(d+k) \)). <strong>(b)</strong> QLoRA applies LoRA to a <strong>quantised base model</strong>: the frozen base is loaded in low precision (usually <strong>4-bit</strong>) while the LoRA adapters remain trainable in higher precision (BF16/FP16). <strong>(c)</strong> <strong>NF4</strong> (4-bit NormalFloat) quantisation and <strong>double quantisation</strong> (also valid: <strong>paged optimizers</strong>). <strong>(d)</strong> <strong>Adapters</strong> are lightweight trainable modules (typically a down-projection, non-linearity and up-projection with a residual connection) inserted into a pre-trained transformer; the original backbone stays <strong>frozen</strong> and only the adapter parameters are optimised.</p></div>
+<p><strong>(a) LoRA: freeze W, learn a low-rank update</strong></p>
+<div class="eqbox">$$\Delta W = BA,\quad B\in\mathbb{R}^{d\times r},\ A\in\mathbb{R}^{r\times k},\ r\ll\min(d,k)$$</div>
+<div class="eqbox">$$h = Wx + \frac{\alpha}{r}\,BAx$$</div>
+<ul><li>Trainable parameters drop from \(dk\) to \(r(d+k)\).</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Answer</th></tr></thead><tbody><tr><td>(b) QLoRA's extra idea</td><td>frozen base loaded <strong>4-bit</strong>; adapters train in BF16/FP16</td></tr><tr><td>(c) Two memory savers</td><td><strong>NF4</strong> quantisation; <strong>double quantisation</strong> (also paged optimizers)</td></tr><tr><td>(d) Adapters</td><td>small down-projection → non-linearity → up-projection with residual, inserted in a frozen transformer; only they train</td></tr></tbody></table></div>
+</div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [4] LoRA parameter count. \( W \) is \( 4096\times4096 \), \( r=16 \). (a) Full-matrix parameters. (b) LoRA trainable parameters. (c) Percentage and reduction factor. (d) Shapes of A and B.</summary>
-<div class="answer"><p>(a) 4096² = 16,777,216. (b) \( r(d+k)=16\times8192=131{,}072 \). (c) 131,072 / 16,777,216 = <strong>0.78%</strong>, a <strong>128×</strong> reduction. (d) \( A:\ 16\times4096 \); \( B:\ 4096\times16 \); \( BA:\ 4096\times4096 \).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Formula</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>\(d\times k\)</td><td>\(4096^2\)</td><td>16,777,216</td></tr><tr><td>(b)</td><td>\(r(d+k)\)</td><td>16 × 8,192</td><td>131,072</td></tr><tr><td>(c)</td><td>ratio</td><td>131,072 ÷ 16,777,216</td><td>0.78% (128× fewer)</td></tr><tr><td>(d)</td><td>shapes</td><td>A: 16 × 4096; B: 4096 × 16</td><td>BA: 4096 × 4096</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [3] Non-square. \( W\in\mathbb R^{4096\times11008} \) (an MLP matrix), \( r=8 \). LoRA parameters and percentage.</summary>
-<div class="answer"><p>\( A:\ 8\times11008=88{,}064 \); \( B:\ 4096\times8=32{,}768 \); total <strong>120,832</strong>. Full matrix 45,088,768 → 0.27%.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>A = r × k</td><td>8 × 11,008</td><td>88,064</td></tr><tr><td>B = d × r</td><td>4096 × 8</td><td>32,768</td></tr><tr><td>LoRA total</td><td>88,064 + 32,768</td><td>120,832</td></tr><tr><td>Share of full (45,088,768)</td><td>120,832 ÷ 45,088,768</td><td>0.27%</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P3 [4] A 7B Llama-style model (32 layers, d = 4096) applies LoRA with r = 8 to the query and value projections only. Trainable parameters, and the percentage of 7B.</summary>
-<div class="answer"><p>Per matrix: \( 2\times4096\times8=65{,}536 \). Two matrices per layer × 32 layers = 64 matrices → \( 64\times65{,}536=\mathbf{4{,}194{,}304}\approx4.2\text{M} \). \( 4.19\text{M}/7\text{B}\approx0.06\% \). In FP16 the adapter file is ≈ 8.4 MB.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>1. Per matrix</td><td>2 × 4096 × 8</td><td>65,536</td></tr><tr><td>2. Matrices</td><td>2 (q, v) × 32 layers</td><td>64</td></tr><tr><td>3. Trainable</td><td>64 × 65,536</td><td>4,194,304 ≈ 4.2M</td></tr><tr><td>4. Share of 7B</td><td>4.19M ÷ 7B</td><td>≈ 0.06%</td></tr><tr><td>5. File size (FP16)</td><td>4.2M × 2 bytes</td><td>≈ 8.4 MB</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [3] Matrix \( \begin{pmatrix}2&4\\3&6\end{pmatrix} \): its rank, and a LoRA-style factorisation \( BA \).</summary>
-<div class="answer"><p>Row 2 = 1.5 × row 1 → rank 1. \( B=\begin{pmatrix}2\\3\end{pmatrix}\ (2\times1),\ A=\begin{pmatrix}1&2\end{pmatrix}\ (1\times2) \) → \( BA=\begin{pmatrix}2&4\\3&6\end{pmatrix} \). 4 numbers reduced to 2 + 2 here, and for large matrices the saving is dramatic.</p></div></details>
+<div class="answer">
+<ul><li>Row 2 = 1.5 × row 1, so <strong>rank = 1</strong>.</li></ul>
+<div class="eqbox">$$B=\begin{pmatrix}2\\3\end{pmatrix},\ A=\begin{pmatrix}1&amp;2\end{pmatrix},\ BA=\begin{pmatrix}2&amp;4\\3&amp;6\end{pmatrix}$$</div>
+<ul><li>B is 2 × 1 and A is 1 × 2: 2 + 2 numbers; the saving is dramatic for large matrices.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P5 [3] LoRA scaling. (a) \( \alpha=16,\ r=8 \): the multiplier on \( BAx \)? (b) \( \alpha=8,\ r=16 \)? (c) What happens at step 0, and why initialise \( B=0 \)?</summary>
-<div class="answer"><p>(a) \( \alpha/r=2 \). (b) \( 0.5 \) — the update is down-weighted. (c) \( B=0\Rightarrow\Delta W=BA=0 \), so the adapted model starts <em>exactly</em> as the pre-trained model (no random perturbation); learning then moves \( B \) away from zero (A is random Gaussian so that gradients flow to B immediately).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) α=16, r=8</td><td>\(\alpha/r\)</td><td>2</td></tr><tr><td>(b) α=8, r=16</td><td>\(\alpha/r\)</td><td>0.5 (update down-weighted)</td></tr><tr><td>(c) step 0</td><td>\(B=0\Rightarrow\Delta W=0\)</td><td>starts exactly as the pre-trained model</td></tr></tbody></table></div>
+<ul><li>A is random Gaussian so gradients reach B immediately.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] Multi-tenant. A 13B model in FP16 (26 GB) must serve 30 tasks. (a) Storage with 30 full fine-tuned copies. (b) Storage with LoRA (40 layers, d = 5120, r = 8, on q and v) — adapter size and total. (c) One-line conclusion.</summary>
-<div class="answer"><p>(a) 30 × 26 GB = <strong>780 GB</strong>. (b) Per adapted matrix \( 8\times(5120+5120)=81{,}920 \); 2 per layer × 40 layers = 80 matrices → 6,553,600 parameters ≈ 13.1 MB (FP16) per task; 30 tasks ≈ 393 MB. Total ≈ 26 GB + 0.39 GB ≈ <strong>26.4 GB</strong>. (c) ~30× less storage; swap adapters per request on one base.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) 30 full copies</td><td>30 × 26 GB</td><td>780 GB</td></tr><tr><td>(b) per matrix</td><td>8 × (5120 + 5120)</td><td>81,920</td></tr><tr><td>(b) per adapter</td><td>× 2 × 40 layers</td><td>6,553,600 params ≈ 13.1 MB</td></tr><tr><td>(b) 30 adapters</td><td>30 × 13.1 MB</td><td>≈ 393 MB</td></tr><tr><td>(b) total</td><td>26 GB + 0.39 GB</td><td>≈ 26.4 GB</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (c) About 30× less storage; swap adapters per request on one base.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] QLoRA memory. A 7B model: weights in FP16 vs NF4. Then give the three QLoRA techniques and one trade-off.</summary>
-<div class="answer"><p>FP16: 7B × 2 bytes = <strong>14 GB</strong>. NF4 ≈ 0.5 byte/param → ≈ <strong>3.5 GB</strong> (plus ≈ 0.11 GB of quantisation constants after double quantisation). Techniques: <strong>NF4</strong>, <strong>double quantisation</strong>, <strong>paged optimizers</strong>. Trade-off: quantisation error may give slightly higher loss than 16-bit LoRA and de-quantisation adds compute per matmul.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Format</th><th>Bytes per parameter</th><th>7B model</th></tr></thead><tbody><tr><td>FP16</td><td>2</td><td>14 GB</td></tr><tr><td>NF4 (4-bit)</td><td>≈ 0.5</td><td>≈ 3.5 GB (+ ≈ 0.11 GB constants with double quantisation)</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>QLoRA technique</th><th>What it does</th></tr></thead><tbody><tr><td>NF4</td><td>4-bit format suited to normally distributed weights</td></tr><tr><td>Double quantisation</td><td>quantises the quantisation constants</td></tr><tr><td>Paged optimizers</td><td>pages optimizer state to CPU memory on spikes</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Trade-off: slightly higher loss than 16-bit LoRA and extra de-quantisation compute.</p>
+</div></details>
 
 <details class="collapsible"><summary>P8 [5] Compare full fine-tuning, LoRA and adapters on: trainable parameters, memory, inference latency, storage per task, forgetting.</summary>
-<div class="answer"><div class="table-scroll"><table><thead><tr><th></th><th>Full FT</th><th>LoRA</th><th>Adapters</th></tr></thead><tbody>
-<tr><td>Trainable</td><td>All weights</td><td>\( r(d+k) \) per adapted matrix (~0.1–1%)</td><td>Small bottleneck MLPs</td></tr>
-<tr><td>Training memory</td><td>Highest</td><td>Low (optimizer state only for A, B)</td><td>Low</td></tr>
-<tr><td>Inference latency</td><td>None extra</td><td><strong>None if merged</strong> (\( W+\tfrac{\alpha}{r}BA \))</td><td>Small extra (added layers)</td></tr>
-<tr><td>Storage per task</td><td>Full model</td><td>Tiny adapter</td><td>Small</td></tr>
-<tr><td>Forgetting</td><td>Highest risk</td><td>Low (base frozen)</td><td>Low</td></tr></tbody></table></div></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Property</th><th>Full FT</th><th>LoRA</th><th>Adapters</th></tr></thead><tbody><tr><td>Trainable</td><td>all weights</td><td>\(r(d+k)\) per matrix (~0.1–1%)</td><td>small bottleneck MLPs</td></tr><tr><td>Training memory</td><td>highest</td><td>low</td><td>low</td></tr><tr><td>Inference latency</td><td>none extra</td><td>none if merged (\(W+\tfrac{\alpha}{r}BA\))</td><td>small extra</td></tr><tr><td>Storage per task</td><td>full model</td><td>tiny</td><td>small</td></tr><tr><td>Forgetting</td><td>highest risk</td><td>low (base frozen)</td><td>low</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] You have no annotators but need 5,000 medical instruction–response pairs. Describe a pipeline. Which dataset is the template?</summary>
-<div class="answer"><p><strong>Hybrid pipeline</strong> (Self-Instruct style): (1) write a small gold seed set (e.g. 100–200 tasks) by clinicians; (2) <strong>synthetic expansion</strong> with a stronger teacher LLM to generate new instructions and answers; (3) <strong>validation/filtering</strong> (deduplicate, check format, drop low-quality or unsafe items, have experts spot-check); (4) store as <strong>JSONL</strong> with <code>instruction/input/output</code> and render with the model's chat template. Template: Self-Instruct (175 seeds → 52K) / Alpaca.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Action</th></tr></thead><tbody><tr><td>1. Seed</td><td>clinicians write 100–200 gold tasks</td></tr><tr><td>2. Expand</td><td>stronger teacher LLM generates new instructions and answers</td></tr><tr><td>3. Filter</td><td>deduplicate, check format, drop unsafe or weak items, expert spot-check</td></tr><tr><td>4. Store</td><td>JSONL <code>instruction/input/output</code>, rendered with the chat template</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Template dataset: Self-Instruct (175 seeds → 52K) / Alpaca.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] Which method, and why? (a) a 70B model, one 48 GB GPU; (b) 40 clients each need a slightly different tone; (c) teach a base model a new domain's vocabulary with unlabeled text; (d) make a base model follow instructions; (e) combine two fine-tunes of the same base into one model.</summary>
-<div class="answer"><ul><li>(a) <strong>QLoRA</strong> — 4-bit frozen base + BF16 adapters (65B fits in 48 GB).</li><li>(b) <strong>Multi-tenant LoRA</strong> — one base, 40 adapters.</li><li>(c) <strong>Continued pre-training</strong> with replay (original LM objective, unlabeled).</li><li>(d) <strong>Instruction fine-tuning (SFT)</strong> on instruction–response data (full or PEFT).</li><li>(e) <strong>Model merging</strong> (linear weight averaging / model soups) — one model, no extra inference cost.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Method</th><th>Why</th></tr></thead><tbody><tr><td>(a) 70B, one 48 GB GPU</td><td>QLoRA</td><td>4-bit frozen base + adapters fits</td></tr><tr><td>(b) 40 client tones</td><td>Multi-tenant LoRA</td><td>one base, 40 adapters</td></tr><tr><td>(c) new vocabulary, unlabeled</td><td>CPT with replay</td><td>original LM objective</td></tr><tr><td>(d) follow instructions</td><td>Instruction fine-tuning (SFT)</td><td>instruction–response data, full or PEFT</td></tr><tr><td>(e) combine two fine-tunes</td><td>Model merging</td><td>weight averaging, no extra inference cost</td></tr></tbody></table></div>
+</div></details>
 
 <div class="lab" id="lab-pick">
   <span class="k">Lab · which method?</span>

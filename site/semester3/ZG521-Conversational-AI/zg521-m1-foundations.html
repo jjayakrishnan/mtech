@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -217,7 +218,7 @@
 </div>
 <div class="card green">
   <h4><span class="k">Worked mini-example</span>"Why was I charged twice at Amazon?" (from the deck)</h4>
-  <p><strong>Request:</strong> intent billing_inquiry, merchant Amazon, issue duplicate; user authenticated. <strong>Routing:</strong> banking agent with tools <code>get_transactions</code>, <code>get_transaction_details</code>. <strong>Reasoning ⇄ Tool loop:</strong> round 1, fetch last 7 days of Amazon charges → two charges of $89.99; round 2, compare details → same order, the second is a pending hold; round 3, enough evidence, exit the loop. <strong>Memory:</strong> store the transaction IDs for follow-ups. <strong>Safety:</strong> charges belong to this user, no card numbers in reply or logs, no dispute filed without consent. <strong>Response:</strong> "Both charges come from one order; the second is a pending hold that should drop off. Shall I raise a dispute if it posts twice?"</p>
+  <ul><li><strong>Request:</strong> intent billing_inquiry, merchant Amazon, issue duplicate; user authenticated.</li><li><strong>Routing:</strong> banking agent with tools <code>get_transactions</code>, <code>get_transaction_details</code>.</li><li><strong>Reasoning ⇄ Tool loop:</strong> round 1, fetch last 7 days of Amazon charges → two charges of $89.99; round 2, compare details → same order, the second is a pending hold; round 3, enough evidence, exit the loop.</li><li><strong>Memory:</strong> store the transaction IDs for follow-ups.</li><li><strong>Safety:</strong> charges belong to this user, no card numbers in reply or logs, no dispute filed without consent.</li><li><strong>Response:</strong> "Both charges come from one order; the second is a pending hold that should drop off.</li><li>Shall I raise a dispute if it posts twice?"</li></ul>
 </div>
 
 <h2 id="pattern">What the exam asks</h2>
@@ -433,50 +434,85 @@
 <tr><td>6 Safety</td><td>Confirm total cost before any payment; do not charge a hotel unless the flight is confirmed; PII and card data not echoed or logged; prices quoted only from tool results; a compensation path (cancel or refund) if the second booking fails.</td></tr>
 <tr><td>7 Response</td><td>Itinerary summary: flight, PNR, times, hotel, address, price, cancellation terms; ask whether to add to the calendar.</td></tr>
 </tbody></table></div>
-<p><strong>How the dependency is handled (the 2-mark idea):</strong> the Reasoning stage keeps an ordered plan with a <strong>precondition on the hotel step</strong> ("flight status = confirmed"), the Memory stage holds that state, and the tool loop checks the result of the flight call before it plans the hotel call. This avoids a hotel booking for a flight that never happens.</p></div>
+<ul><li><strong>How the dependency is handled (the 2-mark idea):</strong> the Reasoning stage keeps an ordered plan with a <strong>precondition on the hotel step</strong> ("flight status = confirmed"), the Memory stage holds that state, and the tool loop checks the result of the flight call before it plans the hotel call.</li><li>This avoids a hotel booking for a flight that never happens.</li></ul></div>
 
 <h2 id="pp3">Sample paper · Q1 — airline rebooking [5 marks, Ma'am's own answer]</h2>
 <div class="card"><h4><span class="k">Question (summary)</span></h4>
 <p>"My flight AI-302 DEL→BLR tomorrow has been cancelled. Rebook me on the earliest flight that lands before 2 PM, and use my travel credit to cover any fare difference." Tool results: <code>get_booking</code> says AI-302 cancelled, credit ₹2,500; <code>search_flights</code>: 6E-201 (06:00–08:50), AI-504 (08:15–11:05, difference ₹1,200), UK-811 (10:30–13:20, difference ₹0); <code>check_seats(6E-201)</code> sold out; <code>check_seats(AI-504)</code> 3 seats. (a) Map the seven stages (3.5). (b) Trace the ReAct loop and name the flight; why does this need the loop but "what is my flight status?" does not (1). (c) Where must the agent pause for a human (0.5).</p></div>
 <div class="card green"><h4><span class="k">Her model answer (condensed)</span> <span class="pill">official</span></h4>
-<ul>
-  <li><strong>(a)</strong> <strong>Request:</strong> authenticated session, sanitise; intent rebook_cancelled_flight; flight AI-302, DEL→BLR, tomorrow, arrive before 14:00, pay with credit. <strong>Routing:</strong> rebooking agent; tools get_booking, search_flights, check_seats, rebook, apply_credit; check the user may modify the booking. <strong>Reasoning:</strong> confirm cancellation and credit → search flights → filter arrival &lt; 14:00 → sort by arrival → check seats on the earliest → compare the fare difference with the credit → ask for confirmation → rebook. <strong>Tools:</strong> get_booking(user_id from session, AI-302); search_flights; check_seats(6E-201) then check_seats(AI-504); after approval rebook(AI-504) and apply_credit(₹1,200). <strong>Memory:</strong> original PNR, chosen flight, credit used ₹1,200, credit left ₹1,300, preference for early arrival. <strong>Safety:</strong> booking belongs to this user; <strong>user_id comes from the session, never from the model's text</strong>; no card or ID in reply or logs; fares and seats only from tools; <strong>no rebooking or credit use without explicit consent</strong>. <strong>Response:</strong> offer AI-504 08:15→11:05, ₹1,200 from credit, ₹1,300 left, mention UK-811 at ₹0; ask for confirmation, then send the itinerary.</li>
-  <li><strong>(b) Loop:</strong> (1) confirm cancellation and credit (credit ₹2,500); (2) search → three flights, all land before 14:00, earliest 6E-201; (3) check_seats(6E-201) → sold out; (4) check_seats(AI-504) → 3 seats, difference ₹1,200 ≤ ₹2,500, goal met, exit. <strong>Offer AI-504.</strong> The loop is needed because each step depends on the last result (a sold-out flight forces re-planning); a flight-status question is one lookup, so it goes straight from one tool call to Response.</li>
-  <li><strong>(c) Human in the loop:</strong> before <code>rebook</code> and <code>apply_credit</code>, because they change a real booking and spend the user's money, which is hard to reverse; the user may also prefer UK-811 at no extra cost.</li>
-</ul>
-<p><strong>Marking pattern (from her rubric style):</strong> marks are given for stage-specific content (not generic words), for identifying the loop and its exit condition, and for naming the consent point with a reason.</p></div>
+<p><strong>(a) Seven stages (scenario: AI-302 cancelled; land before 2 PM; use travel credit)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody><tr><td>1 Request</td><td>authenticate, sanitise; intent rebook_cancelled_flight; AI-302 DEL→BLR, tomorrow, before 14:00, pay with credit</td></tr><tr><td>2 Routing</td><td>rebooking agent; tools get_booking, search_flights, check_seats, rebook, apply_credit; check user may modify booking</td></tr><tr><td>3 Reasoning</td><td>confirm cancellation and credit → search → filter &lt; 14:00 → sort → check seats → compare fare difference with credit → ask → rebook</td></tr><tr><td>4 Tools</td><td>get_booking, search_flights, check_seats(6E-201), check_seats(AI-504); after approval rebook, apply_credit(₹1,200)</td></tr><tr><td>5 Memory</td><td>original PNR, new flight, credit used ₹1,200, left ₹1,300, early-arrival preference</td></tr><tr><td>6 Safety</td><td>user_id from session, never from model text; no card/ID in reply or logs; fares and seats only from tools; explicit consent</td></tr><tr><td>7 Response</td><td>offer AI-504 08:15→11:05, ₹1,200 from credit, ₹1,300 left, mention UK-811 at ₹0; confirm, send itinerary</td></tr></tbody></table></div>
+<p><strong>(b) ReAct loop trace</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Action</th><th>Observation</th></tr></thead><tbody><tr><td>1</td><td>get_booking</td><td>AI-302 cancelled, credit ₹2,500</td></tr><tr><td>2</td><td>search_flights</td><td>three flights before 14:00; earliest 6E-201</td></tr><tr><td>3</td><td>check_seats(6E-201)</td><td>sold out</td></tr><tr><td>4</td><td>check_seats(AI-504)</td><td>3 seats, ₹1,200 ≤ ₹2,500: goal met, exit</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Offer <strong>AI-504</strong>.</p>
+<div class="table-scroll"><table><thead><tr><th>Question</th><th>Needs loop?</th><th>Why</th></tr></thead><tbody><tr><td>Rebooking</td><td>yes</td><td>each step depends on the last result</td></tr><tr><td>"What is my flight status?"</td><td>no</td><td>one lookup, then respond</td></tr></tbody></table></div>
+<p><strong>(c) Human-in-the-loop</strong></p>
+<ul><li>Pause before <code>rebook</code> and <code>apply_credit</code>: they change a real booking and spend money, hard to reverse.</li><li>The user may prefer UK-811 at no extra cost.</li></ul>
+<p><strong>Where marks go</strong></p>
+<ul><li>Stage-specific content, the loop and its exit condition, the consent point with a reason.</li></ul>
+</div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [6] Apply the 7 stages to: "I lost my card at City Mall; block it and tell me my last three transactions."</summary>
-<div class="answer"><p>Request: authenticated; intents block_card, list_transactions; entities card (ask which if several), merchant City Mall, count 3. Routing: banking agent; tools block_card, get_transactions. Reasoning: block first (urgent), then fetch. Tools: block_card(card_id) → confirmed; get_transactions(limit=3). Memory: card blocked at time T; offer replacement later. Safety: verify identity (OTP) before blocking; no full card numbers in output; confirm before irreversible block. Response: "Card ending 1234 is blocked. Last three: …. Shall I order a replacement?"</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>Card-blocking request</th></tr></thead><tbody><tr><td>Request</td><td>authenticated; intents block_card, list_transactions; which card; City Mall; count 3</td></tr><tr><td>Routing</td><td>banking agent; tools block_card, get_transactions</td></tr><tr><td>Reasoning</td><td>block first (urgent), then fetch</td></tr><tr><td>Tools</td><td>block_card(card_id) → confirmed; get_transactions(limit=3)</td></tr><tr><td>Memory</td><td>card blocked at time T; offer replacement</td></tr><tr><td>Safety</td><td>verify identity (OTP) and confirm before blocking; no full card numbers</td></tr><tr><td>Response</td><td>"Card ending 1234 is blocked. Last three: …. Order a replacement?"</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] Which of these need the ReAct loop and which skip tools? (a) "What is 12×8?" (b) "Cancel my last order and refund it to the original card." (c) "Hello!" (d) "Find the cheapest hotel near me and book it."</summary>
-<div class="answer"><p>(a) skip (or one calculator call); (c) skip, go straight to Response; (b) loop: look up the order, check cancellable, cancel, check refund status; (d) loop: search, compare, confirm, book. The test: does the next step depend on the previous tool result?</p></div></details>
+<div class="answer">
+<p><strong>Answer:</strong> Test: does the next step depend on the previous tool result?</p>
+<div class="table-scroll"><table><thead><tr><th>Request</th><th>Loop or skip</th><th>Steps</th></tr></thead><tbody><tr><td>(a) 12×8</td><td>skip</td><td>answer (or one calculator call)</td></tr><tr><td>(b) cancel and refund</td><td>loop</td><td>look up → check cancellable → cancel → check refund</td></tr><tr><td>(c) "Hello!"</td><td>skip</td><td>straight to Response</td></tr><tr><td>(d) cheapest hotel and book</td><td>loop</td><td>search → compare → confirm → book</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P3 [4] Compare Level 2 and Level 3 systems with a banking example.</summary>
-<div class="answer"><p>Level 2 (assistant) answers "what is my balance?" using a tool and the user drives each step. Level 3 (agent) takes the goal "dispute the duplicate Amazon charge": plans, fetches transactions, compares details, drafts the dispute, asks for approval, files it, and monitors the outcome in a plan → act → evaluate loop.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>Level 2 (assistant)</th><th>Level 3 (agent)</th></tr></thead><tbody><tr><td>Example</td><td>"What is my balance?"</td><td>"Dispute the duplicate Amazon charge"</td></tr><tr><td>Who drives</td><td>user, step by step</td><td>agent plans toward the goal</td></tr><tr><td>Actions</td><td>one tool call</td><td>fetch → compare → draft → approval → file → monitor</td></tr><tr><td>Loop</td><td>none</td><td>plan → act → evaluate</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] Why is "an LLM is not an agent"? Map each limitation to a remedy.</summary>
-<div class="answer"><p>An LLM only generates text. Real-time data: tools. Hallucination: RAG. Cannot act: function calling. No memory beyond the window: external memory. Arithmetic errors: calculator or code execution. The agent is the system that combines the LLM with these and a control loop.</p></div></details>
+<div class="answer">
+<p><strong>Answer:</strong> An LLM only generates text; an agent = LLM + tools + memory + control loop.</p>
+<div class="table-scroll"><table><thead><tr><th>LLM limitation</th><th>Remedy</th></tr></thead><tbody><tr><td>No real-time data</td><td>tools</td></tr><tr><td>Hallucination</td><td>RAG</td></tr><tr><td>Cannot act</td><td>function calling</td></tr><tr><td>No memory beyond window</td><td>external memory</td></tr><tr><td>Arithmetic errors</td><td>calculator / code execution</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P5 [4] Train BPE on: low ×5, lower ×2, newest ×6, widest ×3 for the first two merges (ties alphabetical).</summary>
-<div class="answer"><p>Count pairs over the corpus (low ×5, lower ×2, newest ×6, widest ×3): (e,s) = 6 + 3 = 9; (s,t) = 6 + 3 = 9; (w,e) = 2 + 6 = 8; (l,o) = 5 + 2 = 7; (o,w) = 5 + 2 = 7; the rest are smaller. <strong>Merge 1:</strong> (e,s) and (s,t) tie at 9, so the alphabetical rule picks (e,s), giving "es". Newest becomes n e w es t and widest becomes w i d es t. <strong>Merge 2:</strong> (es,t) = 6 + 3 = 9 is now the top pair, giving "est". Check it in the BPE lab.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Pair</th><th>Count (word freq)</th><th>Merge 1</th></tr></thead><tbody><tr><td>(e,s)</td><td>6 + 3 = 9</td><td><strong>chosen</strong> (alphabetical before st)</td></tr><tr><td>(s,t)</td><td>6 + 3 = 9</td><td>tie</td></tr><tr><td>(w,e)</td><td>2 + 6 = 8</td><td>—</td></tr><tr><td>(l,o), (o,w)</td><td>5 + 2 = 7</td><td>—</td></tr></tbody></table></div>
+<p><strong>After merge 1</strong></p>
+<ul><li>newest = n e w es t; widest = w i d es t.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Merge</th><th>Pair</th><th>Count</th><th>New token</th></tr></thead><tbody><tr><td>1</td><td>(e,s)</td><td>9</td><td>es</td></tr><tr><td>2</td><td>(es,t)</td><td>6 + 3 = 9</td><td>est</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] 5,000 conversations a day, each 6,000 input and 800 output tokens. Cost per day on GPT-4o ($2.50/$10) and GPT-4o mini ($0.15/$0.60)?</summary>
-<div class="answer"><p>GPT-4o: input 6,000 × 2.50/1M = $0.015; output 800 × 10/1M = $0.008; $0.023 per conversation × 5,000 = <strong>$115/day</strong>. Mini: 6,000 × 0.15/1M = $0.0009; 800 × 0.60/1M = $0.00048; $0.00138 × 5,000 = <strong>$6.90/day</strong>, about 16.7× cheaper.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step (per conversation)</th><th>GPT-4o ($2.50 / $10)</th><th>GPT-4o mini ($0.15 / $0.60)</th></tr></thead><tbody><tr><td>Input 6,000 tokens</td><td>$0.015</td><td>$0.0009</td></tr><tr><td>Output 800 tokens</td><td>$0.008</td><td>$0.00048</td></tr><tr><td>Total</td><td>$0.023</td><td>$0.00138</td></tr><tr><td>× 5,000 per day</td><td><strong>$115</strong></td><td><strong>$6.90</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Mini is about 16.7× cheaper.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [4] Why must stage 6 (Safety) and stage 5 (Memory) be called "cross-cutting"?</summary>
-<div class="answer"><p>Memory is read at Request (context), Reasoning (preferences) and written after tool calls and the response. Safety guards the input on the way in (injection, PII) and the output before delivery (toxicity, hallucination, authorisation), and gates actions (consent). They are not one step at one place; they apply throughout.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>Why it is cross-cutting</th></tr></thead><tbody><tr><td>Memory</td><td>read at Request and Reasoning; written after tools and response</td></tr><tr><td>Safety</td><td>guards input (injection, PII), output (toxicity, hallucination, authorisation) and actions (consent)</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Neither is one step in one place.</p>
+</div></details>
 
 <details class="collapsible"><summary>P8 [6] Map the pipeline for an insurance claims agent: "My car was hit in a parking lot yesterday; start a claim and tell me what documents I need."</summary>
-<div class="answer"><p>Request: intent start_claim + list_documents; entities incident type collision, date yesterday, place parking lot; verify policy holder. Routing: claims agent; tools lookup_policy, create_claim, get_required_documents. Reasoning: verify the policy is active and covers collision → create claim → fetch document list for this claim type. Tools: lookup_policy(id) → create_claim(...) → get_required_documents(claim_type). Memory: claim ID, policy, date; missing information. Safety: confirm before filing; no policy numbers in logs; don't promise approval. Response: claim number, document checklist (FIR/photos/estimate), next steps.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Stage</th><th>Insurance claim</th></tr></thead><tbody><tr><td>Request</td><td>intents start_claim, list_documents; collision, yesterday, parking lot; verify policy holder</td></tr><tr><td>Routing</td><td>claims agent; tools lookup_policy, create_claim, get_required_documents</td></tr><tr><td>Reasoning</td><td>verify policy active and covers collision → create → fetch documents</td></tr><tr><td>Tools</td><td>lookup_policy(id) → create_claim(…) → get_required_documents(type)</td></tr><tr><td>Memory</td><td>claim ID, policy, date, missing information</td></tr><tr><td>Safety</td><td>confirm before filing; no policy numbers in logs; no promise of approval</td></tr><tr><td>Response</td><td>claim number, checklist (FIR, photos, estimate), next steps</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] Give two reasons why Ma'am says "numbering is not a strict timeline".</summary>
-<div class="answer"><p>Memory and Safety act at several points, and Reasoning ⇄ Tool Invocation repeat; a simple question skips Reasoning and Tools altogether. The numbers only label the components.</p></div></details>
+<div class="answer">
+<ul><li>Memory and Safety act at several points.</li><li>Reasoning ⇄ Tool Invocation repeat.</li><li>A simple question skips Reasoning and Tools.</li></ul>
+<p><strong>Answer:</strong> The numbers label components; they are not a strict timeline.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] State the human-in-the-loop point for a loan-approval agent and justify.</summary>
-<div class="answer"><p>Before disbursing or finalising approval: the action has legal and financial consequences, is hard to reverse, and may involve bias risk; a human reviews borderline or high-value cases. Routine read-only steps need no pause.</p></div></details>
+<div class="answer">
+<p><strong>Answer:</strong> Pause before final approval or disbursement.</p>
+<div class="table-scroll"><table><thead><tr><th>Reason</th><th>Detail</th></tr></thead><tbody><tr><td>Consequence</td><td>legal and financial</td></tr><tr><td>Reversibility</td><td>hard to undo</td></tr><tr><td>Bias risk</td><td>human reviews borderline and high-value cases</td></tr></tbody></table></div>
+<ul><li>Read-only steps need no pause.</li></ul>
+</div></details>
 
 <h2 id="templates">Answer templates</h2>
 <div class="table-scroll"><table>

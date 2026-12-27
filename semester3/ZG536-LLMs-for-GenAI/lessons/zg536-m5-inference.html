@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -211,7 +212,7 @@
 </div>
 <div class="card green">
   <h4><span class="k">Worked mini-example</span>The notebook budget</h4>
-  <p>The notebook has 4,096 lines (the context window). The question uses 2,400 lines. You allowed 1,800 new words. But only 4,096 − 2,400 = <strong>1,696</strong> lines are left, so the answer can be at most min(1,800, 1,696) = <strong>1,696</strong> words — the <em>notebook</em> runs out first (that is Ma'am's sample Q7(c)).</p>
+  <ul><li>The notebook has 4,096 lines (the context window).</li><li>The question uses 2,400 lines.</li><li>You allowed 1,800 new words.</li><li>But only 4,096 − 2,400 = <strong>1,696</strong> lines are left, so the answer can be at most min(1,800, 1,696) = <strong>1,696</strong> words — the <em>notebook</em> runs out first (that is Ma'am's sample Q7(c)).</li></ul>
 </div>
 
 <h2 id="pattern">What the exam asks</h2>
@@ -310,11 +311,11 @@
 <h3>The slide's two worked examples</h3>
 <div class="card green">
   <h4><span class="k">Example 1 (slide 42)</span></h4>
-  <p>Next-word probabilities after "I took my dog…": for 0.40, to 0.25, with 0.17, and 0.13, by 0.05. <strong>Top-K = 3:</strong> keep for, to, with (sum 0.82) → 0.40/0.82 = <strong>0.487</strong>, 0.25/0.82 = <strong>0.305</strong>, 0.17/0.82 = <strong>0.207</strong>. <strong>Top-P = 0.8:</strong> cumulative 0.40, 0.65, 0.82 ≥ 0.8 → same three tokens, same renormalised values.</p>
+  <ul><li>Next-word probabilities after "I took my dog…": for 0.40, to 0.25, with 0.17, and 0.13, by 0.05.</li><li><strong>Top-K = 3:</strong> keep for, to, with (sum 0.82) → 0.40/0.82 = <strong>0.487</strong>, 0.25/0.82 = <strong>0.305</strong>, 0.17/0.82 = <strong>0.207</strong>.</li><li><strong>Top-P = 0.8:</strong> cumulative 0.40, 0.65, 0.82 ≥ 0.8 → same three tokens, same renormalised values.</li></ul>
 </div>
 <div class="card green">
   <h4><span class="k">Example 2 (slides 43–44)</span> "The hero opened the chest and found…"</h4>
-  <p>gold 0.40 · a 0.25 · treasure 0.15 · an 0.10 · nothing 0.05 · magic 0.03 · his 0.015 · a dragon 0.005. <strong>Greedy:</strong> gold. <strong>Top-K = 3:</strong> gold, a, treasure — "it will never pick magic". <strong>Top-P = 0.80:</strong> 0.40 + 0.25 + 0.15 = 0.80 → gold, a, treasure; sample at random from them.</p>
+  <ul><li>gold 0.40 · a 0.25 · treasure 0.15 · an 0.10 · nothing 0.05 · magic 0.03 · his 0.015 · a dragon 0.005.</li><li><strong>Greedy:</strong> gold.</li><li><strong>Top-K = 3:</strong> gold, a, treasure — "it will never pick magic".</li><li><strong>Top-P = 0.80:</strong> 0.40 + 0.25 + 0.15 = 0.80 → gold, a, treasure; sample at random from them.</li></ul>
 </div>
 
 <!-- ============ 5 ============ -->
@@ -350,66 +351,128 @@
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>Distribution: gold 0.40, a 0.25, treasure 0.15, an 0.10, nothing 0.05, magic 0.03, his 0.015, dragon 0.005. (a) Greedy: which token, one-line justification. (b) Top-K with K = 3: retained tokens and renormalised probabilities. (c) Top-P with p = 0.90: retained tokens with the cumulative calculation. (d) In 1–2 lines, why does Top-P adapt to the distribution's shape better than Top-K?</p></div>
 <div class="card green"><h4><span class="k">Model answer</span></h4>
-<p><strong>(a)</strong> <strong>gold</strong> (0.40): greedy picks the single highest-probability token, so selection is deterministic. <strong>(b)</strong> Retained: gold 0.40, a 0.25, treasure 0.15; sum = 0.80 → <strong>gold 0.400/0.80 = 0.500, a 0.25/0.80 = 0.3125, treasure 0.15/0.80 = 0.1875</strong> (sum 1). <strong>(c)</strong> Cumulative: gold 0.40 → a 0.65 → treasure 0.80 → an <strong>0.90</strong> ≥ 0.90. Retained: <strong>gold, a, treasure, an</strong>. <strong>(d)</strong> Top-P uses a single probability threshold, so a <em>sharp</em> distribution (one token at 0.85) yields just one token (decisive) and a <em>flat</em> one yields many (creative); Top-K always keeps exactly K tokens regardless of shape, so it can over-restrict a diverse distribution or include unwanted low-probability tokens from a sharp one.</p></div>
+<p><strong>Answer:</strong> (a) Greedy picks <strong>gold</strong> (0.40): the single highest probability, so deterministic.</p>
+<p><strong>(b) Top-K, K = 3 (sum of kept = 0.80)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>p ÷ 0.80</th></tr></thead><tbody><tr><td>gold</td><td>0.40</td><td>0.500</td></tr><tr><td>a</td><td>0.25</td><td>0.3125</td></tr><tr><td>treasure</td><td>0.15</td><td>0.1875</td></tr></tbody></table></div>
+<p><strong>(c) Top-P, p = 0.90</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>Cumulative</th><th>Keep?</th></tr></thead><tbody><tr><td>gold</td><td>0.40</td><td>0.40</td><td>yes</td></tr><tr><td>a</td><td>0.25</td><td>0.65</td><td>yes</td></tr><tr><td>treasure</td><td>0.15</td><td>0.80</td><td>yes</td></tr><tr><td>an</td><td>0.10</td><td>0.90 ≥ 0.90</td><td>yes, stop</td></tr></tbody></table></div>
+<p><strong>(d) Why Top-P adapts to shape</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Distribution</th><th>Top-P</th><th>Top-K</th></tr></thead><tbody><tr><td>Sharp (one token 0.85)</td><td>keeps 1: decisive</td><td>still keeps K, adds unwanted tokens</td></tr><tr><td>Flat</td><td>keeps many: creative</td><td>still keeps K, over-restricts</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp2">EC-2 Regular Set 2 · Q5 — "The customer walked into the café and ordered…" [1 + 1.5 + 1 + 1.5 = 5]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>coffee 0.60, tea 0.20, water 0.08, juice 0.05, soda 0.03, milk 0.02, cocoa 0.015, lemonade 0.005. (a) Top-K with K = 1: which token, which standard strategy is it equivalent to, justify. (b) Top-K with K = 2: retained tokens and renormalised probabilities. (c) Top-P with p = 0.95: retained tokens with the cumulative calculation. (d) Pure random sampling from the full distribution has a problem related to the long tail: (i) what, (ii) how does Top-K address it?</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; computed here</span></h4>
-<p><strong>(a)</strong> <strong>coffee</strong>; this is <strong>greedy decoding</strong>, since keeping only the single most probable token means always choosing the argmax (deterministic). <strong>(b)</strong> Retained coffee 0.60, tea 0.20; sum 0.80 → <strong>coffee 0.75, tea 0.25</strong>. <strong>(c)</strong> Cumulative: coffee 0.60 → tea 0.80 → water 0.88 → juice 0.93 → <strong>soda 0.96</strong> ≥ 0.95. Retained: <strong>coffee, tea, water, juice, soda</strong> (0.93 is still below 0.95, so soda is needed). <strong>(d)</strong> (i) The distribution has a <strong>long tail of many low-probability tokens</strong> (milk, cocoa, lemonade, … here 12% of the mass is outside the top three); each is unlikely but together they are likely enough to be drawn, producing odd or incoherent text. (ii) <strong>Top-K truncates the tail</strong>: only the K most probable tokens are kept and renormalised, so the low-probability tail is never sampled.</p></div>
+<p><strong>Answer:</strong> (a) K = 1 gives <strong>coffee</strong>. This is <strong>greedy decoding</strong>: always the argmax, deterministic.</p>
+<p><strong>(b) Top-K, K = 2 (sum 0.80)</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>Renormalised</th></tr></thead><tbody><tr><td>coffee</td><td>0.60</td><td>0.75</td></tr><tr><td>tea</td><td>0.20</td><td>0.25</td></tr></tbody></table></div>
+<p><strong>(c) Top-P, p = 0.95</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>coffee</th><th>tea</th><th>water</th><th>juice</th><th>soda</th></tr></thead><tbody><tr><td>p</td><td>0.60</td><td>0.20</td><td>0.08</td><td>0.05</td><td>0.03</td></tr><tr><td>Cumulative</td><td>0.60</td><td>0.80</td><td>0.88</td><td>0.93</td><td><strong>0.96 ≥ 0.95</strong></td></tr></tbody></table></div>
+<ul><li>Keep all five (0.93 is still below 0.95).</li></ul>
+<p><strong>(d) Long tail</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Answer</th></tr></thead><tbody><tr><td>(i) Problem</td><td>many unlikely tokens (12% of mass outside the top three) are together likely to be drawn: odd text</td></tr><tr><td>(ii) Top-K fix</td><td>keep only the K most probable and renormalise; the tail is never sampled</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp3">EC-2 Makeup · Q5 — temperature [1.5 + 0.5 + 2 + 1 = 5]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>(a) Qualitative effect on the output distribution of T = 1, T &gt; 1, T &lt; 1. (b) Which standard strategy is approached as T → 0? (c) Logits at T = 1: gold = 2.5, magic = −1.1 (probabilities 0.40 and 0.03). Apply T = 1.5: (i) the scaled logits; (ii) which probability increases and which decreases, and why. (d) What general principle about temperature in production APIs does this illustrate?</p></div>
 <div class="card green"><h4><span class="k">Model answer</span></h4>
-<p><strong>(a)</strong> T = 1: unchanged. T &gt; 1: flatter, mass moves from the top token to less probable ones, more random and creative, possibly less coherent. T &lt; 1: sharper, mass concentrates on the top token(s), more deterministic and focused. <strong>(b)</strong> <strong>Greedy decoding</strong>: the highest logit's probability tends to 1. <strong>(c)(i)</strong> gold: 2.5 / 1.5 = <strong>1.67</strong>; magic: −1.1 / 1.5 = <strong>−0.73</strong>. <strong>(ii)</strong> P(gold) <strong>decreases</strong>, P(magic) <strong>increases</strong>: dividing by T &gt; 1 shrinks the gaps between logits (1.67 − (−0.73) = 2.40 instead of 3.6), so softmax over closer logits is flatter — the dominant token loses mass and the rare token gains it. <strong>(d)</strong> Temperature is the universal dial in production LLM APIs for controlling creativity; small changes can noticeably raise the chance of unusual tokens, which is what makes outputs more diverse.</p></div>
+<p><strong>(a) Effect of temperature</strong></p>
+<div class="table-scroll"><table><thead><tr><th>T</th><th>Distribution</th><th>Behaviour</th></tr></thead><tbody><tr><td>T = 1</td><td>unchanged</td><td>as trained</td></tr><tr><td>T &gt; 1</td><td>flatter</td><td>random, creative, maybe less coherent</td></tr><tr><td>T &lt; 1</td><td>sharper</td><td>deterministic, focused</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> (b) As T → 0 it becomes <strong>greedy decoding</strong>.</p>
+<p><strong>(c) T = 1.5</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>Logit</th><th>Logit ÷ 1.5</th><th>Probability</th></tr></thead><tbody><tr><td>gold</td><td>2.5</td><td>1.67</td><td><strong>decreases</strong></td></tr><tr><td>magic</td><td>−1.1</td><td>−0.73</td><td><strong>increases</strong></td></tr></tbody></table></div>
+<ul><li>Why: the gap shrinks from 3.6 to 2.40, so softmax is flatter.</li><li>(d) Temperature is the creativity dial in production APIs; small changes noticeably raise unusual tokens.</li></ul>
+</div>
 
 <h2 id="pp4">Slides 47–50 · the exact temperature example (ln 27, ln 8, 0)</h2>
 <div class="card"><h4><span class="k">Setup (Ma'am: "another problem where the actual calculation is shown")</span></h4>
 <p>Logits chosen so everything works out exactly: gold = ln 27 (≈ 3.30), silver = ln 8 (≈ 2.08), magic = ln 1 = 0, using \( e^{\ln x}=x \).</p></div>
 <div class="card green"><h4><span class="k">Solution</span></h4>
-<p><strong>T = 1.</strong> \( e^{\ln27}=27,\ e^{\ln8}=8,\ e^0=1 \); sum 36 → gold 27/36 = <strong>3/4 = 75%</strong>, silver 8/36 = <strong>2/9 = 22.2%</strong>, magic 1/36 = <strong>2.78%</strong>.</p>
-<p><strong>T = 1.5.</strong> Dividing by 1.5 is multiplying by 2/3, so \( e^{(2/3)\ln x}=x^{2/3}=\sqrt[3]{x^2} \): gold \( 27^{2/3}=9 \), silver \( 8^{2/3}=4 \), magic \( 1^{2/3}=1 \); sum 14 → gold 9/14 = <strong>64.29%</strong> (−10.71 points), silver 4/14 = <strong>28.57%</strong> (+6.35), magic 1/14 = <strong>7.14%</strong> (+4.37, more than doubled). The changes sum to zero. <em>Flatter:</em> the top token fell, the two others rose.</p></div>
+<div class="eqbox">$$e^{\ln x}=x,\qquad e^{(\ln x)/1.5}=x^{2/3}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Token</th><th>Logit</th><th>T = 1: \(e^z\)</th><th>T = 1 prob</th><th>T = 1.5: \(x^{2/3}\)</th><th>T = 1.5 prob</th><th>Change</th></tr></thead><tbody><tr><td>gold</td><td>ln 27</td><td>27</td><td>75%</td><td>9</td><td>64.29%</td><td>−10.71</td></tr><tr><td>silver</td><td>ln 8</td><td>8</td><td>22.22%</td><td>4</td><td>28.57%</td><td>+6.35</td></tr><tr><td>magic</td><td>0</td><td>1</td><td>2.78%</td><td>1</td><td>7.14%</td><td>+4.37</td></tr><tr><td><strong>Sum</strong></td><td>—</td><td>36</td><td>100%</td><td>14</td><td>100%</td><td>0</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Flatter: the top token falls, the other two rise.</p>
+</div>
 
 <h2 id="pp5">Ma'am's sample deck · Q6 and Q7</h2>
 <div class="card"><h4><span class="k">Q6 — a distribution where Top-K and Top-P diverge</span></h4></div>
 <div class="card green"><h4><span class="k">Her model answer</span></h4>
-<p>Take a peaked distribution: top token 0.85, then 0.08 and 0.04. <strong>Top-K = 3</strong> keeps all three (including the low-probability ones); <strong>Top-P = 0.80</strong> keeps only the first (0.85 already exceeds 0.80). Here <strong>Top-P is more restrictive</strong>. Conversely in a very flat distribution where no small set reaches 0.80, Top-P keeps <em>many</em> tokens while Top-K = 3 still keeps three, so there <strong>Top-K is more restrictive</strong>.</p></div>
+<p><strong>Q6: when Top-K and Top-P differ</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Distribution</th><th>Top-K = 3</th><th>Top-P = 0.80</th><th>More restrictive</th></tr></thead><tbody><tr><td>Peaked (0.85, 0.08, 0.04)</td><td>keeps 3</td><td>keeps 1 (0.85 &gt; 0.80)</td><td>Top-P</td></tr><tr><td>Very flat</td><td>keeps 3</td><td>keeps many</td><td>Top-K</td></tr></tbody></table></div>
+<p><strong>Q7 (a) Four-step loop</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>What happens</th></tr></thead><tbody><tr><td>1. Input tokens</td><td>tokenise with chat template; load into context window</td></tr><tr><td>2. Compute probabilities</td><td>forward pass gives a distribution over the vocabulary</td></tr><tr><td>3. Select token</td><td>decoding strategy picks one and appends it</td></tr><tr><td>4. Stop or continue</td><td>check stop conditions; else go to step 2</td></tr></tbody></table></div>
+<p><strong>(b) Stop criteria</strong></p>
+<ul><li>Stop (end-of-turn) token emitted.</li><li>max_new_tokens reached.</li><li>Context window (prompt + generated) full.</li></ul>
+<p><strong>(c) Budget</strong></p>
+<div class="eqbox">$$\min(1800,\ 4096-2400)=\min(1800,1696)=1696$$</div>
+<p><strong>Answer:</strong> Maximum 1,696 tokens; the context window binds.</p>
+</div>
 <div class="card"><h4><span class="k">Q7 — loop, stop criteria and budget</span></h4></div>
 <div class="card green"><h4><span class="k">Her model answer</span></h4>
-<p><strong>(a) Four steps:</strong> ① <em>Input tokens</em> — tokenise with the chat template and load into the context window (the model's only input). ② <em>Compute probabilities</em> — a forward pass gives a distribution over the vocabulary. ③ <em>Select token</em> — a decoding strategy picks one token and appends it. ④ <em>Stop or continue?</em> — check stop conditions; if none, return to ②. <strong>(b) Three stop criteria:</strong> the stop (end-of-turn) token is emitted; max new tokens reached; max context (prompt + generated) reached. <strong>(c)</strong> context 4,096, prompt 2,400, max_new_tokens 1,800: limit 1 = 1,800; limit 2 = 4,096 − 2,400 = 1,696; <strong>maximum = 1,696; the context-window limit is binding</strong>.</p></div>
+<ul><li><strong>(a) Four steps:</strong> ① <em>Input tokens</em> — tokenise with the chat template and load into the context window (the model's only input).</li><li>② <em>Compute probabilities</em> — a forward pass gives a distribution over the vocabulary.</li><li>③ <em>Select token</em> — a decoding strategy picks one token and appends it.</li><li>④ <em>Stop or continue?</em> — check stop conditions; if none, return to ②.</li><li><strong>(b) Three stop criteria:</strong> the stop (end-of-turn) token is emitted; max new tokens reached; max context (prompt + generated) reached.</li><li><strong>(c)</strong> context 4,096, prompt 2,400, max_new_tokens 1,800: limit 1 = 1,800; limit 2 = 4,096 − 2,400 = 1,696;</li><li><strong>maximum = 1,696; the context-window limit is binding</strong>.</li></ul></div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [5] Distribution: rain 0.45, snow 0.20, wind 0.15, hail 0.10, fog 0.06, dust 0.04. (a) Greedy. (b) Top-K = 4 renormalised. (c) Top-P = 0.8 with cumulative sums. (d) Top-P = 0.5.</summary>
-<div class="answer"><p>(a) rain. (b) retained rain, snow, wind, hail, sum 0.90 → 0.500, 0.222, 0.167, 0.111. (c) cumulative 0.45, 0.65, 0.80 → keep rain, snow, wind (sum 0.80) → 0.5625, 0.25, 0.1875. (d) 0.45 &lt; 0.5, 0.65 ≥ 0.5 → keep rain, snow → 0.692, 0.308.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Kept (cumulative)</th><th>Renormalised</th></tr></thead><tbody><tr><td>(a) Greedy</td><td>rain</td><td>—</td></tr><tr><td>(b) K = 4 (sum 0.90)</td><td>rain, snow, wind, hail</td><td>0.500, 0.222, 0.167, 0.111</td></tr><tr><td>(c) p = 0.8 (0.45, 0.65, 0.80)</td><td>rain, snow, wind</td><td>0.5625, 0.25, 0.1875</td></tr><tr><td>(d) p = 0.5 (0.45, 0.65)</td><td>rain, snow</td><td>0.692, 0.308</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P2 [3] Logits (3, 1, 0) at T = 1 and at T = 2. Probabilities, and what changed?</summary>
-<div class="answer"><p>T = 1: \( e^3=20.09,\ e^1=2.72,\ e^0=1 \), sum 23.81 → 0.844, 0.114, 0.042. T = 2: logits (1.5, 0.5, 0): 4.48, 1.65, 1.00, sum 7.13 → 0.628, 0.231, 0.140. The top token drops from 84% to 63% and the others rise: flatter.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>Token 1</th><th>Token 2</th><th>Token 3</th><th>Sum of \(e^z\)</th></tr></thead><tbody><tr><td>T = 1: logits (3, 1, 0)</td><td>0.844</td><td>0.114</td><td>0.042</td><td>23.81</td></tr><tr><td>T = 2: logits (1.5, 0.5, 0)</td><td>0.628</td><td>0.231</td><td>0.140</td><td>7.13</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Top token falls from 84% to 63%: flatter.</p>
+</div></details>
 
 <details class="collapsible"><summary>P3 [4] Logits (2, 1, 0). Compute the probabilities at T = 0.5 and say which strategy it approaches as T → 0.</summary>
-<div class="answer"><p>Logits ÷ 0.5 = (4, 2, 0): 54.60, 7.39, 1 → sum 62.99 → 0.867, 0.117, 0.016 (at T = 1 it would be 0.665, 0.245, 0.090). Sharper. As T → 0 the top token → 1: greedy decoding.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>1. Scale</td><td>(2, 1, 0) ÷ 0.5</td><td>(4, 2, 0)</td></tr><tr><td>2. Exponentiate</td><td>\(e^4,e^2,e^0\)</td><td>54.60, 7.39, 1 (sum 62.99)</td></tr><tr><td>3. Normalise</td><td>each ÷ 62.99</td><td>0.867, 0.117, 0.016</td></tr></tbody></table></div>
+<ul><li>At T = 1 it would be 0.665, 0.245, 0.090.</li></ul>
+<p><strong>Answer:</strong> As T → 0 the top token → 1: greedy decoding.</p>
+</div></details>
 
 <details class="collapsible"><summary>P4 [3] A model's top token has 0.92. Top-P = 0.9, Top-K = 5. How many tokens are retained by each, and what does this show?</summary>
-<div class="answer"><p>Top-P keeps 1 (0.92 ≥ 0.9); Top-K keeps 5 regardless. Top-P adapts to a confident distribution, Top-K does not (it admits four needless low-probability tokens).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Method</th><th>Tokens kept</th><th>Why</th></tr></thead><tbody><tr><td>Top-P = 0.9</td><td>1</td><td>0.92 ≥ 0.9</td></tr><tr><td>Top-K = 5</td><td>5</td><td>fixed count, admits four needless tokens</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Top-P adapts to confidence; Top-K does not.</p>
+</div></details>
 
 <details class="collapsible"><summary>P5 [4] Context window 8,192; prompt 7,500; max_new_tokens 1,000. (a) Maximum generated tokens and which limit binds. (b) If the model emits the stop token after 120 tokens, how many are generated? (c) Prompt 3,000 instead?</summary>
-<div class="answer"><p>(a) min(1,000, 8,192 − 7,500 = 692) = <strong>692</strong>; the context window binds. (b) 120 (stop token reached first). (c) min(1,000, 5,192) = 1,000; max_new_tokens binds.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{generated}=\min(\text{max\_new\_tokens},\ \text{window}-\text{prompt})$$</div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th><th>Binding</th></tr></thead><tbody><tr><td>(a)</td><td>min(1,000, 8,192 − 7,500)</td><td>692</td><td>context window</td></tr><tr><td>(b)</td><td>stop token first</td><td>120</td><td>stop token</td></tr><tr><td>(c)</td><td>min(1,000, 8,192 − 3,000)</td><td>1,000</td><td>max_new_tokens</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] Why is greedy decoding "not necessarily globally optimal"? Give a two-step example.</summary>
-<div class="answer"><p>Greedy only looks one step ahead. Step 1: A = 0.5, B = 0.4. Step 2 after A: best continuation 0.3 (path probability 0.15); step 2 after B: 0.9 (path 0.36). Greedy picks A and gets 0.15, although B gives 0.36 overall. Beam search explores both, sampling methods add diversity.</p></div></details>
+<div class="answer">
+<p><strong>Greedy looks only one step ahead</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Path</th><th>Step 1</th><th>Step 2 (best)</th><th>Path probability</th></tr></thead><tbody><tr><td>A first (greedy)</td><td>0.5</td><td>0.3</td><td>0.15</td></tr><tr><td>B first</td><td>0.4</td><td>0.9</td><td><strong>0.36</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Greedy picks A and misses the better path; beam search explores both.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [3] Where does temperature act in the pipeline, and can it be used with Top-P?</summary>
-<div class="answer"><p>It divides the logits before softmax, so it reshapes the probabilities <em>before</em> any decoding strategy is applied. Yes — it combines with greedy, Top-K and Top-P. (It is not itself a decoding algorithm.) Raising T makes Top-P keep more tokens because the distribution is flatter.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Where does T act?</td><td>divides logits before softmax, before any decoding strategy</td></tr><tr><td>With Top-P?</td><td>yes; also greedy and Top-K. It is not a decoding algorithm itself</td></tr><tr><td>Raising T with Top-P</td><td>flatter distribution, so more tokens kept</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [4] A support bot answers FAQs; a story-writing app writes fiction. Suggest temperature and strategy for each and justify.</summary>
-<div class="answer"><p>FAQ bot: low T (≈ 0.2–0.5) with greedy or small Top-P — consistent, factual, deterministic. Story app: higher T (≈ 0.8–1.2) with Top-P ≈ 0.9 — more variety and creativity while the nucleus still removes absurd tokens.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>App</th><th>Temperature</th><th>Strategy</th><th>Why</th></tr></thead><tbody><tr><td>FAQ bot</td><td>low (0.2–0.5)</td><td>greedy or small Top-P</td><td>consistent and factual</td></tr><tr><td>Story writer</td><td>0.8–1.2</td><td>Top-P ≈ 0.9</td><td>variety, while absurd tokens are cut</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] Chat templates: why must you use the model's own template, and what goes wrong otherwise?</summary>
-<div class="answer"><p>The model was trained on prompts with specific special tokens (e.g. <code>&lt;|start_header_id|&gt;</code> for Llama 3.1, <code>&lt;|im_start|&gt;</code> for ChatML). With a different format the tokens look unfamiliar, so the model can fail to recognise roles, ignore the system prompt, produce poor answers or never emit its end-of-turn token (so it keeps generating until max tokens).</p></div></details>
+<div class="answer">
+<p><strong>Use the model's own template because it was trained on those special tokens</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Model format</th><th>Example token</th></tr></thead><tbody><tr><td>Llama 3.1</td><td><code>&lt;|start_header_id|&gt;</code></td></tr><tr><td>ChatML</td><td><code>&lt;|im_start|&gt;</code></td></tr></tbody></table></div>
+<p><strong>Wrong template can cause</strong></p>
+<ul><li>roles not recognised, system prompt ignored</li><li>poor answers</li><li>end-of-turn token never emitted, so it runs to max tokens</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P10 [5] Cost. An API charges per generated token. An app sets max_new_tokens = 500 instead of unlimited. Give two benefits and one risk.</summary>
-<div class="answer"><p>Benefits: bounded cost and latency per request; prevents runaway generation and one user monopolising capacity. Risk: answers may be cut off mid-sentence if the limit is hit before the stop token, so the cap must fit the use case (and the prompt also has to leave room in the context window).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th></th><th>Point</th></tr></thead><tbody><tr><td>Benefit 1</td><td>bounded cost and latency per request</td></tr><tr><td>Benefit 2</td><td>no runaway generation or one user hogging capacity</td></tr><tr><td>Risk</td><td>answer cut mid-sentence; fit the cap to the use case and leave context room</td></tr></tbody></table></div>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

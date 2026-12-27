@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -282,7 +283,7 @@
 </tbody></table></div>
 <div class="card green"><h4><span class="k">Worked example (her board numerical)</span></h4>
 <p>Query \( q=(2,4) \), document \( v=(1,3) \). Dot = 2·1 + 4·3 = 14. \( \|q\|=\sqrt{20}=4.472 \), \( \|v\|=\sqrt{10}=3.162 \). Cosine = 14 / (4.472 × 3.162) = 14 / 14.142 = <strong>0.9899</strong> (almost the same direction). L2 = \( \sqrt{(2-1)^2+(4-3)^2}=\sqrt2=1.414 \).</p>
-<p><strong>Key fact:</strong> after L2-normalising every vector (length 1), <strong>dot product = cosine</strong>, and ranking by L2 distance gives the <em>same order</em> as ranking by cosine, because \( \|A-B\|^2=2-2\cos\theta \). That is why vector databases normalise once and use the fast dot product.</p></div>
+<ul><li><strong>Key fact:</strong> after L2-normalising every vector (length 1), <strong>dot product = cosine</strong>, and ranking by L2 distance gives the <em>same order</em> as ranking by cosine, because \( \|A-B\|^2=2-2\cos\theta \).</li><li>That is why vector databases normalise once and use the fast dot product.</li></ul></div>
 <div class="lab" id="lab-sim">
   <span class="k">Lab · cosine, L2 and dot; normalise and compare rankings</span>
   <label>Query vector <input type="text" id="sm-q" value="2, 4" style="width:12rem"></label>
@@ -335,7 +336,7 @@
 <tr><td>v3</td><td>5.0</td><td>5.1</td><td>C2</td></tr><tr><td>v4</td><td>4.8</td><td>5.4</td><td>C2</td></tr>
 <tr><td>v5</td><td>9.0</td><td>1.0</td><td>C3</td></tr><tr><td>v6</td><td>8.7</td><td>1.3</td><td>C3</td></tr>
 </tbody></table></div>
-<p>Centroids (means): C1 = (1.25, 1.00), C2 = (4.90, 5.25), C3 = (8.85, 1.15). Distances from the query: C1: \( \sqrt{3.75^2+4^2}=5.48 \); <strong>C2: \( \sqrt{0.1^2+0.25^2}=0.27 \)</strong>; C3: \( \sqrt{3.85^2+3.85^2}=5.44 \). Nearest centroid = C2, so with nprobe = 1 scan only C2: v3 at 0.10, v4 at 0.45. <strong>Result: v3; only 2 of 6 vectors scanned.</strong></p></div>
+<ul><li>Centroids (means): C1 = (1.25, 1.00), C2 = (4.90, 5.25), C3 = (8.85, 1.15).</li><li>Distances from the query: C1: \( \sqrt{3.75^2+4^2}=5.48 \);</li><li><strong>C2: \( \sqrt{0.1^2+0.25^2}=0.27 \)</strong>;</li><li>C3: \( \sqrt{3.85^2+3.85^2}=5.44 \).</li><li>Nearest centroid = C2, so with nprobe = 1 scan only C2: v3 at 0.10, v4 at 0.45.</li><li><strong>Result: v3; only 2 of 6 vectors scanned.</strong></li></ul></div>
 <div class="lab" id="lab-ivf">
   <span class="k">Lab · IVF calculator (the exam recipe)</span>
   <label>Vectors n <input type="number" id="iv-n" value="10000" style="width:8rem"></label>
@@ -471,53 +472,45 @@ $$ \text{RRF}(d)=\sum_{r}\frac{1}{k+\text{rank}_r(d)},\qquad k=60 \text{ (defaul
 <p><strong>A)</strong> Dense and sparse (BM25) results are combined with RRF, k = 60; a document not retrieved contributes 0. Ranks (dense / sparse): Doc A 2/1, Doc B 1/3, Doc C 5/2, Doc D 3/5, Doc E 4/not retrieved, Doc F not retrieved/4. (i) Compute the RRF scores of A, B, C [1.5]. (ii) Final ranking of all six [1]. (iii) Why is RRF preferred over averaging the scores? One reason [0.5].</p>
 <p><strong>B)</strong> A vector database holds 10,000 embeddings; an IVF index has 100 clusters; the search covers the top 4 nearest clusters. (i) Average vectors per cluster [1]. (ii) Vectors examined, and % reduction vs brute force [1.5]. (iii) One advantage and one disadvantage of IVF vs exact search [0.5].</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<p><strong>A(i)</strong> \( \text{RRF}=\frac{1}{60+r_d}+\frac{1}{60+r_s} \):</p>
-<ul>
-  <li><strong>A:</strong> 1/(60+2) + 1/(60+1) = 1/62 + 1/61 = 0.016129 + 0.016393 = <strong>0.032522</strong></li>
-  <li><strong>B:</strong> 1/61 + 1/63 = 0.016393 + 0.015873 = <strong>0.032266</strong></li>
-  <li><strong>C:</strong> 1/65 + 1/62 = 0.015385 + 0.016129 = <strong>0.031514</strong></li>
-</ul>
-<p>(for the ranking also: D = 1/63 + 1/65 = 0.031258; E = 1/64 = 0.015625; F = 1/64 = 0.015625)</p>
-<p><strong>A(ii)</strong> Ranking: <strong>A (0.032522) &gt; B (0.032266) &gt; C (0.031514) &gt; D (0.031258) &gt; E = F (0.015625, tied)</strong>. E and F tie because each is retrieved by one retriever only, at rank 4.</p>
-<p><strong>A(iii)</strong> Dense cosine scores and BM25 scores live on different scales (cosine in [−1, 1], BM25 unbounded), so averaging them lets one retriever dominate and needs normalisation that is sensitive to outliers; <strong>RRF uses only ranks, which are comparable across systems, so no normalisation is needed</strong> (and documents ranked well by both rise to the top).</p>
-<p><strong>B(i)</strong> 10,000 / 100 = <strong>100 vectors per cluster</strong>.</p>
-<p><strong>B(ii)</strong> 4 clusters × 100 = <strong>400 vectors examined</strong> (plus the 100 centroid comparisons if you count them: 500 distance computations). Reduction = (10,000 − 400)/10,000 = <strong>96%</strong> (search space is 25× smaller).</p>
-<p><strong>B(iii)</strong> Advantage: much faster / scalable because only a few clusters are scanned. Disadvantage: approximate; the true nearest neighbour may lie in an unsearched cluster (recall loss), and it needs k-means training.</p></div>
+<div class="eqbox">$$\text{RRF}(d)=\frac{1}{k+r_{dense}}+\frac{1}{k+r_{sparse}},\quad k=60$$</div>
+<div class="table-scroll"><table><thead><tr><th>Doc</th><th>Ranks</th><th>Working</th><th>RRF</th><th>Final rank</th></tr></thead><tbody><tr><td>A</td><td>2 / 1</td><td>1/62 + 1/61</td><td><strong>0.032522</strong></td><td>1</td></tr><tr><td>B</td><td>1 / 3</td><td>1/61 + 1/63</td><td><strong>0.032266</strong></td><td>2</td></tr><tr><td>C</td><td>5 / 2</td><td>1/65 + 1/62</td><td><strong>0.031514</strong></td><td>3</td></tr><tr><td>D</td><td>3 / 5</td><td>1/63 + 1/65</td><td>0.031258</td><td>4</td></tr><tr><td>E</td><td>4 / —</td><td>1/64</td><td>0.015625</td><td>5 (tie)</td></tr><tr><td>F</td><td>— / 4</td><td>1/64</td><td>0.015625</td><td>5 (tie)</td></tr></tbody></table></div>
+<ul><li>A(iii): cosine and BM25 are on different scales; RRF uses only ranks, so no normalisation.</li></ul>
+<p><strong>B. IVF</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(i) per cluster</td><td>10,000 ÷ 100</td><td>100</td></tr><tr><td>(ii) examined</td><td>4 × 100</td><td><strong>400</strong> (500 with centroids)</td></tr><tr><td>(ii) reduction</td><td>(10,000 − 400) ÷ 10,000</td><td><strong>96%</strong></td></tr><tr><td>(iii) advantage</td><td>scans few clusters</td><td>fast, scalable</td></tr><tr><td>(iii) disadvantage</td><td>approximate, needs k-means</td><td>true neighbour may be missed</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp2">EC-2 Set 2 · Q2 — RRF (k = 50) and IVF (24,000 / 200 / 5) [6 marks] <span class="pill">my answer</span></h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p><strong>A)</strong> RRF with <strong>k = 50</strong>. Ranks (dense / sparse): Doc P 1/4, Doc Q 3/1, Doc R 2/2, Doc S 5/3, Doc T 4/not retrieved, Doc U not retrieved/5. (i) Scores of P, Q, R [1.5]. (ii) Final ranking of all six [1]. (iii) One advantage of RRF [0.5]. <strong>B)</strong> 24,000 embeddings, 200 IVF clusters, top 5 clusters searched. (i) Average per cluster [1]. (ii) Vectors examined and % reduction [1.5]. (iii) One reason IVF is faster than exact search and one reason it may be less accurate [0.5].</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<ul>
-  <li><strong>P:</strong> 1/(50+1) + 1/(50+4) = 1/51 + 1/54 = 0.019608 + 0.018519 = <strong>0.038127</strong></li>
-  <li><strong>Q:</strong> 1/53 + 1/51 = 0.018868 + 0.019608 = <strong>0.038476</strong></li>
-  <li><strong>R:</strong> 1/52 + 1/52 = 0.019231 × 2 = <strong>0.038462</strong></li>
-  <li>S = 1/55 + 1/53 = 0.018182 + 0.018868 = 0.037050; T = 1/54 = 0.018519; U = 1/55 = 0.018182</li>
-</ul>
-<p><strong>(ii) Ranking: Q (0.038476) &gt; R (0.038462) &gt; P (0.038127) &gt; S (0.037050) &gt; T (0.018519) &gt; U (0.018182).</strong> Q and R differ by only 0.000014; carry at least 5 decimals or you may swap them. (Rounded to 4 d.p. Q and R look equal: 0.0385 and 0.0385; state the unrounded values.)</p>
-<p><strong>(iii)</strong> RRF needs no score normalisation and is robust to scale differences between retrievers; it rewards documents ranked well by several systems (here R is 2nd in both lists and Q is 1st in one).</p>
-<p><strong>B(i)</strong> 24,000 / 200 = <strong>120 vectors per cluster</strong>. <strong>(ii)</strong> 5 × 120 = <strong>600 examined</strong> (800 distance computations if the 200 centroid comparisons are counted). Reduction = (24,000 − 600)/24,000 = <strong>97.5%</strong>. <strong>(iii)</strong> Faster: only 5 of 200 partitions are scanned instead of all vectors. Less accurate: the true nearest neighbour may be in a cluster that was not searched (nprobe too small) or the query was assigned to the wrong cell near a boundary.</p></div>
+<div class="eqbox">$$\text{RRF}(d)=\sum\frac{1}{50+r},\quad k=50$$</div>
+<div class="table-scroll"><table><thead><tr><th>Doc</th><th>Ranks</th><th>Working</th><th>RRF</th><th>Final rank</th></tr></thead><tbody><tr><td>Q</td><td>3 / 1</td><td>1/53 + 1/51</td><td><strong>0.038476</strong></td><td>1</td></tr><tr><td>R</td><td>2 / 2</td><td>1/52 + 1/52</td><td><strong>0.038462</strong></td><td>2</td></tr><tr><td>P</td><td>1 / 4</td><td>1/51 + 1/54</td><td><strong>0.038127</strong></td><td>3</td></tr><tr><td>S</td><td>5 / 3</td><td>1/55 + 1/53</td><td>0.037050</td><td>4</td></tr><tr><td>T</td><td>4 / —</td><td>1/54</td><td>0.018519</td><td>5</td></tr><tr><td>U</td><td>— / 5</td><td>1/55</td><td>0.018182</td><td>6</td></tr></tbody></table></div>
+<ul><li>Q and R differ by 0.000014: keep 5+ decimals.</li><li>A(iii): no score normalisation; rewards documents ranked well by several systems.</li></ul>
+<p><strong>B. IVF</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(i) per cluster</td><td>24,000 ÷ 200</td><td>120</td></tr><tr><td>(ii) examined</td><td>5 × 120</td><td><strong>600</strong> (800 with centroids)</td></tr><tr><td>(ii) reduction</td><td>(24,000 − 600) ÷ 24,000</td><td><strong>97.5%</strong></td></tr><tr><td>(iii) faster</td><td>only 5 of 200 partitions scanned</td><td>—</td></tr><tr><td>(iii) less accurate</td><td>neighbour in an unsearched cluster</td><td>—</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp3">Her sample paper · Q4 — BM25 + DPR, RRF and the reranker [5 marks] <span class="pill">official</span></h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>The HR assistant runs BM25 and dense (DPR-style) retrieval in parallel. Ranks (dense / BM25): P 1/6, Q 3/2, R 2/not retrieved, S 5/1. (a) [1] Distinguish sparse (BM25) from dense (DPR) retrieval, with one query type where each wins. (b) [2] Fuse with RRF, k = 60: score each chunk to 4 d.p. and give the ranking. (c) [2] Justify adding a cross-encoder reranker after fusion; why not run it over the whole index?</p></div>
 <div class="card green"><h4><span class="k">Her model answer (condensed)</span> <span class="pill">official</span></h4>
-<ul>
-  <li><strong>(a)</strong> Sparse (BM25) scores exact word overlap weighted by TF and IDF using an inverted index; wins on exact codes, IDs and names ("form LTA-12 deadline"). Dense (DPR) encodes query and passage with two BERT encoders and scores by dot product; matches meaning, wins on synonyms and paraphrases ("vacation days" finds "annual leave").</li>
-  <li><strong>(b)</strong> P = 1/61 + 1/66 = 0.016393 + 0.015152 = <strong>0.0315</strong>; Q = 1/63 + 1/62 = 0.015873 + 0.016129 = <strong>0.0320</strong>; R = 1/62 = <strong>0.0161</strong>; S = 1/65 + 1/61 = 0.015385 + 0.016393 = <strong>0.0318</strong>. <strong>Ranking Q &gt; S &gt; P &gt; R.</strong> Q ranked top in neither list, but both retrievers placed it high, so it wins; R is the second-best dense hit but BM25 missed it, so it falls to last.</li>
-  <li><strong>(c)</strong> Q, S and P differ by less than 0.0005, so fusion cannot reliably say which is best; RRF uses only ranks and never reads query and chunk together. A <strong>cross-encoder</strong> (e.g. monoBERT) reads each query–chunk pair jointly, which is more precise, so the best chunk goes first in the prompt. It is not run on the whole index because it must run once per query–chunk pair at query time with nothing precomputed: far too slow for millions of chunks, so it runs only on the fused shortlist (recall first, then precision).</li>
-</ul>
-<p><strong>Marking:</strong> (a) 0.5 for the distinction + 0.5 for one correct example each; (b) all four scores within ±0.0001 and the ranking; (c) 0.5 for linking near-equal scores to the joint-reading precision + 0.5 for per-pair cost limiting it to the shortlist. A chunk missing from one list gets nothing from it (not k = 0).</p></div>
+<p><strong>(a) Sparse vs dense</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>BM25 (sparse)</th><th>DPR (dense)</th></tr></thead><tbody><tr><td>Scores by</td><td>word overlap with TF and IDF, inverted index</td><td>dot product of two BERT encodings</td></tr><tr><td>Wins on</td><td>codes, IDs, names ("form LTA-12")</td><td>synonyms ("vacation days" → "annual leave")</td></tr></tbody></table></div>
+<p><strong>(b) RRF, k = 60</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Chunk</th><th>Working</th><th>Score</th><th>Rank</th></tr></thead><tbody><tr><td>Q (3/2)</td><td>1/63 + 1/62</td><td>0.0320</td><td>1</td></tr><tr><td>S (5/1)</td><td>1/65 + 1/61</td><td>0.0318</td><td>2</td></tr><tr><td>P (1/6)</td><td>1/61 + 1/66</td><td>0.0315</td><td>3</td></tr><tr><td>R (2/—)</td><td>1/62</td><td>0.0161</td><td>4</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Q &gt; S &gt; P &gt; R.</p>
+<p><strong>(c) Cross-encoder reranker</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Why add it</th><th>Why not on the whole index</th></tr></thead><tbody><tr><td>top three differ by &lt; 0.0005; RRF never reads query with chunk</td><td>one run per query–chunk pair at query time</td></tr><tr><td>reads the pair jointly (e.g. monoBERT): best chunk first</td><td>nothing precomputed: too slow for millions</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Recall first, then precision. Marks: (a) 0.5 + 0.5; (b) scores ±0.0001 and ranking; (c) 0.5 + 0.5.</p>
+</div>
 
 <h2 id="pp4">EC-3 bonus · IVF-PQ face-embedding index [4 marks] <span class="pill">my answer</span></h2>
 <div class="card"><h4><span class="k">Question (EC-3 Set 1 Q1A, post mid-sem)</span></h4>
 <p>Clearview stores n = 4,000,000 face embeddings of d = 512 (float32) in an IVF-PQ index kept entirely in RAM. (a) Using nlist ≈ 4√n, estimate nlist [1]. (b) PQ with m = d/8 sub-quantisers: compute m, bytes per code (1 byte per sub-quantiser) and the compression vs raw float32 [2]. (c) nprobe is raised from 10 to 50: effect on recall and speed [1].</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<ul>
-  <li><strong>(a)</strong> nlist ≈ 4√(4,000,000) = 4 × 2,000 = <strong>8,000 clusters</strong>.</li>
-  <li><strong>(b)</strong> m = 512/8 = <strong>64 sub-vectors</strong> (each 8-d); bytes per code = 64 × 1 B = <strong>64 B</strong>. Raw = 512 × 4 B = 2,048 B, so compression = 2,048/64 = <strong>32×</strong> (index codes ≈ 4,000,000 × 64 B = 256 MB vs 8.2 GB raw).</li>
-  <li><strong>(c)</strong> Raising nprobe from 10 to 50 scans 5× more clusters: <strong>recall goes up</strong> (fewer boundary misses) and <strong>search gets slower</strong> (about 5× more vectors scanned).</li>
-</ul></div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) nlist</td><td>\(4\sqrt{4{,}000{,}000}=4\times2000\)</td><td><strong>8,000</strong></td></tr><tr><td>(b) sub-vectors m</td><td>512 ÷ 8</td><td>64</td></tr><tr><td>(b) code size</td><td>64 × 1 byte</td><td>64 B</td></tr><tr><td>(b) raw</td><td>512 × 4 bytes</td><td>2,048 B</td></tr><tr><td>(b) compression</td><td>2,048 ÷ 64</td><td><strong>32×</strong> (256 MB vs 8.2 GB)</td></tr><tr><td>(c) nprobe 10 → 50</td><td>5× more clusters</td><td>recall up, about 5× slower</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Where marks are lost</th><th>Correct</th></tr></thead><tbody><tr><td>k = 60 when paper says 50</td><td>read k from the question</td></tr><tr><td>missing document gets 1/k</td><td>contributes 0</td></tr><tr><td>early rounding</td><td>5–6 decimals</td></tr><tr><td>"average scores" reason</td><td>scales differ; RRF is rank-only</td></tr><tr><td>examined = nprobe × n</td><td>nprobe × (n ÷ nlist)</td></tr><tr><td>PQ "reduces dimensions"</td><td>compresses vectors into short codes</td></tr><tr><td>IVF is exact</td><td>approximate unless nprobe = nlist</td></tr></tbody></table></div>
+</div>
 
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
 <ul>
@@ -533,46 +526,88 @@ $$ \text{RRF}(d)=\sum_{r}\frac{1}{k+\text{rank}_r(d)},\qquad k=60 \text{ (defaul
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 14 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [3] RRF, k = 60: Doc X is dense rank 1 and sparse rank 10; Doc Y is dense rank 4 and sparse rank 4. Which wins?</summary>
-<div class="answer"><p>X = 1/61 + 1/70 = 0.016393 + 0.014286 = <strong>0.030678</strong>. Y = 1/64 + 1/64 = <strong>0.031250</strong>. <strong>Y wins</strong> although X was first in one list: consistency across both beats one strong rank.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Doc</th><th>Working</th><th>RRF</th></tr></thead><tbody><tr><td>X (1, 10)</td><td>1/61 + 1/70</td><td>0.030678</td></tr><tr><td>Y (4, 4)</td><td>1/64 + 1/64</td><td><strong>0.031250</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Y wins: consistency beats one strong rank.</p>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] With k = 60, what is the largest RRF score a document can get from two lists, and the smallest (but non-zero) from two lists of 100 results?</summary>
-<div class="answer"><p>Largest = 1/61 + 1/61 = <strong>0.032787</strong> (rank 1 in both). Smallest non-zero = 1/160 + 1/160 = <strong>0.0125</strong> (rank 100 in both). A rank-1 document in one list only scores 1/61 = 0.016393, so being in both lists at moderate ranks (e.g. 1/80 + 1/80 = 0.025) beats being first in only one.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Working</th><th>Score</th></tr></thead><tbody><tr><td>largest (rank 1 both)</td><td>1/61 + 1/61</td><td>0.032787</td></tr><tr><td>smallest (rank 100 both)</td><td>1/160 + 1/160</td><td>0.0125</td></tr><tr><td>rank 1 in one list only</td><td>1/61</td><td>0.016393</td></tr></tbody></table></div>
+<ul><li>Both lists at rank 20 (2/80 = 0.025) beats first in only one.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P3 [3] Show with numbers why a very small k (say k = 1) favours top ranks too strongly. Compare rank 1 vs rank 2 at k = 1 and k = 60.</summary>
-<div class="answer"><p>k = 1: 1/2 = 0.5 vs 1/3 = 0.333 → rank 1 is worth <strong>1.5×</strong> rank 2. k = 60: 1/61 = 0.016393 vs 1/62 = 0.016129 → only <strong>1.016×</strong>. A large k flattens the differences, so no single retriever's top rank dominates; k = 60 is the standard compromise.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>k</th><th>rank 1</th><th>rank 2</th><th>rank 1 ÷ rank 2</th></tr></thead><tbody><tr><td>1</td><td>0.5</td><td>0.333</td><td><strong>1.5×</strong></td></tr><tr><td>60</td><td>0.016393</td><td>0.016129</td><td>1.016×</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Large k flattens differences; 60 is the standard.</p>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] An index has 2,000,000 vectors in 1,000 clusters; nprobe = 8. Average cluster size, vectors examined, % reduction, and distance computations including the centroid step.</summary>
-<div class="answer"><p>2,000,000 / 1,000 = <strong>2,000</strong> per cluster. Examined = 8 × 2,000 = <strong>16,000</strong>. Reduction = 1 − 16,000/2,000,000 = <strong>99.2%</strong>. Including the 1,000 centroid comparisons: 17,000 distance computations (still 99.15% fewer than 2,000,000).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>per cluster</td><td>2,000,000 ÷ 1,000</td><td>2,000</td></tr><tr><td>examined</td><td>8 × 2,000</td><td>16,000</td></tr><tr><td>reduction</td><td>1 − 16,000 ÷ 2,000,000</td><td>99.2%</td></tr><tr><td>with centroids</td><td>16,000 + 1,000</td><td>17,000 computations</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P5 [4] For n = 1,000,000, what nlist range does the 4√n to 16√n rule give? If you pick nlist = 2,000, how many vectors are scanned at nprobe = 10?</summary>
-<div class="answer"><p>√n = 1,000 → <strong>4,000 to 16,000</strong> clusters (so 2,000 is below the usual range: bigger, slower clusters). With nlist = 2,000, average cluster = 500, nprobe = 10 → <strong>5,000 vectors</strong> scanned (0.5% of the data).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>range</td><td>\(4\sqrt n\) to \(16\sqrt n\), √n = 1,000</td><td>4,000 to 16,000</td></tr><tr><td>nlist = 2,000</td><td>1M ÷ 2,000</td><td>500 per cluster (below range)</td></tr><tr><td>nprobe = 10</td><td>10 × 500</td><td>5,000 vectors (0.5%)</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] Cosine similarity of q = (1, 2, 2) and d = (2, 1, 3)? Are they closer than q and e = (3, 0, 0)?</summary>
-<div class="answer"><p>q·d = 2 + 2 + 6 = 10; |q| = 3; |d| = √14 = 3.742 → cos = 10/11.225 = <strong>0.8909</strong>. q·e = 3; |e| = 3 → cos = 3/9 = <strong>0.3333</strong>. So d is much closer to q than e.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\cos(q,d)=\frac{q\cdot d}{|q|\,|d|}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Pair</th><th>q·d</th><th>Norms</th><th>cos</th></tr></thead><tbody><tr><td>q(1,2,2), d(2,1,3)</td><td>10</td><td>3 × 3.742</td><td><strong>0.8909</strong></td></tr><tr><td>q, e(3,0,0)</td><td>3</td><td>3 × 3</td><td>0.3333</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> d is much closer to q.</p>
+</div></details>
 
 <details class="collapsible"><summary>P7 [3] Two vectors have cosine 0.8 after normalisation. What is their dot product and their squared L2 distance?</summary>
-<div class="answer"><p>Normalised: dot = cosine = <strong>0.8</strong>. \( \|A-B\|^2=2-2\cos\theta=2-1.6=0.4 \), so L2 = 0.632. (Same ranking as cosine: smaller L2 ⇔ larger cosine.)</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Measure</th><th>Formula</th><th>Value</th></tr></thead><tbody><tr><td>dot (normalised)</td><td>= cosine</td><td>0.8</td></tr><tr><td>squared L2</td><td>\(2-2\cos\theta\)</td><td>0.4 (L2 = 0.632)</td></tr></tbody></table></div>
+<ul><li>Same ranking as cosine.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P8 [4] BM25 with k₁ = 1.2 and b = 0 : what happens to the TF part as the term frequency goes from 1 to 2 to 100? Why does "saturation" matter?</summary>
-<div class="answer"><p>With b = 0 the length term is 1, so TF part = f(2.2)/(f + 1.2): f = 1 → 2.2/2.2 = <strong>1.00</strong>; f = 2 → 4.4/3.2 = <strong>1.375</strong>; f = 100 → 220/101.2 = <strong>2.174</strong>, approaching the cap k₁ + 1 = <strong>2.2</strong>. Doubling the count from 1 to 2 adds 0.375, but going from 2 to 100 adds only 0.8: a document that repeats "dogs" 100 times is not 50× more relevant. TF-IDF would keep growing linearly.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{TF part}=\frac{f(k_1+1)}{f+k_1}\ (b=0)$$</div>
+<div class="table-scroll"><table><thead><tr><th>f</th><th>Working</th><th>TF part</th></tr></thead><tbody><tr><td>1</td><td>2.2 ÷ 2.2</td><td>1.00</td></tr><tr><td>2</td><td>4.4 ÷ 3.2</td><td>1.375</td></tr><tr><td>100</td><td>220 ÷ 101.2</td><td>2.174 (cap 2.2)</td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Saturation: repeating a word 100 times does not make it 50× more relevant; TF-IDF grows linearly.</p>
+</div></details>
 
 <details class="collapsible"><summary>P9 [4] A 100-term document and a 25-term document both contain a query term twice (avgdl = 50, k₁ = 1.2, b = 0.75). Compute the TF part for each.</summary>
-<div class="answer"><p>Long: norm = 0.25 + 0.75 × 100/50 = 1.75 → TF = 2 × 2.2 / (2 + 1.2 × 1.75) = 4.4/4.1 = <strong>1.073</strong>. Short: norm = 0.25 + 0.75 × 25/50 = 0.625 → TF = 4.4 / (2 + 0.75) = 4.4/2.75 = <strong>1.600</strong>. The shorter document scores higher for the same count: length normalisation penalises long documents.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{TF}=\frac{f(k_1+1)}{f+k_1(1-b+b\,\frac{dl}{avgdl})}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Document</th><th>Length norm</th><th>TF part</th></tr></thead><tbody><tr><td>100 terms</td><td>0.25 + 0.75 × 2 = 1.75</td><td>4.4 ÷ 4.1 = 1.073</td></tr><tr><td>25 terms</td><td>0.25 + 0.75 × 0.5 = 0.625</td><td>4.4 ÷ 2.75 = <strong>1.600</strong></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Length normalisation favours the shorter document.</p>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] N = 10,000 documents. "VPN" appears in 100 documents, "the" in 9,800. Compute the BM25 IDF of each. What does it show?</summary>
-<div class="answer"><p>IDF(VPN) = ln[(10,000 − 100 + 0.5)/(100 + 0.5) + 1] = ln(98.51 + 1) = ln 99.51 = <strong>4.600</strong>. IDF(the) = ln[(10,000 − 9,800 + 0.5)/(9,800 + 0.5) + 1] = ln(0.02046 + 1) = <strong>0.0203</strong>. Rare terms carry far more weight; the "+1" keeps the IDF positive even for very common words.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{IDF}=\ln\!\left(\frac{N-n+0.5}{n+0.5}+1\right)$$</div>
+<div class="table-scroll"><table><thead><tr><th>Term</th><th>Working</th><th>IDF</th></tr></thead><tbody><tr><td>VPN (n = 100)</td><td>ln(9900.5/100.5 + 1)</td><td><strong>4.600</strong></td></tr><tr><td>the (n = 9,800)</td><td>ln(200.5/9800.5 + 1)</td><td>0.0203</td></tr></tbody></table></div>
+<ul><li>Rare terms weigh more; "+1" keeps IDF positive.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P11 [5] A bank searches policy documents and users type account codes like "ACC-77841" and also paraphrases such as "how do I stop my card?". Recommend a retrieval design and justify it.</summary>
-<div class="answer"><p><strong>Hybrid retrieval:</strong> BM25 for the exact code (high IDF, exact keyword match; dense embeddings represent IDs poorly) and a dense embedding model for paraphrases ("stop my card" ≈ "block my card"). <strong>Fuse by RRF (k = 60)</strong> because cosine and BM25 scores are on different scales. <strong>Rerank</strong> the top 50–100 with a cross-encoder, apply <strong>metadata and permission filters</strong>, and use an ANN index (HNSW for recall, or IVF-PQ if RAM-bound). Evaluate with Recall@k, MRR, nDCG on the bank's own queries.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Step</th><th>Choice</th><th>Why</th></tr></thead><tbody><tr><td>Exact codes</td><td>BM25</td><td>high IDF, exact match; embeddings handle IDs poorly</td></tr><tr><td>Paraphrases</td><td>dense embeddings</td><td>"stop my card" ≈ "block my card"</td></tr><tr><td>Fuse</td><td>RRF, k = 60</td><td>scales differ</td></tr><tr><td>Rerank</td><td>cross-encoder on top 50–100</td><td>precision</td></tr><tr><td>Filter and index</td><td>metadata, permissions; HNSW or IVF-PQ</td><td>safety and speed</td></tr><tr><td>Evaluate</td><td>Recall@k, MRR, nDCG</td><td>bank's own queries</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P12 [4] Choose an index: (a) 1M vectors, 64 GB RAM, recall 99% needed, latency critical; (b) 5B vectors, RAM-limited, 90% recall is fine.</summary>
-<div class="answer"><p>(a) <strong>HNSW</strong>: excellent recall (&gt;95–99% with higher ef_search), ~O(log n) latency, no training; memory ≈ n(4d + 8M) = 3.2 GB for 768-d, M = 16, which fits easily. (b) <strong>IVF-PQ</strong>: PQ gives 32–128× memory reduction so billions of vectors fit in RAM, IVF limits the scan; accept the 90–95% recall.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Case</th><th>Index</th><th>Why</th></tr></thead><tbody><tr><td>(a) 1M, 64 GB, 99% recall</td><td><strong>HNSW</strong></td><td>high recall, ~O(log n), ≈ 3.2 GB</td></tr><tr><td>(b) 5B, RAM-limited, 90% fine</td><td><strong>IVF-PQ</strong></td><td>32–128× compression, limited scan</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P13 [4] Explain the InfoNCE loss in plain words and say what each of the temperature and the negatives does.</summary>
-<div class="answer"><p>It is a softmax over "which of these candidates is the true positive for the anchor": the numerator is exp(similarity with the positive/τ), the denominator adds exp(similarity with each negative/τ). Minimising −log of it pulls the anchor toward its positive and pushes it away from the negatives. <strong>Temperature τ</strong> scales sharpness (small τ punishes hard negatives more). <strong>Negatives</strong> (in-batch or hard-mined) provide the "apart" signal; poor negatives mean a lazy model.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\mathcal{L}=-\log\frac{e^{s(a,p)/\tau}}{e^{s(a,p)/\tau}+\sum_n e^{s(a,n)/\tau}}$$</div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Role</th></tr></thead><tbody><tr><td>Loss</td><td>softmax: which candidate is the true positive; pulls positive near, pushes negatives away</td></tr><tr><td>Temperature τ</td><td>sharpness; small τ punishes hard negatives more</td></tr><tr><td>Negatives</td><td>supply the "apart" signal; poor negatives, weak model</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P14 [3] Mean pooling over three token vectors (0.2, 0.6), (0.1, 0.6), (0.3, 0.8): the sentence vector? And max pooling?</summary>
-<div class="answer"><p>Mean = ((0.2 + 0.1 + 0.3)/3, (0.6 + 0.6 + 0.8)/3) = <strong>(0.20, 0.667)</strong>. Max = (max(0.2, 0.1, 0.3), max(0.6, 0.6, 0.8)) = <strong>(0.3, 0.8)</strong>. With padding tokens present, exclude them from the mean (use the attention mask).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Pooling</th><th>Working</th><th>Vector</th></tr></thead><tbody><tr><td>Mean</td><td>((0.2+0.1+0.3)/3, (0.6+0.6+0.8)/3)</td><td>(0.20, 0.667)</td></tr><tr><td>Max</td><td>element-wise max</td><td>(0.3, 0.8)</td></tr></tbody></table></div>
+<ul><li>Exclude padding tokens (attention mask).</li></ul>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>

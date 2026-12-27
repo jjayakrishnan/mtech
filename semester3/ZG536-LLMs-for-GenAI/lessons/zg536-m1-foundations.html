@@ -144,6 +144,7 @@
 <div class="wrap">
 
 <nav class="sidebar">
+<a href="ec2-all-practice.html"><strong>All exam practice</strong></a>
 <h4>Start here</h4>
 <a href="#how">How to use this page</a>
 <a href="#kids">Explain like I'm 10</a>
@@ -194,7 +195,7 @@
 <h2 id="kids">Explain it like I'm 10 — Teaching a robot to read, with LEGO</h2>
 <div class="card green">
   <h4><span class="k">The story</span>The robot that finishes your sentences</h4>
-  <p>An LLM is a robot with one trick: <strong>look at the words so far and guess the next word</strong>, again and again. "I like to eat ___" → "pizza". Say a whole sentence one word at a time and you have <strong>generated text</strong>. That is all ChatGPT-style models do — just very, very well, because they have read trillions of words.</p>
+  <ul><li>An LLM is a robot with one trick: <strong>look at the words so far and guess the next word</strong>, again and again.</li><li>"I like to eat ___" → "pizza".</li><li>Say a whole sentence one word at a time and you have <strong>generated text</strong>.</li><li>That is all ChatGPT-style models do — just very, very well, because they have read trillions of words.</li></ul>
   <ul>
     <li><strong>Probabilistic language model</strong> = a robot that gives every possible next word a score between 0 and 1 (a probability). "All of a sudden I notice three guys…" is a good sentence (high score); the same words shuffled are nonsense (low score).</li>
     <li><strong>Tokens = LEGO bricks.</strong> A robot can't read letters like we do. We first cut text into small pieces called <em>tokens</em>. Common words ("the", "cat") are one big brick. Rare words ("unhappiness") are built from smaller bricks ("un" + "happi" + "ness"). With a few thousand brick shapes you can build <em>any</em> word — even ones you have never seen, like "Transformerify".</li>
@@ -208,7 +209,7 @@
 </div>
 <div class="card green">
   <h4><span class="k">Worked mini-example</span>One merge, in kid language</h4>
-  <p>Our little corpus has four words with counts: <code>hug</code> ×10, <code>pug</code> ×5, <code>pun</code> ×12, <code>bun</code> ×4. Cut them into letters and count every side-by-side pair, remembering that each word is counted as many times as it appears: <code>u g</code> appears in hug (10) and pug (5) = <strong>15</strong>; <code>p u</code> = pug 5 + pun 12 = <strong>17</strong>; <code>u n</code> = pun 12 + bun 4 = <strong>16</strong>; <code>h u</code> = 10. The winner is <code>p u</code> with 17 — glue it into the new brick <strong>pu</strong>. (The deck's version includes "hugs" ×5, which makes <code>u g</code> win with 20. Always count the words you are given.)</p>
+  <ul><li>Our little corpus has four words with counts: <code>hug</code> ×10, <code>pug</code> ×5, <code>pun</code> ×12, <code>bun</code> ×4.</li><li>Cut them into letters and count every side-by-side pair, remembering that each word is counted as many times as it appears: <code>u g</code> appears in hug (10) and pug (5) = <strong>15</strong>;</li><li><code>p u</code> = pug 5 + pun 12 = <strong>17</strong>;</li><li><code>u n</code> = pun 12 + bun 4 = <strong>16</strong>;</li><li><code>h u</code> = 10.</li><li>The winner is <code>p u</code> with 17 — glue it into the new brick <strong>pu</strong>.</li><li>(The deck's version includes "hugs" ×5, which makes <code>u g</code> win with 20.</li><li>Always count the words you are given.)</li></ul>
 </div>
 <div class="card green">
   <h4><span class="k">Why the transformer needs all of this</span></h4>
@@ -283,7 +284,7 @@
 </ol>
 <div class="card green">
   <h4><span class="k">The slide's worked example</span>hug ×10, pug ×5, pun ×12, bun ×4, hugs ×5</h4>
-  <p>Pair counts: (u,g) = 10+5+5 = <strong>20</strong>; (p,u) = 5+12 = 17; (u,n) = 12+4 = 16; (h,u) = 10+5 = 15. Merge <code>ug</code>. Next: (u,n) = 16 wins → <code>un</code>; next (h,ug) = 15 → <code>hug</code>. Vocabulary: [b, g, h, n, p, s, u, ug, un, hug]. <strong>Segmenter</strong> (apply merges <em>in learned order</em>): <code>bug → b u g → b ug</code>; <code>hugs → h u g s → h ug s → hug s</code>. <strong>But <code>mug</code>?</strong> "m" is not in the vocabulary → <code>[UNK]</code>.</p>
+  <ul><li>Pair counts: (u,g) = 10+5+5 = <strong>20</strong>;</li><li>(p,u) = 5+12 = 17;</li><li>(u,n) = 12+4 = 16;</li><li>(h,u) = 10+5 = 15.</li><li>Merge <code>ug</code>.</li><li>Next: (u,n) = 16 wins → <code>un</code>; next (h,ug) = 15 → <code>hug</code>.</li><li>Vocabulary: [b, g, h, n, p, s, u, ug, un, hug].</li><li><strong>Segmenter</strong> (apply merges <em>in learned order</em>): <code>bug → b u g → b ug</code>;</li><li><code>hugs → h u g s → h ug s → hug s</code>.</li><li><strong>But <code>mug</code>?</strong> "m" is not in the vocabulary → <code>[UNK]</code>.</li></ul>
 </div>
 <div class="card red">
   <h4><span class="k">The fix: byte-level BPE</span></h4>
@@ -317,7 +318,7 @@ widest 3</textarea></label>
 </ol>
 <div class="card green">
   <h4><span class="k">Worked example (slide 30)</span>"fox jumps over dog" with a 6×3 matrix</h4>
-  <p>IDs = [2, 3, 5, 1]. Row 2 (fox) = [1.28, −0.20, −0.16]; row 3 (jumps) = [−0.40, 0.97, −1.15]; row 5 (over) = [−2.84, −0.78, −1.41]; row 1 (dog) = [0.92, 1.58, 1.30]. Stacking gives \( X \) with <strong>n = 4 tokens, d = 3</strong> → a \( 4\times3 \) matrix. <strong>Same token → same vector, wherever it appears</strong>; position is added separately. Mathematically, <em>one-hot \( [1\times|V|] \) × \( E\ [|V|\times d] = [1\times d] \)</em> just selects the row.</p>
+  <ul><li>IDs = [2, 3, 5, 1].</li><li>Row 2 (fox) = [1.28, −0.20, −0.16]; row 3 (jumps) = [−0.40, 0.97, −1.15]; row 5 (over) = [−2.84, −0.78, −1.41]; row 1 (dog) = [0.92, 1.58, 1.30].</li><li>Stacking gives \( X \) with <strong>n = 4 tokens, d = 3</strong> → a \( 4\times3 \) matrix.</li><li><strong>Same token → same vector, wherever it appears</strong>; position is added separately.</li><li>Mathematically, <em>one-hot \( [1\times|V|] \) × \( E\ [|V|\times d] = [1\times d] \)</em> just selects the row.</li></ul>
   <p><strong>Real scale:</strong> Llama 3 8B has \( |V|=128{,}256 \) and \( d=4{,}096 \), so \( E \) has \( 128256\times4096=525{,}336{,}576\approx \) <strong>525 M parameters</strong>. A bigger vocabulary means a bigger embedding table <em>and</em> a bigger head.</p>
 </div>
 <p><strong>Types of text embeddings (slide 31):</strong> static (word2vec: one vector per word) vs contextual (the transformer's output vectors change with context). Ma'am's answer when asked about context length vs embedding: context length is <em>not configurable</em> — it is the fixed maximum the model supports.</p>
@@ -431,14 +432,23 @@ widest 3</textarea></label>
 <tr><td>(c)</td><td><strong>Encoder-decoder</strong></td><td>T5 / BART (or mT5, MarianMT)</td><td>Input and output are different sequences; the encoder reads the source, the decoder generates the target with cross-attention.</td></tr>
 <tr><td>(d)</td><td><strong>Encoder-only</strong></td><td>BERT / BioBERT / RoBERTa</td><td>NER labels every token using context on both sides — token classification.</td></tr>
 </tbody></table></div>
-<p><strong>(e)</strong> MLM and CLM: see the 3-point answer above. <em>The marking note says "any example from the family earns the marks".</em></p></div>
+<p><strong>(e) MLM vs CLM</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>MLM (masked)</th><th>CLM (causal)</th></tr></thead><tbody>
+<tr><td>Predicts</td><td>hidden (masked) tokens</td><td>the next token</td></tr>
+<tr><td>Context</td><td>both left and right</td><td>only earlier tokens</td></tr>
+<tr><td>Used by</td><td>encoder-only (BERT): understanding</td><td>decoder-only (GPT, Llama): generation</td></tr>
+</tbody></table></div>
+<p><em>Any example from the family earns the marks.</em></p></div>
 
 <h2 id="pp2">EC-2 Regular Set 2 · Q1 [5 marks]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>Same format: (a) 1–5-star sentiment grading of millions of short product reviews; (b) inline Python code completions as the user types in an IDE; (c) translating German support queries into English; (d) extracting party names, monetary amounts, dates and clause types from scanned contracts; (e) explain bidirectional vs causal attention in 2–3 key points and which family uses each and why.</p></div>
 <div class="card green"><h4><span class="k">Model answer</span></h4>
-<p><strong>(a)</strong> Encoder-only — <em>RoBERTa / BERT</em> (5-way classification, no generation). <strong>(b)</strong> Decoder-only — <em>Code Llama / GPT / StarCoder</em> (autoregressive completion, left-to-right). <strong>(c)</strong> Encoder-decoder — <em>T5 / BART / mBART / MarianMT</em> (sequence-to-sequence). <strong>(d)</strong> Encoder-only — <em>Legal-BERT / RoBERTa</em> (after OCR; NER is token classification; clause types can be a sentence classifier).</p>
-<p><strong>(e)</strong> <strong>Bidirectional attention:</strong> every token attends to <em>all</em> tokens, left and right, in one pass → rich contextual representations; used by <strong>encoder-only</strong> models (and the encoder half of encoder-decoder) because they need to <em>understand</em> a full input. <strong>Causal attention:</strong> a triangular mask stops a token attending to <em>future</em> tokens → each position depends only on earlier ones; used by <strong>decoder-only</strong> models (and the decoder half) because generating the next token must not see the answer, and it lets one training pass learn n predictions in parallel. <strong>Trade-off:</strong> bidirectional = better understanding, cannot generate left-to-right; causal = natural generation, only left context.</p></div>
+<p><strong>(a)–(d) Family and model</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Task</th><th>Family</th><th>Model</th><th>Why</th></tr></thead><tbody><tr><td>(a)</td><td>1–5 star grading</td><td>Encoder-only</td><td>RoBERTa / BERT</td><td>5-way classification, no generation</td></tr><tr><td>(b)</td><td>Code completion</td><td>Decoder-only</td><td>Code Llama / StarCoder</td><td>left-to-right autoregressive completion</td></tr><tr><td>(c)</td><td>German → English</td><td>Encoder-decoder</td><td>T5 / mBART / MarianMT</td><td>sequence-to-sequence</td></tr><tr><td>(d)</td><td>Contract extraction</td><td>Encoder-only</td><td>Legal-BERT / RoBERTa</td><td>OCR first, then token classification (NER)</td></tr></tbody></table></div>
+<p><strong>(e) Bidirectional vs causal attention</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Bidirectional</th><th>Causal</th></tr></thead><tbody><tr><td>Sees</td><td>all tokens, left and right</td><td>only current and earlier tokens (triangular mask)</td></tr><tr><td>Used by</td><td>encoder-only; encoder half of encoder-decoder</td><td>decoder-only; decoder half</td></tr><tr><td>Why</td><td>must understand the full input</td><td>must not see the answer; one pass learns n predictions</td></tr><tr><td>Trade-off</td><td>better understanding, cannot generate left-to-right</td><td>natural generation, only left context</td></tr></tbody></table></div>
+</div>
 
 <h2 id="pp3">EC-2 Makeup · Q1 — byte-pair encoding [1 + 2 + 2 = 5 marks]</h2>
 <div class="card"><h4><span class="k">Question</span></h4>
@@ -470,39 +480,74 @@ widest 3</textarea></label>
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>\( |V|=50{,}000,\ d=4{,}096 \), weight tying. (a) Shapes of \( E \) and \( E^T \). (b) One-hot × E: operation and shape. (c) Logits from \( h_N^{(L)} \): operation, shape, probability function. (d) Define weight tying and one benefit. (e) At inference, which position's logits and why?</p></div>
 <div class="card green"><h4><span class="k">Her model answer</span></h4>
-<p><strong>(a)</strong> \( E\in\mathbb{R}^{|V|\times d}=[50{,}000\times4{,}096] \); \( E^T\in\mathbb{R}^{d\times|V|}=[4{,}096\times50{,}000] \). <strong>(b)</strong> one-hot \( [1\times|V|]\times E\ [|V|\times d]=[1\times d]=[1\times4096] \): it selects the row of E for that token ID. <strong>(c)</strong> \( u=h_N^{(L)}\cdot E^T \): \( [1\times d]\times[d\times|V|]=[1\times|V|] \), a logit vector of size 50,000; <strong>softmax</strong> \( y_i=e^{u_i}/\sum_j e^{u_j} \) gives probabilities. <strong>(d)</strong> The input embedding matrix and the output projection <strong>share the same parameters</strong> (the output is \( E^T \)). Benefits: saves \( |V|\times d=204{,}800{,}000\approx205 \)M parameters; one semantic space for reading and writing; faster convergence. <strong>(e)</strong> The <strong>last position (N)</strong>: due to causal masking its hidden state already integrates all previous tokens, so it carries \( P(\text{next}\mid\text{all previous}) \).</p></div>
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Step</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a)</td><td>shape of E</td><td>\(E\in\mathbb{R}^{|V|\times d}\)</td><td>[50,000 × 4,096]</td></tr><tr><td>(a)</td><td>shape of E^T</td><td>transpose</td><td>[4,096 × 50,000]</td></tr><tr><td>(b)</td><td>one-hot × E</td><td>[1 × 50,000] × [50,000 × 4,096]</td><td>[1 × 4,096]: picks that token's row</td></tr><tr><td>(c)</td><td>logits</td><td>\(u=h_N^{(L)}E^T\): [1 × d] × [d × \(|V|\)]</td><td>[1 × 50,000]</td></tr><tr><td>(c)</td><td>probabilities</td><td>softmax</td><td>\(y_i=e^{u_i}/\sum_j e^{u_j}\)</td></tr></tbody></table></div>
+<p><strong>(d) Weight tying = input embedding and output projection share one matrix (output is \(E^T\))</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Benefit</th><th>Detail</th></tr></thead><tbody><tr><td>Fewer parameters</td><td>saves \(|V|\times d=204{,}800{,}000\approx205\)M</td></tr><tr><td>Shared meaning space</td><td>one space for reading and writing</td></tr><tr><td>Training</td><td>faster convergence</td></tr></tbody></table></div>
+<p><strong>(e) Use only the last position N</strong></p>
+<ul><li>Causal masking means its hidden state has already seen all earlier tokens.</li><li>So it gives \(P(\text{next}\mid\text{all previous})\).</li></ul>
+</div>
 
 <!-- ============ PRACTICE ============ -->
 <h2 id="practice">Extra practice — 10 questions <span class="pill">my addition</span></h2>
 <details class="collapsible"><summary>P1 [5] BPE. Corpus: ("low",5), ("lowest",2), ("newer",6), ("wider",3). Initial tokenisation, pair counts, and the first three merges (ties alphabetical on the merged token).</summary>
-<div class="answer"><p>Initial: low = l o w (5); lowest = l o w e s t (2); newer = n e w e r (6); wider = w i d e r (3). Counts: (e,r) = newer 6 + wider 3 = <strong>9</strong>; (w,e) = lowest 2 + newer 6 = 8; (l,o) = 5+2 = 7; (o,w) = 7; (n,e) = 6; (e,w) = 6; … <strong>Merge 1:</strong> (e,r) → <code>er</code>. Now newer = n e w er; wider = w i d er. Recount: (l,o) = 7, (o,w) = 7 tie → alphabetical on merged token: "lo" &lt; "ow" → <strong>merge 2: (l,o) → lo</strong>. Then (lo,w) = 7 is the top → <strong>merge 3: (lo,w) → low</strong>. Vocabulary after 3 merges adds: er, lo, low.</p></div></details>
+<div class="answer">
+<p><strong>Step 0: initial tokens</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Word</th><th>Tokens</th><th>Freq</th></tr></thead><tbody><tr><td>low</td><td>l o w</td><td>5</td></tr><tr><td>lowest</td><td>l o w e s t</td><td>2</td></tr><tr><td>newer</td><td>n e w e r</td><td>6</td></tr><tr><td>wider</td><td>w i d e r</td><td>3</td></tr></tbody></table></div>
+<p><strong>Steps 1–3: count pairs, merge the top one, recount</strong></p>
+<div class="table-scroll"><table><thead><tr><th>Merge</th><th>Top pair counts</th><th>Tie-break</th><th>New token</th></tr></thead><tbody><tr><td>1</td><td>(e,r)=6+3=9; (w,e)=8; (l,o)=7; (o,w)=7</td><td>none</td><td><code>er</code></td></tr><tr><td>2</td><td>(l,o)=7; (o,w)=7; (n,e)=6</td><td>"lo" before "ow"</td><td><code>lo</code></td></tr><tr><td>3</td><td>(lo,w)=7</td><td>none</td><td><code>low</code></td></tr></tbody></table></div>
+<p><strong>Answer:</strong> Vocabulary gains er, lo, low.</p>
+</div></details>
 
 <details class="collapsible"><summary>P2 [4] Embedding and head sizes. |V| = 32,000, d = 4,096, n = 10 tokens. Give: shape of E and its parameter count; shape of X; training logits shape; inference logits shape; parameters saved by weight tying.</summary>
-<div class="answer"><p>E is [32,000 × 4,096] = 131,072,000 ≈ <strong>131 M</strong> parameters. X = [10 × 4,096]. Training logits: all positions → [10 × 32,000]. Inference: last position only → [1 × 32,000]. Weight tying saves |V|·d = <strong>131 M</strong> parameters (the head would otherwise be another 131 M).</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Item</th><th>Formula</th><th>Result</th></tr></thead><tbody><tr><td>Shape of E</td><td>\(|V|\times d\)</td><td>[32,000 × 4,096]</td></tr><tr><td>Parameters in E</td><td>32,000 × 4,096</td><td>131,072,000 ≈ 131 M</td></tr><tr><td>Shape of X</td><td>n × d</td><td>[10 × 4,096]</td></tr><tr><td>Training logits</td><td>all positions: n × \(|V|\)</td><td>[10 × 32,000]</td></tr><tr><td>Inference logits</td><td>last position only</td><td>[1 × 32,000]</td></tr><tr><td>Saved by weight tying</td><td>\(|V|\cdot d\)</td><td>131 M</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P3 [3] A model has an 8,192-token window. The prompt is 3,000 tokens and max_new_tokens = 6,000. How many tokens can it generate and which limit is binding? What if the prompt were 1,000 tokens?</summary>
-<div class="answer"><p>Prompt 3,000: window room = 8,192 − 3,000 = 5,192; min(6,000, 5,192) = <strong>5,192</strong>; the <strong>context window</strong> is binding. Prompt 1,000: room = 7,192; min(6,000, 7,192) = <strong>6,000</strong>; <strong>max_new_tokens</strong> is binding.</p></div></details>
+<div class="answer">
+<div class="eqbox">$$\text{generated}=\min(\text{max\_new\_tokens},\ \text{window}-\text{prompt})$$</div>
+<div class="table-scroll"><table><thead><tr><th>Prompt</th><th>Room = 8,192 − prompt</th><th>min(6,000, room)</th><th>Binding limit</th></tr></thead><tbody><tr><td>3,000</td><td>5,192</td><td>5,192</td><td>context window</td></tr><tr><td>1,000</td><td>7,192</td><td>6,000</td><td>max_new_tokens</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P4 [4] Why can't a word-level vocabulary work for an LLM? Give three reasons and say how BPE fixes each.</summary>
-<div class="answer"><ul><li><strong>OOV words</strong> (new names, typos, "Transformerify") fail at inference → BPE splits them into known subwords; byte-level BPE can never fail.</li><li><strong>Near-duplicates</strong> (apology/apologise/apologist) waste vocabulary → shared stems and suffixes are reused.</li><li><strong>Huge vocabulary</strong> → huge embedding table and head, so a heavier model and more compute → a few tens of thousands of subwords is enough and keeps the model smaller.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Problem with word-level vocabulary</th><th>What goes wrong</th><th>BPE fix</th></tr></thead><tbody><tr><td>Out-of-vocabulary words</td><td>new names and typos fail at inference</td><td>split into known subwords; byte-level never fails</td></tr><tr><td>Near-duplicates</td><td>apology / apologise / apologist waste slots</td><td>stems and suffixes are reused</td></tr><tr><td>Huge vocabulary</td><td>large embedding table and head, more compute</td><td>a few tens of thousands of subwords is enough</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P5 [3] Why can't token IDs serve as positional information? What do GPT-2/BERT, the original Transformer and Llama each do?</summary>
-<div class="answer"><p>An ID identifies <em>which</em> token it is (a fixed vocabulary index), not <em>where</em> it sits; the same word at positions 1 and 9 has the same ID. Position must be added separately: original Transformer — fixed sinusoidal vectors added to embeddings; GPT-2/BERT — learned absolute position embeddings added to embeddings; Llama/Qwen/DeepSeek — RoPE, which rotates Q and K inside attention so scores depend on relative distance.</p></div></details>
+<div class="answer">
+<ul><li>A token ID says <strong>which</strong> token it is, not <strong>where</strong> it is.</li><li>The same word at position 1 and 9 has the same ID, so position is added separately.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Model</th><th>Position method</th><th>Where applied</th></tr></thead><tbody><tr><td>Original Transformer</td><td>fixed sinusoidal vectors</td><td>added to embeddings</td></tr><tr><td>GPT-2 / BERT</td><td>learned absolute position embeddings</td><td>added to embeddings</td></tr><tr><td>Llama / Qwen / DeepSeek</td><td>RoPE (rotates Q and K)</td><td>inside attention; depends on relative distance</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P6 [4] Choose a family and justify: (a) summarise long legal judgments; (b) detect toxic comments; (c) a customer-service chatbot; (d) extract invoice fields as tokens; (e) caption generation from an image (multimodal).</summary>
-<div class="answer"><ul><li>(a) Encoder-decoder (T5/BART) — long input → shorter different output; (or a long-context decoder-only LLM with a prompt).</li><li>(b) Encoder-only (BERT/RoBERTa) — binary classification.</li><li>(c) Decoder-only (Llama/GPT) — open-ended dialogue.</li><li>(d) Encoder-only — token classification (NER-style).</li><li>(e) Encoder-decoder blueprint (vision/speech encoder + text decoder) — different input and output domains.</li></ul></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Part</th><th>Task</th><th>Family</th><th>Reason</th></tr></thead><tbody><tr><td>(a)</td><td>summarise judgments</td><td>Encoder-decoder (T5/BART)</td><td>long input → shorter output (or long-context decoder LLM)</td></tr><tr><td>(b)</td><td>toxic comments</td><td>Encoder-only</td><td>binary classification</td></tr><tr><td>(c)</td><td>chatbot</td><td>Decoder-only</td><td>open-ended dialogue</td></tr><tr><td>(d)</td><td>invoice fields</td><td>Encoder-only</td><td>token classification</td></tr><tr><td>(e)</td><td>image captioning</td><td>Encoder-decoder</td><td>image in, text out</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P7 [3] Define "weight tying" and explain one benefit and one drawback.</summary>
-<div class="answer"><p>The input embedding matrix E and the output (unembedding) projection share parameters — the output is \( E^T \). Benefit: removes |V|·d parameters (e.g. 205 M for V = 50,000, d = 4,096) and gives one shared semantic space. Drawback: slightly worse training/validation loss in practice (Raschka), because one matrix must serve two roles; hence many large modern models leave them untied.</p></div></details>
+<div class="answer">
+<p><strong>Definition: input embedding E and output projection share the same parameters (output = \(E^T\))</strong></p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Point</th></tr></thead><tbody><tr><td>Benefit</td><td>removes \(|V|\cdot d\) parameters (205 M for 50,000 × 4,096); one shared semantic space</td></tr><tr><td>Drawback</td><td>slightly worse loss, since one matrix serves two roles; many large models leave them untied</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P8 [3] Compare BPE, WordPiece and Unigram in one line each, and say what SentencePiece is.</summary>
-<div class="answer"><p><strong>BPE:</strong> start from characters/bytes and repeatedly merge the most frequent adjacent pair. <strong>WordPiece:</strong> similar merging but chooses the merge that maximises the training-data likelihood (BERT; continuation pieces marked <code>##</code>). <strong>Unigram LM:</strong> start with a large vocabulary and prune the tokens that hurt the likelihood least. <strong>SentencePiece:</strong> a library (BPE or Unigram) that works on raw text with no language-specific pre-tokenizer.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Tokenizer</th><th>How it builds the vocabulary</th></tr></thead><tbody><tr><td>BPE</td><td>start from characters/bytes; repeatedly merge the most frequent adjacent pair</td></tr><tr><td>WordPiece</td><td>merge the pair that most raises data likelihood (BERT, <code>##</code> pieces)</td></tr><tr><td>Unigram LM</td><td>start large; prune tokens that hurt likelihood least</td></tr><tr><td>SentencePiece</td><td>a library (BPE or Unigram) on raw text, no pre-tokenizer needed</td></tr></tbody></table></div>
+</div></details>
 
 <details class="collapsible"><summary>P9 [3] The text "Apple क" is passed to a byte-level tokenizer before any merges. How many tokens? Why does byte-level BPE avoid [UNK]?</summary>
-<div class="answer"><p>"Apple" = 5 bytes; the space = 1 byte; "क" = 3 bytes (UTF-8 224 164 149) → <strong>9 tokens</strong>. Every possible string is a sequence of the 256 base bytes, so there is always a representation — no unknown token — and merges only make sequences shorter.</p></div></details>
+<div class="answer">
+<div class="table-scroll"><table><thead><tr><th>Piece</th><th>Bytes</th></tr></thead><tbody><tr><td>"Apple"</td><td>5</td></tr><tr><td>space</td><td>1</td></tr><tr><td>"क" (UTF-8 224 164 149)</td><td>3</td></tr><tr><td><strong>Total tokens</strong></td><td><strong>9</strong></td></tr></tbody></table></div>
+<ul><li>No [UNK]: every string is a sequence of the 256 base bytes.</li><li>Merges only make the sequence shorter.</li></ul>
+</div></details>
 
 <details class="collapsible"><summary>P10 [4] Using the chain rule, write \( P(\text{the cat sat}) \) and compute it given P(the)=0.2, P(cat|the)=0.1, P(sat|the cat)=0.3. Explain why an LLM generates text one token at a time.</summary>
-<div class="answer"><p>\( P=P(\text{the})\,P(\text{cat}\mid\text{the})\,P(\text{sat}\mid\text{the cat})=0.2\times0.1\times0.3=0.006 \). An LLM models \( P(\text{next token}\mid\text{all previous tokens}) \), so each new token depends on the ones before it; it must sample one token, append it to the context, and run the model again (autoregressive decoding).</p></div></details>
+<div class="answer">
+<div class="eqbox">$$P(\text{the cat sat})=P(\text{the})\,P(\text{cat}\mid\text{the})\,P(\text{sat}\mid\text{the cat})$$</div>
+<div class="eqbox">$$=0.2\times0.1\times0.3=0.006$$</div>
+<ul><li>An LLM models \(P(\text{next}\mid\text{all previous})\).</li><li>So it picks one token, appends it, and runs again (autoregressive decoding).</li></ul>
+</div></details>
 
 <!-- ============ TEMPLATES ============ -->
 <h2 id="templates">Answer templates</h2>
