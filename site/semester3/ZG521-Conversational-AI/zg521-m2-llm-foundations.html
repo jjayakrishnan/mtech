@@ -181,17 +181,17 @@
 <div class="card memorise onepage-banner" style="margin-top:0"><strong>Short on time?</strong> Open the <a href="zg521-m2-one-page.html"><strong>printable one-page checklist</strong></a> for this lesson: bullets with tick boxes, fits one A4 sheet.</div>
 
 <h2 id="how">How to use this page</h2>
-<p>This module owns <strong>two of the five questions in her sample paper: Q2 (attention softmax and multi-head dimensions, 5 marks) and Q3 (prompt-caching cost, 6 marks)</strong>. Both are pure numericals, which is exactly what she said the mid-sem will contain. The rest of Session 2 (prompting, temperature and top_p, JSON schema, conversation patterns) is the scenario-style material: "a team is building a chatbot, which technique and setting would you choose, and why?". Do the three numerical labs until the working is automatic, then read the scenario tables.</p>
+<ul><li>This module owns <strong>two of the five questions in her sample paper: Q2 (attention softmax and multi-head dimensions, 5 marks) and Q3 (prompt-caching cost, 6 marks)</strong>.</li><li>Both are pure numericals, which is exactly what she said the mid-sem will contain.</li><li>The rest of Session 2 (prompting, temperature and top_p, JSON schema, conversation patterns) is the scenario-style material: "a team is building a chatbot, which technique and setting would you choose, and why?".</li><li>Do the three numerical labs until the working is automatic, then read the scenario tables.</li></ul>
 <div class="card red">
   <h4><span class="k">What Ma'am said (recordings 2 and 3)</span></h4>
   <ul>
-    <li><strong>The decoder is unidirectional and autoregressive: "it generates one token at a time. This is an important thing you have to keep in mind."</strong> Even a comma or a full stop is a separate step. The model never writes a whole paragraph in one go.</li>
-    <li><strong>Prompting changes no weights.</strong> "Whenever you see <em>training</em> or <em>fine-tuning</em>, the weights are updated. In prompting there is no touching of the architecture." This is the standard "prompting vs fine-tuning" distinction.</li>
-    <li><strong>Top-p, in her own words:</strong> "the smallest set of tokens whose cumulative probability is greater than or equal to p". Her blackboard example was blue 0.5, clear 0.2, cloudy 0.15, … so <strong>p = 0.7 keeps {blue, clear}</strong> and <strong>p = 0.8 keeps {blue, clear, cloudy}</strong>. It <em>cuts off the unlikely tail</em>; temperature <em>reshapes</em> the whole distribution.</li>
+    <li><strong>The decoder is unidirectional and autoregressive: "it generates one token at a time. This is an important thing you have to keep in mind."</strong> Even a comma or a full stop is a separate step.<ul><li>The model never writes a whole paragraph in one go.</li></ul></li>
+    <li><strong>Prompting changes no weights.</strong><ul><li>"Whenever you see <em>training</em> or <em>fine-tuning</em>, the weights are updated.</li><li>In prompting there is no touching of the architecture."</li><li>This is the standard "prompting vs fine-tuning" distinction.</li></ul></li>
+    <li><strong>Top-p, in her own words:</strong> "the smallest set of tokens whose cumulative probability is greater than or equal to p".<ul><li>Her blackboard example was blue 0.5, clear 0.2, cloudy 0.15, … so <strong>p = 0.7 keeps {blue, clear}</strong> and <strong>p = 0.8 keeps {blue, clear, cloudy}</strong>.</li><li>It <em>cuts off the unlikely tail</em>;</li><li>temperature <em>reshapes</em> the whole distribution.</li></ul></li>
     <li><strong>"Tune either temperature or top_p, not both at once"</strong>: both control randomness, and using them together overlaps and makes the result hard to predict.</li>
-    <li><strong>The temperature maths was not taught:</strong> "we are not going to discuss the mathematical concept". Know the effect (low = focused and repeatable, high = diverse and creative), not the formula.</li>
-    <li><strong>Structured output is "very important":</strong> JSON, a schema, validation and constrained generation. Her three layers: <strong>guide</strong> (prompt and examples, before generation), <strong>validate</strong> (after generation, retry on failure, "<strong>we pay for the failed attempts</strong>"), <strong>constrain</strong> (during decoding, only legal tokens allowed).</li>
-    <li><strong>Design patterns</strong> (clarify, confirm, graceful fallback, uncertainty-aware) are explained with restaurant-style examples: "book me a table" makes the receptionist ask how many people and what time; a complaint gets an apology and an escalation to a human.</li>
+    <li><strong>The temperature maths was not taught:</strong> "we are not going to discuss the mathematical concept".<ul><li>Know the effect (low = focused and repeatable, high = diverse and creative), not the formula.</li></ul></li>
+    <li><strong>Structured output is "very important":</strong> JSON, a schema, validation and constrained generation.<ul><li>Her three layers: <strong>guide</strong> (prompt and examples, before generation), <strong>validate</strong> (after generation, retry on failure, "<strong>we pay for the failed attempts</strong>"), <strong>constrain</strong> (during decoding, only legal tokens allowed).</li></ul></li>
+    <li><strong>Design patterns</strong> (clarify, confirm, graceful fallback, uncertainty-aware) are explained with restaurant-style examples: "book me a table" makes the receptionist ask how many people and what time;<ul><li>a complaint gets an apology and an escalation to a human.</li></ul></li>
     <li>The Session 2 BPE worked example (<code>unhug</code> → <code>un</code> + <code>hug</code>) is in <a href="zg521-m1-foundations.html#lab-bpe">Module 1's BPE lab</a>; tokenization was taught again in recording 2.</li>
     <li>Her sample paper (already in your folder, with solutions) <strong>is</strong> the best guide to how Q2 and Q3 are marked. Both are solved below.</li>
   </ul>
@@ -202,22 +202,15 @@
   <h4><span class="k">Attention</span>Who should I listen to?</h4>
   <ul>
     <li>Sentence: <em>"The boat drifted to the bank of the river."</em> The word <strong>bank</strong> is confused: money bank or river bank?</li>
-    <li><strong>Self-attention</strong> is the word <em>looking around the same sentence</em> and asking each neighbour "how helpful are you to understand me?" It gives <strong>river</strong> a big score and <strong>boat</strong> a medium score, so it decides "river bank". Everything (the question, the labels and the content) comes from the <em>same sentence</em>.</li>
-    <li><strong>Cross-attention</strong> is a translator looking at <em>a different sentence</em>. Writing the Hindi word "aam", the decoder looks back at the English input and focuses on "mangoes". The question comes from the output side; the labels and content come from the input side.</li>
-    <li><strong>Softmax</strong> turns raw scores into shares that add to 100%, like cutting one pizza among five friends in proportion to how much each deserves it. <strong>Dividing by √d_k first</strong> stops the big scores from hogging the whole pizza.</li>
-    <li><strong>Multi-head</strong> is eight detectives reading the same page, each looking for a different clue (grammar, who "it" is, time). Their notes are stapled together and then squeezed back to the original size.</li>
+    <li><strong>Self-attention</strong> is the word <em>looking around the same sentence</em> and asking each neighbour "how helpful are you to understand me?"<ul><li>It gives <strong>river</strong> a big score and <strong>boat</strong> a medium score, so it decides "river bank".</li><li>Everything (the question, the labels and the content) comes from the <em>same sentence</em>.</li></ul></li>
+    <li><strong>Cross-attention</strong> is a translator looking at <em>a different sentence</em>.<ul><li>Writing the Hindi word "aam", the decoder looks back at the English input and focuses on "mangoes".</li><li>The question comes from the output side;</li><li>the labels and content come from the input side.</li></ul></li>
+    <li><strong>Softmax</strong> turns raw scores into shares that add to 100%, like cutting one pizza among five friends in proportion to how much each deserves it.<ul><li><strong>Dividing by √d_k first</strong> stops the big scores from hogging the whole pizza.</li></ul></li>
+    <li><strong>Multi-head</strong> is eight detectives reading the same page, each looking for a different clue (grammar, who "it" is, time).<ul><li>Their notes are stapled together and then squeezed back to the original size.</li></ul></li>
   </ul>
 </div>
 <div class="card green">
   <h4><span class="k">Generation, prompting and control</span>The word-by-word storyteller</h4>
-  <ul>
-    <li><strong>Decoder = a storyteller who can only see what has already been said.</strong> A paper strip hides the future words (the causal mask). It writes one word, appends it, and reads the whole story again to pick the next. <strong>Encoder = a student reading a finished page</strong> with no hiding, good for understanding (sentiment, search).</li>
-    <li><strong>Prompt = the instruction you give a very clever new helper.</strong> <em>Zero-shot</em>: "sort these reviews". <em>Few-shot</em>: "here are three sorted examples, now do the next". <em>Chain-of-thought</em>: "show your working, like in a maths test". <em>Tree-of-thought</em>: "try three different ways, throw away the bad ones, continue with the best". <em>APE</em>: let another AI write many versions of the instruction and pick the one that scores highest.</li>
-    <li><strong>Temperature is a boldness dial</strong> on the storyteller. Low: always says the most likely next word (safe, same every time). High: sometimes picks a surprising word (creative, but may drift).</li>
-    <li><strong>Top-p is a guest list.</strong> Sort the candidate words from most to least likely and keep adding them until the guests together cover p of the probability (say 70%). Only those guests are allowed to be picked; the rest are turned away at the door.</li>
-    <li><strong>JSON schema is a form with boxes.</strong> "temperature must be a number, unit must be C or F, location must not be empty." If the helper writes "about twenty-two" in the number box, the form is rejected.</li>
-    <li><strong>Prompt caching is photocopying the first pages.</strong> The first 12,000 tokens of every request are identical (rules, handbook). Pay full price once to photocopy them, then pay 10% each time you re-use the copy. But if you scribble today's date on page 1, every copy is different and nothing can be re-used.</li>
-  </ul>
+  <div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Decoder = a storyteller who can only see what has already been said</strong></td><td>A paper strip hides the future words (the causal mask). It writes one word, appends it, and reads the whole story again to pick the next. <strong>Encoder = a student reading a finished page</strong> with no hiding, good for understanding (sentiment, search).</td></tr><tr><td><strong>Prompt = the instruction you give a very clever new helper</strong></td><td><em>Zero-shot</em>: "sort these reviews". <em>Few-shot</em>: "here are three sorted examples, now do the next". <em>Chain-of-thought</em>: "show your working, like in a maths test". <em>Tree-of-thought</em>: "try three different ways, throw away the bad ones, continue with the best". <em>APE</em>: let another AI write many versions of the instruction and pick the one that scores highest.</td></tr><tr><td><strong>Temperature is a boldness dial</strong></td><td>on the storyteller. Low: always says the most likely next word (safe, same every time). High: sometimes picks a surprising word (creative, but may drift).</td></tr><tr><td><strong>Top-p is a guest list</strong></td><td>Sort the candidate words from most to least likely and keep adding them until the guests together cover p of the probability (say 70%). Only those guests are allowed to be picked; the rest are turned away at the door.</td></tr><tr><td><strong>JSON schema is a form with boxes</strong></td><td>"temperature must be a number, unit must be C or F, location must not be empty." If the helper writes "about twenty-two" in the number box, the form is rejected.</td></tr><tr><td><strong>Prompt caching is photocopying the first pages</strong></td><td>The first 12,000 tokens of every request are identical (rules, handbook). Pay full price once to photocopy them, then pay 10% each time you re-use the copy. But if you scribble today's date on page 1, every copy is different and nothing can be re-used.</td></tr></tbody></table></div>
 </div>
 
 <h2 id="pattern">What the exam asks from this module</h2>
@@ -230,7 +223,7 @@
 <tr><td>Scenario tail of any question</td><td>"Which model family, which prompting technique, which temperature/top_p, how do you guarantee valid JSON?"</td><td>Task → technique → setting → reason (templates in section 9)</td></tr>
 </tbody></table></div>
 <div class="card memorise"><h4><span class="k">Memorise</span></h4>
-<p>Scaled score \( s_j = \dfrac{q\cdot k_j}{\sqrt{d_k}} \), weight \( \alpha_j = \dfrac{e^{s_j}}{\sum_i e^{s_i}} \). Multi-head: \( d_k = d_{model}/h \); parameters per layer \( 4\,d_{model}^2 \); scores per head \( n^2 \). Cache cost: no cache \( = N(S+D)\,p \); with cache \( = W\,S\,(1.25p) + (N-W)\,S\,(0.1p) + N\,D\,p \).</p></div>
+<ul><li>Scaled score \( s_j = \dfrac{q\cdot k_j}{\sqrt{d_k}} \), weight \( \alpha_j = \dfrac{e^{s_j}}{\sum_i e^{s_i}} \).</li><li>Multi-head: \( d_k = d_{model}/h \);</li><li>parameters per layer \( 4\,d_{model}^2 \);</li><li>scores per head \( n^2 \).</li><li>Cache cost: no cache \( = N(S+D)\,p \);</li><li>with cache \( = W\,S\,(1.25p) + (N-W)\,S\,(0.1p) + N\,D\,p \).</li></ul></div>
 
 <!-- ============ 1 ============ -->
 <h2 id="attn">1 · Attention and the transformer (slides 5–9)</h2>
@@ -251,13 +244,10 @@
 <tr><td><strong>Self-attention</strong></td><td>Encoder and decoder</td><td>The same sequence</td><td>The same sequence</td></tr>
 <tr><td><strong>Cross-attention</strong></td><td>Decoder of encoder–decoder models</td><td>Decoder states (output side)</td><td>Encoder output (input side)</td></tr>
 </tbody></table></div>
-<p>Slide examples: self-attention, "bank" attends to "boat" and "river" so it means a riverbank. Cross-attention, English "I love mangoes" → Hindi "Mujhe aam pasand hain": while generating "aam" the decoder attends to "mangoes".</p></div>
+<ul><li>Slide examples: self-attention, "bank" attends to "boat" and "river" so it means a riverbank.</li><li>Cross-attention, English "I love mangoes" → Hindi "Mujhe aam pasand hain": while generating "aam" the decoder attends to "mangoes".</li></ul></div>
 <p><strong>The formula (printed in the question if needed, but you must be able to apply it):</strong></p>
 $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V $$
-<ul>
-  <li><strong>Why divide by \( \sqrt{d_k} \)?</strong> Dot products grow with the dimension; large scores push softmax into a nearly one-hot spike with tiny gradients. Scaling keeps the scores in a sensible range.</li>
-  <li><strong>Multi-head attention (slide 7):</strong> h heads in parallel, each with its own learned Q, K and V projections; each can capture a different relationship (syntax, coreference); the head outputs are <strong>concatenated and projected by \( W^O \)</strong> back to \( d_{model} \).</li>
-</ul>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Why divide by \( \sqrt{d_k} \)?</strong></td><td>Dot products grow with the dimension; large scores push softmax into a nearly one-hot spike with tiny gradients. Scaling keeps the scores in a sensible range.</td></tr><tr><td><strong>Multi-head attention (slide 7)</strong></td><td>h heads in parallel, each with its own learned Q, K and V projections; each can capture a different relationship (syntax, coreference); the head outputs are <strong>concatenated and projected by \( W^O \)</strong> back to \( d_{model} \).</td></tr></tbody></table></div>
 <div class="card green"><h4><span class="k">Shapes, step by step (d_model = 512, h = 8, n = 10 tokens)</span></h4>
 <ol>
   <li>\( d_k = d_v = 512/8 = 64 \).</li>
@@ -286,7 +276,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
   <li><strong>Scale before softmax.</strong> Dividing by \( \sqrt{d_k} \) comes first: 6/4 = 1.5, not 6. (The marking scheme gives 0.5 mark for the scaling alone.)</li>
   <li><strong>Heads do not multiply the parameter count</strong> when \( d_k = d_{model}/h \): 8 heads × (512×64) = 512×512, the same as one big head.</li>
   <li><strong>The attention matrix is n × n per head</strong>, so the cost grows with <em>n squared</em>: that is why the context window is finite (Q2c).</li>
-  <li>The sentence "all tokens are processed in parallel" is true for the <strong>encoder</strong> and for the decoder's <em>training</em>; at <em>generation</em> the decoder still produces one token per step.</li>
+  <li>The sentence "all tokens are processed in parallel" is true for the <strong>encoder</strong> and for the decoder's <em>training</em>;<ul><li>at <em>generation</em> the decoder still produces one token per step.</li></ul></li>
 </ul></div>
 
 <!-- ============ 2 ============ -->
@@ -308,13 +298,8 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <tr><td><strong>Encoder–decoder</strong></td><td>Encoder reads the input; decoder generates via cross-attention</td><td>Machine translation, summarisation, text-to-text (paraphrase, style transfer), generative QA, data-to-text</td><td>T5, FLAN-T5, BART, mT5, PEGASUS</td></tr>
 </tbody></table></div>
 <div class="card"><h4><span class="k">Choosing by task (slide 12)</span></h4>
-<ul>
-  <li><strong>Sentiment, NER, semantic search</strong> → encoder-only (decoder-only is only "possible", encoder–decoder is overkill; NER needs token-level labels with bidirectional context).</li>
-  <li><strong>Text generation, code, conversational AI</strong> → decoder-only (it "scales best for dialogue and instructions").</li>
-  <li><strong>Machine translation</strong> → encoder–decoder (cross-attention aligns source and target; decoder-only is "suboptimal").</li>
-  <li><strong>Summarisation</strong> → both work; decoder-only is now preferred, encoder–decoder is the traditional choice.</li>
-</ul></div>
-<p><strong>Exam shortcut:</strong> "Do I only need to <em>understand</em> the input (label it, embed it)? → encoder. Do I need to <em>write</em> text? → decoder. Is the output a <em>transformation of a separate input</em> (translate, summarise)? → encoder–decoder (or a modern decoder)."</p>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Sentiment, NER, semantic search</strong></td><td>→ encoder-only (decoder-only is only "possible", encoder–decoder is overkill; NER needs token-level labels with bidirectional context).</td></tr><tr><td><strong>Text generation, code, conversational AI</strong></td><td>→ decoder-only (it "scales best for dialogue and instructions").</td></tr><tr><td><strong>Machine translation</strong></td><td>→ encoder–decoder (cross-attention aligns source and target; decoder-only is "suboptimal").</td></tr><tr><td><strong>Summarisation</strong></td><td>→ both work; decoder-only is now preferred, encoder–decoder is the traditional choice.</td></tr></tbody></table></div></div>
+<ul><li><strong>Exam shortcut:</strong> "Do I only need to <em>understand</em> the input (label it, embed it)?</li><li>→ encoder.</li><li>Do I need to <em>write</em> text?</li><li>→ decoder.</li><li>Is the output a <em>transformation of a separate input</em> (translate, summarise)?</li><li>→ encoder–decoder (or a modern decoder)."</li></ul>
 
 <!-- ============ 3 ============ -->
 <h2 id="gen">3 · How an LLM generates, and where it fails (slides 13–17)</h2>
@@ -336,14 +321,10 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 
 <!-- ============ 4 ============ -->
 <h2 id="prompt">4 · Prompting strategies (slides 18–30)</h2>
-<p><strong>Prompt engineering</strong> = designing the input so an LLM gives the desired output <strong>without changing its weights</strong>. Advantages: immediate (no retraining), works with any LLM, low cost. Challenges: needs experimentation; prompts may not transfer across tasks or models; bounded by model capability. Levers: clear instructions, relevant context, output format, few-shot examples, step-by-step reasoning.</p>
-<ul>
-  <li><strong>Basic prompt:</strong> with no instruction, the model just <em>continues</em> the text ("the sky is …"). <strong>Instruction-based prompt:</strong> two parts, the <strong>instruction</strong> (what to do) and the <strong>data</strong> (what to apply it to).</li>
-  <li><strong>Prompt structure framework (5 parts):</strong> <strong>Priming</strong> (persona/role), <strong>Style and tone</strong>, <strong>Error handling</strong> (how to decline out-of-scope requests), <strong>Content</strong> (query, examples, data: static, dynamic or both), <strong>Output format</strong> (bullets, table, JSON). Goal: clarity, consistency, control.</li>
-  <li><strong>In-context learning:</strong> zero-shot (no example), one-shot (one), few-shot (two or more). The model is not retrained; the examples sit in the prompt.</li>
-</ul>
+<ul><li><strong>Prompt engineering</strong> = designing the input so an LLM gives the desired output <strong>without changing its weights</strong>.</li><li>Advantages: immediate (no retraining), works with any LLM, low cost.</li><li>Challenges: needs experimentation;</li><li>prompts may not transfer across tasks or models;</li><li>bounded by model capability.</li><li>Levers: clear instructions, relevant context, output format, few-shot examples, step-by-step reasoning.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Basic prompt</strong></td><td>with no instruction, the model just <em>continues</em> the text ("the sky is …"). <strong>Instruction-based prompt:</strong> two parts, the <strong>instruction</strong> (what to do) and the <strong>data</strong> (what to apply it to).</td></tr><tr><td><strong>Prompt structure framework (5 parts)</strong></td><td><strong>Priming</strong> (persona/role), <strong>Style and tone</strong>, <strong>Error handling</strong> (how to decline out-of-scope requests), <strong>Content</strong> (query, examples, data: static, dynamic or both), <strong>Output format</strong> (bullets, table, JSON). Goal: clarity, consistency, control.</td></tr><tr><td><strong>In-context learning</strong></td><td>zero-shot (no example), one-shot (one), few-shot (two or more). The model is not retrained; the examples sit in the prompt.</td></tr></tbody></table></div>
 <div class="card green"><h4><span class="k">Worked example (slide 22): a prompt with all five parts</span></h4>
-<ul><li><strong>Priming:</strong> "You are a financial analyst specialising in summarising quarterly earnings reports for technology companies." <strong>Style and tone:</strong> "Use clear, concise language, avoid jargon, explain for a non-expert, keep a formal, objective tone." <strong>Error handling:</strong> "If a request is unrelated to quarterly earnings reports, politely decline and say it is outside your expertise." <strong>Output format:</strong> "Format your answer as: Summary: &lt;your response&gt;".</li><li><strong>Content (user):</strong> "Summarise the main points of Apple's Q3 2024 earnings report and explain its significance."</li></ul></div>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Priming</strong></td><td>"You are a financial analyst specialising in summarising quarterly earnings reports for technology companies." <strong>Style and tone:</strong> "Use clear, concise language, avoid jargon, explain for a non-expert, keep a formal, objective tone." <strong>Error handling:</strong> "If a request is unrelated to quarterly earnings reports, politely decline and say it is outside your expertise." <strong>Output format:</strong> "Format your answer as: Summary: &lt;your response&gt;".</td></tr><tr><td><strong>Content (user)</strong></td><td>"Summarise the main points of Apple's Q3 2024 earnings report and explain its significance."</td></tr></tbody></table></div></div>
 <div class="table-scroll"><table>
 <thead><tr><th>Technique</th><th>How it works</th><th>Best for</th><th>Cost</th><th>Evidence (slide 29)</th></tr></thead>
 <tbody>
@@ -361,7 +342,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
   <li><strong>Prune</strong> C; <strong>expand</strong> B: 13 − 9 = 4 → {6, 4} → 6 × 4 = 24 ✓ (other branches 13 + 9 = 22 and 9 − 6 = 3 fail).</li>
   <li><strong>Answer:</strong> (10 − 4) × (13 − 9) = 6 × 4 = 24. The numbers need not be used in the given order; each only once.</li>
 </ol>
-<p>CoT is <em>one road</em>; ToT is <em>a junction with several roads you try, compare and abandon</em> (her words).</p></div>
+<ul><li>CoT is <em>one road</em>;</li><li>ToT is <em>a junction with several roads you try, compare and abandon</em> (her words).</li></ul></div>
 <div class="lab" id="lab-tech">
   <span class="k">Lab · which prompting technique?</span>
   <label>Task <select id="tq-s"></select></label>
@@ -402,7 +383,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <tr><td>Creative writing</td><td>High</td><td>Low</td><td>Randomness within a small pool → creative yet coherent</td></tr>
 <tr><td>Translation</td><td>Low</td><td>High</td><td>Probable tokens from a wide pool → coherent with varied vocabulary</td></tr>
 </tbody></table></div>
-<p><strong>Reminder of her guideline:</strong> tune temperature <em>or</em> top_p, hold the other constant. The table above is the slide's illustration of the four combinations; in a real answer, say which one you tune and why.</p>
+<ul><li><strong>Reminder of her guideline:</strong> tune temperature <em>or</em> top_p, hold the other constant.</li><li>The table above is the slide's illustration of the four combinations;</li><li>in a real answer, say which one you tune and why.</li></ul>
 <div class="lab" id="lab-topp">
   <span class="k">Lab · top-p nucleus (and the effect of temperature)</span>
   <label>Tokens <input type="text" id="tp-t" value="blue, clear, cloudy, dark, grey" size="36"></label>
@@ -411,7 +392,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
   <label>Temperature (extra: rescales the probabilities first) <input type="number" id="tp-T" value="1" step="0.1" min="0.1" style="width:5rem"></label>
   <div class="out" id="tp-out"></div>
 </div>
-<p><em>Extra (not taught by her):</em> the lab applies temperature as \( p_i^{1/T} \) renormalised, which equals softmax of the logits divided by T. T &lt; 1 sharpens the distribution (the leader gains), T &gt; 1 flattens it. You will not need to compute this in the exam.</p>
+<ul><li><em>Extra (not taught by her):</em> the lab applies temperature as \( p_i^{1/T} \) renormalised, which equals softmax of the logits divided by T.</li><li>T &lt;</li><li>1 sharpens the distribution (the leader gains), T &gt;</li><li>1 flattens it.</li><li>You will not need to compute this in the exam.</li></ul>
 
 <!-- ============ 6 ============ -->
 <h2 id="struct">6 · Structured output, validation and constrained generation (slides 35–42)</h2>
@@ -422,7 +403,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <tr><td>Values hard to extract; "22", "twenty-two", "about 22"</td><td>Type-safe: numbers stay numbers</td></tr>
 <tr><td>Breaks downstream APIs; fragile regex parsing</td><td>Plugs into databases, APIs and UIs; no parsing ambiguity</td></tr>
 </tbody></table></div>
-<p><strong>JSON Schema is a contract with the app.</strong> It enforces <strong>types</strong> (temperature must be a number), <strong>enums</strong> (unit must be "C" or "F"), and <strong>required fields</strong> (missing keys are rejected). OpenAI, Anthropic and Google APIs accept JSON Schema natively. The slide's weather schema:</p>
+<ul><li><strong>JSON Schema is a contract with the app.</strong></li><li>It enforces <strong>types</strong> (temperature must be a number), <strong>enums</strong> (unit must be "C" or "F"), and <strong>required fields</strong> (missing keys are rejected).</li><li>OpenAI, Anthropic and Google APIs accept JSON Schema natively.</li><li>The slide's weather schema:</li></ul>
 <div class="diagram">{ "type": "object",
   "properties": {
     "location":    {"type": "string"},
@@ -430,10 +411,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
     "unit":        {"enum": ["C", "F"]},
     "condition":   {"type": "string"} },
   "required": ["location", "temperature", "unit"] }</div>
-<ul>
-  <li><strong>Contract pipeline (slide 37):</strong> Prompt + schema → LLM → <strong>validate schema + business rules</strong> → act. <strong>On failure, retry once with the error message, then escalate.</strong> "Never let free text trigger an action directly." Version prompts and schemas like code. Example output: <code>{"action":"extend_due_date","card_last4":"4417","days":7,"needs_confirmation":true,"confidence":0.92}</code>.</li>
-  <li><strong>Why prompting alone is not enough:</strong> prompts guide the model but cannot forbid invalid output; it may ignore the instructions.</li>
-</ul>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Contract pipeline (slide 37)</strong></td><td>Prompt + schema → LLM → <strong>validate schema + business rules</strong> → act. <strong>On failure, retry once with the error message, then escalate.</strong> "Never let free text trigger an action directly." Version prompts and schemas like code. Example output: <code>{"action":"extend_due_date","card_last4":"4417","days":7,"needs_confirmation":true,"confidence":0.92}</code>.</td></tr><tr><td><strong>Why prompting alone is not enough</strong></td><td>prompts guide the model but cannot forbid invalid output; it may ignore the instructions.</td></tr></tbody></table></div>
 <div class="table-scroll"><table>
 <thead><tr><th>Layer</th><th>When</th><th>What</th><th>Cost note</th></tr></thead>
 <tbody>
@@ -449,7 +427,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <tr><td><strong>Guidance</strong></td><td>Templates interleaving generation, constraints and code</td><td>Fine-grained control of prompt and output structure</td></tr>
 <tr><td><strong>LMQL</strong></td><td>Query language with declarative constraints</td><td>Research and complex constraints</td></tr>
 </tbody></table></div>
-<p>Example from the slides: asked for "positive", "negative" or "neutral", a model may still return something else; constrained sampling makes anything but those three tokens impossible.</p>
+<ul><li>Example from the slides: asked for "positive", "negative" or "neutral", a model may still return something else;</li><li>constrained sampling makes anything but those three tokens impossible.</li></ul>
 <div class="lab" id="lab-json">
   <span class="k">Lab · validate an LLM reply against the weather schema</span>
   <label>Reply JSON <textarea id="js-in" rows="4" cols="52">{"location": "Paris", "temperature": "about 22", "unit": "K"}</textarea></label>
@@ -465,11 +443,8 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <tr><td><strong>User</strong></td><td>The end user's input for the current turn</td><td>"When is the mid-semester exam?"</td></tr>
 <tr><td><strong>Assistant</strong></td><td>The model's reply; earlier replies are kept as history</td><td>"The schedule is on the course portal. Shall I share the link?"</td></tr>
 </tbody></table></div>
-<p>As sent to the API: <code>messages = [{"role":"system","content":"…"}, {"role":"user","content":"…"}, {"role":"assistant","content":"…"}]</code>. Some APIs take the system prompt as a separate parameter (Anthropic's <code>system</code> field).</p>
-<ul>
-  <li><strong>Single-turn:</strong> one request, one response, no memory. <strong>Multi-turn:</strong> context carries across turns, so "What about its fees?" can be resolved.</li>
-  <li><strong>LLMs are stateless:</strong> the application <strong>resends the history on every call</strong>. Longer history means more tokens, cost and latency, and can exceed the context window. <strong>Strategies:</strong> sliding window (last k turns), summarise older turns, retrieve relevant past turns, keep key facts as structured state.</li>
-</ul>
+<ul><li>As sent to the API: <code>messages = [{"role":"system","content":"…"}, {"role":"user","content":"…"}, {"role":"assistant","content":"…"}]</code>.</li><li>Some APIs take the system prompt as a separate parameter (Anthropic's <code>system</code> field).</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Single-turn</strong></td><td>one request, one response, no memory. <strong>Multi-turn:</strong> context carries across turns, so "What about its fees?" can be resolved.</td></tr><tr><td><strong>LLMs are stateless</strong></td><td>the application <strong>resends the history on every call</strong>. Longer history means more tokens, cost and latency, and can exceed the context window. <strong>Strategies:</strong> sliding window (last k turns), summarise older turns, retrieve relevant past turns, keep key facts as structured state.</td></tr></tbody></table></div>
 <div class="table-scroll"><table>
 <thead><tr><th>Pattern</th><th>When</th><th>Example response</th></tr></thead>
 <tbody>
@@ -490,7 +465,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 
 <!-- ============ 8 ============ -->
 <h2 id="cache">8 · Prompt caching: the cost numerical (Session 3 deck slide 44, used in her sample Q3)</h2>
-<p><strong>Where this comes from:</strong> the slide sits in the Session 3 deck, and recording 5 revisits it, but her sample paper puts it next to attention as Q3, so it is practised here. The idea: the <strong>static start of the prompt</strong> (system prompt, few-shot examples, a big document) is identical on every request, so the provider can <strong>cache</strong> it and charge much less to re-read it.</p>
+<ul><li><strong>Where this comes from:</strong> the slide sits in the Session 3 deck, and recording 5 revisits it, but her sample paper puts it next to attention as Q3, so it is practised here.</li><li>The idea: the <strong>static start of the prompt</strong> (system prompt, few-shot examples, a big document) is identical on every request, so the provider can <strong>cache</strong> it and charge much less to re-read it.</li></ul>
 <div class="table-scroll"><table>
 <thead><tr><th>Item</th><th>Rule from the deck</th></tr></thead>
 <tbody>
@@ -501,10 +476,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <tr><td>Rule</td><td><strong>Static content first, dynamic content last.</strong> Any byte that changes before the cache breakpoint causes a miss</td></tr>
 </tbody></table></div>
 <div class="card green"><h4><span class="k">Deck example (illustrative $3 per 1M input)</span></h4>
-<ul>
-  <li><strong>Without caching:</strong> 10K tokens × 100 requests = 1M tokens × $3 = <strong>$3.00</strong>.</li>
-  <li><strong>With caching:</strong> first request (write, 1.25×): 10K × $3.75/1M = $0.0375; the next 99 reads: 10K × $0.30/1M × 99 = $0.297; total <strong>$0.33</strong>, a saving of about <strong>89%</strong>.</li>
-</ul></div>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Without caching</strong></td><td>10K tokens × 100 requests = 1M tokens × $3 = <strong>$3.00</strong>.</td></tr><tr><td><strong>With caching</strong></td><td>first request (write, 1.25×): 10K × $3.75/1M = $0.0375; the next 99 reads: 10K × $0.30/1M × 99 = $0.297; total <strong>$0.33</strong>, a saving of about <strong>89%</strong>.</td></tr></tbody></table></div></div>
 <div class="lab" id="lab-cache">
   <span class="k">Lab · prompt-cache cost (defaults are sample-paper Q3)</span>
   <label>Static prefix tokens S <input type="number" id="pc-s" value="12000" style="width:7rem"></label>
@@ -531,7 +503,7 @@ $$ \text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\
 <div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>512 ÷ 8</td><td>64</td></tr><tr><td>one head's Q</td><td>tokens × d_k</td><td>10 × 64</td></tr><tr><td>concatenated</td><td>10 × (8 × 64)</td><td>10 × 512</td></tr><tr><td>each of \(W_Q,W_K,W_V,W^O\)</td><td>512 × 512</td><td>262,144</td></tr><tr><td>total</td><td>4 × 262,144</td><td><strong>1,048,576</strong></td></tr></tbody></table></div>
 <p><strong>(c) Cost grows with n²</strong></p>
 <div class="table-scroll"><table><thead><tr><th>n</th><th>Scores per head</th><th>Across 8 heads</th></tr></thead><tbody><tr><td>10</td><td>100</td><td>800</td></tr><tr><td>4,096</td><td>16,777,216</td><td>≈ 134 million</td></tr></tbody></table></div>
-<p><strong>Answer:</strong> Quadratic cost is why the context window is finite; long chats must be trimmed, summarised or retrieved.</p>
+<ul><li><strong>Answer:</strong> Quadratic cost is why the context window is finite;</li><li>long chats must be trimmed, summarised or retrieved.</li></ul>
 <p><strong>Marking</strong></p>
 <ul><li>(a) weights 1, riverbank 0.5, self-attention with reason 0.5. (b) 0.5 each. (c) counts 0.5, link to context 0.5.</li></ul>
 </div>

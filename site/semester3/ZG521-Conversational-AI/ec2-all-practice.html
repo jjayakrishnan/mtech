@@ -175,7 +175,7 @@
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>Explain the 7-stage Request-to-Response pipeline in an agentic conversational AI system. Using the scenario of a healthcare agent responding to <em>"Book me the earliest available appointment with a cardiologist near me and send me a reminder"</em>, illustrate what happens at each stage.</p></div>
 <div class="card green"><h4><span class="k">Model answer</span> <span class="pill">paper has no printed solution; my answer in the same style as her sample paper</span></h4>
-<p><strong>Assumption:</strong> the user is logged in to the hospital app, which holds their location and insurance. <strong>The seven stages are a conceptual order; Memory and Safety are cross-cutting; only Reasoning ⇄ Tool Invocation loops.</strong></p>
+<ul><li><strong>Assumption:</strong> the user is logged in to the hospital app, which holds their location and insurance.</li><li><strong>The seven stages are a conceptual order; Memory and Safety are cross-cutting; only Reasoning ⇄ Tool Invocation loops.</strong></li></ul>
 <div class="table-scroll"><table>
 <thead><tr><th>Stage</th><th>What happens for this request</th></tr></thead>
 <tbody>
@@ -187,7 +187,7 @@
 <tr><td>6 Safety</td><td>Health data belongs to this patient; no PII in logs; <strong>explicit confirmation before booking</strong>; if the user describes chest pain or an emergency, <strong>do not book routine; escalate to emergency guidance</strong>; quote availability only from the tool.</td></tr>
 <tr><td>7 Response</td><td>"Dr. Rao (cardiology, 2.1 km), tomorrow 10:30. Booked, ID APT-4821. I'll remind you tomorrow at 9:30 am." Offer a calendar entry and cancellation policy.</td></tr>
 </tbody></table></div>
-<p><strong>Loop and human-in-the-loop:</strong> the loop repeats if a slot is taken between search and booking. The human confirms before <code>book_appointment</code> because it has side effects (cancellation fees, someone else's slot).</p></div>
+<ul><li><strong>Loop and human-in-the-loop:</strong> the loop repeats if a slot is taken between search and booking.</li><li>The human confirms before <code>book_appointment</code> because it has side effects (cancellation fees, someone else's slot).</li></ul></div>
 
 <h3 id="m1-pp2">EC-2 Set 2 · Q1 — travel agent with a dependency [6 marks]</h3>
 <div class="card"><h4><span class="k">Question</span></h4>
@@ -299,7 +299,7 @@
 <div class="table-scroll"><table><thead><tr><th>Item</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>\(d_k\)</td><td>512 ÷ 8</td><td>64</td></tr><tr><td>one head's Q</td><td>tokens × d_k</td><td>10 × 64</td></tr><tr><td>concatenated</td><td>10 × (8 × 64)</td><td>10 × 512</td></tr><tr><td>each of \(W_Q,W_K,W_V,W^O\)</td><td>512 × 512</td><td>262,144</td></tr><tr><td>total</td><td>4 × 262,144</td><td><strong>1,048,576</strong></td></tr></tbody></table></div>
 <p><strong>(c) Cost grows with n²</strong></p>
 <div class="table-scroll"><table><thead><tr><th>n</th><th>Scores per head</th><th>Across 8 heads</th></tr></thead><tbody><tr><td>10</td><td>100</td><td>800</td></tr><tr><td>4,096</td><td>16,777,216</td><td>≈ 134 million</td></tr></tbody></table></div>
-<p><strong>Answer:</strong> Quadratic cost is why the context window is finite; long chats must be trimmed, summarised or retrieved.</p>
+<ul><li><strong>Answer:</strong> Quadratic cost is why the context window is finite;</li><li>long chats must be trimmed, summarised or retrieved.</li></ul>
 <p><strong>Marking</strong></p>
 <ul><li>(a) weights 1, riverbank 0.5, self-attention with reason 0.5. (b) 0.5 each. (c) counts 0.5, link to context 0.5.</li></ul>
 </div>
@@ -429,7 +429,7 @@
 </div>
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
 <ul>
-  <li><strong>"Active" is not "memory".</strong> A 640B MoE still needs memory for all 640B (1.28 TB in BF16); only the <em>compute</em> per token is cut to 40B. A good answer to (b)(ii) says both.</li>
+  <li><strong>"Active" is not "memory".</strong><ul><li>A 640B MoE still needs memory for all 640B (1.28 TB in BF16);</li><li>only the <em>compute</em> per token is cut to 40B.</li><li>A good answer to (b)(ii) says both.</li></ul></li>
   <li>Using <strong>bits instead of bytes</strong>: NF4 is 4 bits = 0.5 byte; 70B × 4 would be 280 GB, which is wrong.</li>
   <li>Forgetting the <strong>adapters</strong> in QLoRA totals (35 + 1 = 36), or forgetting to say "fits" with the comparison.</li>
   <li>In routing sums, <strong>weighting by share</strong> (0.80, 0.15, 0.05), not adding the three prices.</li>
@@ -541,13 +541,7 @@
 <div class="table-scroll"><table><thead><tr><th>Where marks are lost</th><th>Do this instead</th></tr></thead><tbody><tr><td>only actions written</td><td>Thought, Action, Observation every loop</td></tr><tr><td>Restaurant before airport</td><td>show the observed value copied forward</td></tr><tr><td><code>dest_acc</code> as Number</td><td>"Text (identifier)", or justify</td></tr><tr><td>"LLM executes the function"</td><td>it returns name + arguments; the app executes</td></tr><tr><td>no loop exit</td><td>goal met or iteration limit</td></tr></tbody></table></div>
 </div>
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
-<ul>
-  <li><strong>Writing only the actions.</strong> A ReAct trace needs the <em>Thought</em> (why this tool, what is missing) <em>and</em> the <em>Observation</em> (what came back) for every loop.</li>
-  <li><strong>Calling RestaurantSearch before AirportLookup</strong> or writing the same argument in both. Show the observed value being copied into the next call.</li>
-  <li><strong>Declaring the type of <code>dest_acc</code> as Number</strong> without comment. Account numbers are identifiers: say "Text (identifier)", or justify Number.</li>
-  <li><strong>Saying "the LLM executes the function".</strong> It only returns name + arguments; the application executes.</li>
-  <li><strong>Forgetting the loop exit:</strong> goal met or iteration limit reached.</li>
-</ul></div>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Writing only the actions</strong></td><td>A ReAct trace needs the <em>Thought</em> (why this tool, what is missing) <em>and</em> the <em>Observation</em> (what came back) for every loop.</td></tr><tr><td><strong>Calling RestaurantSearch before AirportLookup</strong></td><td>or writing the same argument in both. Show the observed value being copied into the next call.</td></tr><tr><td><strong>Declaring the type of <code>dest_acc</code> as Number</strong></td><td>without comment. Account numbers are identifiers: say "Text (identifier)", or justify Number.</td></tr><tr><td><strong>Saying "the LLM executes the function"</strong></td><td>It only returns name + arguments; the application executes.</td></tr><tr><td><strong>Forgetting the loop exit</strong></td><td>goal met or iteration limit reached.</td></tr></tbody></table></div></div>
 
 
 <h3 id="m4-practice">Extra practice — 12 questions <span class="pill">my addition</span></h3>
@@ -682,7 +676,7 @@
 <details class="collapsible"><summary>P5 [6] Design the memory for a bank assistant: what goes in short-term, episodic, semantic and procedural memory? Which store for each, and what must not be stored?</summary>
 <div class="answer">
 <div class="table-scroll"><table><thead><tr><th>Memory</th><th>Content</th><th>Store</th></tr></thead><tbody><tr><td>Short-term</td><td>turns, slots (amount, payee), tool results</td><td>context window</td></tr><tr><td>Episodic</td><td>past interactions and outcomes</td><td>vector DB</td></tr><tr><td>Semantic</td><td>language, tier, consent flags, policies</td><td>database / profile</td></tr><tr><td>Procedural</td><td>card-block and dispute workflows, escalation</td><td>system prompt, skills</td></tr></tbody></table></div>
-<ul><li><strong>Never store:</strong> full card numbers, PINs, OTPs, passwords; mask PII, never log raw memory.</li><li><strong>Controls:</strong> consent, retention limit, view/edit/delete, per-user isolation, filtered writes.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Never store</strong></td><td>full card numbers, PINs, OTPs, passwords; mask PII, never log raw memory.</td></tr><tr><td><strong>Controls</strong></td><td>consent, retention limit, view/edit/delete, per-user isolation, filtered writes.</td></tr></tbody></table></div>
 </div></details>
 
 <details class="collapsible"><summary>P6 [4] Compare trimming, summarisation and compaction for a long tutoring chat.</summary>
@@ -762,7 +756,7 @@
 <p><strong>Answer:</strong> Q &gt; S &gt; P &gt; R.</p>
 <p><strong>(c) Cross-encoder reranker</strong></p>
 <div class="table-scroll"><table><thead><tr><th>Why add it</th><th>Why not on the whole index</th></tr></thead><tbody><tr><td>top three differ by &lt; 0.0005; RRF never reads query with chunk</td><td>one run per query–chunk pair at query time</td></tr><tr><td>reads the pair jointly (e.g. monoBERT): best chunk first</td><td>nothing precomputed: too slow for millions</td></tr></tbody></table></div>
-<p><strong>Answer:</strong> Recall first, then precision. Marks: (a) 0.5 + 0.5; (b) scores ±0.0001 and ranking; (c) 0.5 + 0.5.</p>
+<ul><li><strong>Answer:</strong> Recall first, then precision.</li><li>Marks: (a) 0.5 + 0.5;</li><li>(b) scores ±0.0001 and ranking;</li><li>(c) 0.5 + 0.5.</li></ul>
 </div>
 
 <h3 id="m6-pp4">EC-3 bonus · IVF-PQ face-embedding index [4 marks] <span class="pill">my answer</span></h3>
@@ -831,7 +825,7 @@
 <div class="answer">
 <div class="eqbox">$$\text{TF part}=\frac{f(k_1+1)}{f+k_1}\ (b=0)$$</div>
 <div class="table-scroll"><table><thead><tr><th>f</th><th>Working</th><th>TF part</th></tr></thead><tbody><tr><td>1</td><td>2.2 ÷ 2.2</td><td>1.00</td></tr><tr><td>2</td><td>4.4 ÷ 3.2</td><td>1.375</td></tr><tr><td>100</td><td>220 ÷ 101.2</td><td>2.174 (cap 2.2)</td></tr></tbody></table></div>
-<p><strong>Answer:</strong> Saturation: repeating a word 100 times does not make it 50× more relevant; TF-IDF grows linearly.</p>
+<ul><li><strong>Answer:</strong> Saturation: repeating a word 100 times does not make it 50× more relevant;</li><li>TF-IDF grows linearly.</li></ul>
 </div></details>
 
 <details class="collapsible"><summary>P9 [4] A 100-term document and a 25-term document both contain a query term twice (avgdl = 50, k₁ = 1.2, b = 0.75). Compute the TF part for each.</summary>
@@ -900,14 +894,7 @@
 <div class="table-scroll"><table><thead><tr><th>Stage</th><th>What to write</th></tr></thead><tbody><tr><td>Retrieval</td><td>hybrid BM25 + dense, RRF, rerank to top 3–5; metadata and access filters; HNSW or IVF</td></tr><tr><td>Generation</td><td>answer only from context, cite chunk ids, refusal text; best chunk first; verify citations</td></tr><tr><td>Weak evidence</td><td>rewrite and retry within a loop cap, else "insufficient evidence"</td></tr><tr><td>Safety</td><td>never retrieve documents the user may not see</td></tr><tr><td>Where marks are lost</td><td>Correct</td></tr><tr><td>chunk count ignoring overlap or "+1"</td><td>use stride; round up</td></tr><tr><td>stale cited chunk called LLM error</td><td>it is a retrieval bug</td></tr><tr><td>"RAG trains the model"</td><td>changes input, not weights</td></tr><tr><td>different embedding models</td><td>must be identical</td></tr><tr><td>"more chunks is better"</td><td>cost, lost in the middle</td></tr><tr><td>agentic everything</td><td>only when needed; cap steps</td></tr></tbody></table></div>
 </div>
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
-<ul>
-  <li><strong>Chunk-count slips:</strong> using N/chunk size and ignoring overlap; forgetting the "+1"; not rounding up the last partial chunk; using overlap as the stride.</li>
-  <li><strong>Calling a grounded-but-wrong answer an LLM problem.</strong> If the cited chunk is the stale one, it is a retrieval bug.</li>
-  <li><strong>Saying RAG "trains" the model.</strong> RAG changes the <em>input</em>, not the weights; that is why updates are cheap.</li>
-  <li><strong>Different embedding models offline and online</strong> (vectors are not comparable; dimensions must match).</li>
-  <li><strong>"More chunks is always better".</strong> It costs tokens, hits the lost-in-the-middle problem and can exceed the window.</li>
-  <li><strong>Going agentic for everything.</strong> The deck's rule: agentic only when needed, cap the steps (cost and latency vary).</li>
-</ul></div>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Chunk-count slips</strong></td><td>using N/chunk size and ignoring overlap; forgetting the "+1"; not rounding up the last partial chunk; using overlap as the stride.</td></tr><tr><td><strong>Calling a grounded-but-wrong answer an LLM problem</strong></td><td>If the cited chunk is the stale one, it is a retrieval bug.</td></tr><tr><td><strong>Saying RAG "trains" the model</strong></td><td>RAG changes the <em>input</em>, not the weights; that is why updates are cheap.</td></tr><tr><td><strong>Different embedding models offline and online</strong></td><td>(vectors are not comparable; dimensions must match).</td></tr><tr><td><strong>"More chunks is always better"</strong></td><td>It costs tokens, hits the lost-in-the-middle problem and can exceed the window.</td></tr><tr><td><strong>Going agentic for everything</strong></td><td>The deck's rule: agentic only when needed, cap the steps (cost and latency vary).</td></tr></tbody></table></div></div>
 
 
 <h3 id="m7-practice">Extra practice — 14 questions <span class="pill">my addition</span></h3>
