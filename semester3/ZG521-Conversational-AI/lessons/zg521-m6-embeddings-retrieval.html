@@ -159,7 +159,6 @@
 <a href="#ann">5 · ANN: HNSW, IVF, PQ</a>
 <a href="#lab-ivf">&nbsp;&nbsp;IVF calculator</a>
 <a href="#lab-ivf2">&nbsp;&nbsp;IVF toy search lab</a>
-<a href="#lab-pq">&nbsp;&nbsp;PQ and memory lab</a>
 <a href="#sparse">6 · TF-IDF and BM25</a>
 <a href="#lab-bm25">&nbsp;&nbsp;BM25 lab</a>
 <a href="#hybrid">7 · Dense + sparse and RRF</a>
@@ -169,7 +168,6 @@
 <a href="#pp1">EC-2 Set 1 · Q2 (RRF + IVF)</a>
 <a href="#pp2">EC-2 Set 2 · Q2 (RRF + IVF)</a>
 <a href="#pp3">Sample Q4 (official)</a>
-<a href="#pp4">EC-3 bonus · IVF-PQ</a>
 <a href="#practice">Extra practice (14 Qs)</a>
 <a href="#templates">Answer templates</a>
 <a href="#cheat">Cheat sheet</a>
@@ -211,7 +209,7 @@
 <tr><td><strong>EC-2 Set 1 Q2B [3]</strong> (10,000 / 100 / 4), <strong>Set 2 Q2B [3]</strong> (24,000 / 200 / 5)</td><td>Average vectors per cluster; vectors examined with nprobe clusters; % reduction; one pro and one con of IVF</td><td>\( n/\text{nlist} \); \( \text{nprobe}\times n/\text{nlist} \); \( 1-\text{examined}/n \)</td></tr>
 <tr><td><strong>Sample Q4 [5]</strong></td><td>Sparse vs dense with an example each; RRF scores to 4 d.p. and ranking; why add a cross-encoder reranker and why not over the whole index</td><td>Section 7 and the solved answer</td></tr>
 <tr><td>Scenario tails</td><td>Choose HNSW / IVF / IVF-PQ for a scale and memory budget; choose hybrid vs dense; interpret cosine / BM25 numbers</td><td>Section 5 table; section 7 table</td></tr>
-<tr><td>EC-3 only (post mid-sem)</td><td>IVF-PQ index sizing (nlist ≈ 4√n, m = d/8, bytes per code, compression)</td><td>Bonus solved in section "EC-3 bonus"</td></tr>
+
 </tbody></table></div>
 <div class="card memorise"><h4><span class="k">Memorise</span></h4>
 <p>\( \text{RRF}(d)=\sum_r \dfrac{1}{k+\text{rank}_r(d)} \) (k = 60 unless told; missing list = 0). IVF: average per cluster \( =n/\text{nlist} \); examined \( =\text{nprobe}\times n/\text{nlist} \); reduction \( =1-\dfrac{\text{examined}}{n} \). \( \cos(A,B)=\dfrac{A\cdot B}{\|A\|\|B\|} \). BM25 term \( =\text{IDF}\cdot\dfrac{f(k_1+1)}{f+k_1(1-b+b|D|/\text{avgdl})} \).</p></div>
@@ -332,16 +330,6 @@ v6, C3, 8.7, 1.3</textarea></label>
   <li>Split each vector into <strong>M sub-vectors</strong> (e.g. 128-d → 4 × 32-d), quantise each sub-space with its own k-means codebook (<strong>k = 256</strong> centroids), and store the <strong>1-byte ID</strong> of the nearest centroid.<ul><li>128-d float32 = 512 B → 4 codes × 1 B = <strong>4 B (128× smaller)</strong>.</li><li>Distances come from pre-computed lookup tables (asymmetric distance computation, ADC), enabling billion-scale search in RAM.</li></ul></li>
   <li><strong>When:</strong> RAM is the bottleneck and 90–95% recall is acceptable;<ul><li>usually combined with IVF as <strong>IVF-PQ</strong>.</li><li>She will <em>not</em> ask detailed PQ numericals (the discussion was shrunk "to the syllabus").</li></ul></li>
 </ul>
-<div class="lab" id="lab-pq">
-  <span class="k">Lab · PQ compression and index memory</span>
-  <label>Vectors n <input type="number" id="pq-n" value="4000000" style="width:8rem"></label>
-  <label>Dimension d <input type="number" id="pq-d" value="512" style="width:5rem"></label>
-  <label>Sub-vectors m <input type="number" id="pq-m" value="64" style="width:5rem"></label>
-  <label>Bits per code <input type="number" id="pq-b" value="8" style="width:4rem"></label>
-  <label>HNSW M <input type="number" id="pq-M" value="16" style="width:4rem"></label>
-  <div class="out" id="pq-out"></div>
-</div>
-
 <!-- ============ 6 ============ -->
 <h2 id="sparse">6 · Sparse retrieval: TF-IDF and BM25 (slides 27–30)</h2>
 <ul><li><strong>Why sparse at all?</strong></li><li>Priya types "ERR-4521".</li><li>Dense search returns generic VPN pages and misses the exact code;</li><li>sparse retrieval matches the terms directly.</li></ul>
@@ -469,14 +457,6 @@ $$ \text{RRF}(d)=\sum_{r}\frac{1}{k+\text{rank}_r(d)},\qquad k=60 \text{ (defaul
 <p><strong>(c) Cross-encoder reranker</strong></p>
 <div class="table-scroll"><table><thead><tr><th>Why add it</th><th>Why not on the whole index</th></tr></thead><tbody><tr><td>top three differ by &lt; 0.0005; RRF never reads query with chunk</td><td>one run per query–chunk pair at query time</td></tr><tr><td>reads the pair jointly (e.g. monoBERT): best chunk first</td><td>nothing precomputed: too slow for millions</td></tr></tbody></table></div>
 <ul><li><strong>Answer:</strong> Recall first, then precision.</li><li>Marks: (a) 0.5 + 0.5;</li><li>(b) scores ±0.0001 and ranking;</li><li>(c) 0.5 + 0.5.</li></ul>
-</div>
-
-<h2 id="pp4">EC-3 bonus · IVF-PQ face-embedding index [4 marks] <span class="pill">my answer</span></h2>
-<div class="card"><h4><span class="k">Question (EC-3 Set 1 Q1A, post mid-sem)</span></h4>
-<p>Clearview stores n = 4,000,000 face embeddings of d = 512 (float32) in an IVF-PQ index kept entirely in RAM. (a) Using nlist ≈ 4√n, estimate nlist [1]. (b) PQ with m = d/8 sub-quantisers: compute m, bytes per code (1 byte per sub-quantiser) and the compression vs raw float32 [2]. (c) nprobe is raised from 10 to 50: effect on recall and speed [1].</p></div>
-<div class="card green"><h4><span class="k">Model answer</span> <span class="pill">my answer (no printed solution)</span></h4>
-<div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) nlist</td><td>\(4\sqrt{4{,}000{,}000}=4\times2000\)</td><td><strong>8,000</strong></td></tr><tr><td>(b) sub-vectors m</td><td>512 ÷ 8</td><td>64</td></tr><tr><td>(b) code size</td><td>64 × 1 byte</td><td>64 B</td></tr><tr><td>(b) raw</td><td>512 × 4 bytes</td><td>2,048 B</td></tr><tr><td>(b) compression</td><td>2,048 ÷ 64</td><td><strong>32×</strong> (256 MB vs 8.2 GB)</td></tr><tr><td>(c) nprobe 10 → 50</td><td>5× more clusters</td><td>recall up, about 5× slower</td></tr></tbody></table></div>
-<div class="table-scroll"><table><thead><tr><th>Where marks are lost</th><th>Correct</th></tr></thead><tbody><tr><td>k = 60 when paper says 50</td><td>read k from the question</td></tr><tr><td>missing document gets 1/k</td><td>contributes 0</td></tr><tr><td>early rounding</td><td>5–6 decimals</td></tr><tr><td>"average scores" reason</td><td>scales differ; RRF is rank-only</td></tr><tr><td>examined = nprobe × n</td><td>nprobe × (n ÷ nlist)</td></tr><tr><td>PQ "reduces dimensions"</td><td>compresses vectors into short codes</td></tr><tr><td>IVF is exact</td><td>approximate unless nprobe = nlist</td></tr></tbody></table></div>
 </div>
 
 <div class="card red"><h4><span class="k">Where marks are lost</span></h4>
@@ -684,15 +664,6 @@ $$ \text{RRF}(d)=\sum_{r}\frac{1}{k+\text{rank}_r(d)},\qquad k=60 \text{ (defaul
     scan.forEach(function(s){L+='  '+s.id+'  dist = '+fmt(s.d,2)+'\n';});
     var all=rows.map(function(r){return {id:r.id,d:Math.sqrt(Math.pow(q[0]-r.v[0],2)+Math.pow(q[1]-r.v[1],2))};}).sort(function(a,b){return a.d-b.d;});
     L+='\nIVF result: '+scan[0].id+'   |   exact (brute force) result: '+all[0].id+(scan[0].id===all[0].id?'   -> same answer, fewer comparisons':'   -> IVF MISSED the true nearest neighbour (it was in an unsearched cluster): raise nprobe');
-    out.textContent=L;});
-
-  // PQ and memory
-  on(['pq-n','pq-d','pq-m','pq-b','pq-M'],function(){
-    var n=+$('pq-n').value,d=+$('pq-d').value,m=+$('pq-m').value,b=+$('pq-b').value,M=+$('pq-M').value,out=$('pq-out');out.style.whiteSpace='pre';
-    if(!(m>0)||!(d>0)){out.textContent='d and m must be > 0.';return;}
-    var raw=d*4,code=m*b/8,k=Math.pow(2,b),sub=d/m,cb=m*k*sub*4;
-    var L='Raw vector = d x 4 B = '+fmt(d,0)+' x 4 = '+fmt(raw,0)+' B\nSub-vector length = d/m = '+fmt(sub,2)+(Number.isInteger(sub)?'':'   (m should divide d)')+'\nCode size = m x '+b+' bits = '+fmt(code,2)+' B   (k = 2^'+b+' = '+fmt(k,0)+' centroids per codebook)\nCompression per vector = '+fmt(raw,0)+' / '+fmt(code,2)+' = '+fmt(raw/code,1)+'x\n';
-    L+='\nFor n = '+fmt(n,0)+':\n  raw float32 storage   = '+fmt(n*raw/1e9,3)+' GB\n  PQ codes              = '+fmt(n*code/1e6,1)+' MB  (+ codebooks '+fmt(cb/1e6,3)+' MB)\n  HNSW graph (4d + 8M)  = '+fmt(n*(raw+8*M)/1e9,3)+' GB  (M = '+M+')';
     out.textContent=L;});
 
   // BM25

@@ -191,8 +191,6 @@
   <h4><span class="k">What Ma'am said (recordings 4 and 5)</span></h4>
   <ul>
     <li><strong>The KV-cache memory formula will be given in the exam.</strong><ul><li>Her words: "<strong>don't worry … for the mid-sem exam, you will be given this formula. You should know how to apply this and calculate.</strong>" The same goes for the GPU memory-estimation slide: "<strong>everything is given here, so you can do this</strong>".</li></ul></li>
-    <li><strong>Slide 42 (FlashAttention, PagedAttention, CPU/NVMe offloading, tensor and pipeline parallelism) is "not the syllabus"</strong>: advanced production techniques, studied in the LLMs-for-GenAI course.<ul><li>Do not spend time on it here.</li></ul></li>
-    <li><strong>Distillation and pruning</strong> (the "shrink the model" ideas) she deferred ("we will take up for the later discussion, not now").<ul><li>Quantization <em>memory arithmetic</em> she did teach and worked on the board.</li></ul></li>
     <li><strong>On MoE:</strong> the router is "a gate network that decides which tokens go to which experts": it has nothing to do with agents.<ul><li>She said part of her extra explanation of how experts are trained "is not in your syllabus", but her sample paper (Q5) still asks the <strong>active-parameter percentage, the model choice, expert collapse and the load-balancing loss</strong>, so know those four.</li></ul></li>
     <li><strong>Key takeaway of the session:</strong> "For every application you build with an LLM, <strong>no need of going for an agent</strong>.<ul><li>An agent means a lot of latency and token consumption.</li><li>If the task is simple, go for a <strong>workflow</strong>."</li><li>(The deck: <em>start with the simplest pattern; add autonomy only where the task varies</em>.)</li></ul></li>
     <li><strong>The three costs of a bad architecture</strong> (slide 8): "it forgets my account type" (no managed state), "replies take 12 seconds" (big model on every turn, no streaming or timeouts), "the bill is 3× the forecast" (long histories resent every turn, no routing or caching).</li>
@@ -329,7 +327,7 @@ State and memory    : session cache, database, vector store
 <tr><td><strong>Router</strong></td><td>An LLM or small model picks the flow or model</td><td>Many request types, one entry point</td><td>Misrouting; needs a fallback</td></tr>
 <tr><td><strong>Agent loop</strong></td><td>The LLM chooses the next action repeatedly</td><td>Open-ended, multi-step problems</td><td>Variable cost and latency; harder to test</td></tr>
 </tbody></table></div>
-<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Rule</strong></td><td>start with the simplest pattern that meets the requirement;<br>add autonomy only where the task varies.</td></tr><tr><td><strong>Six workflow patterns</strong></td><td>(names from Anthropic's "Building effective agents"; only named in this session): <strong>prompt chaining</strong> (output of one call feeds the next), <strong>routing</strong> (classify, then a specialised path), <strong>parallelisation</strong> (independent calls at once, then merge), <strong>orchestrator–workers</strong> (a lead LLM splits and delegates), <strong>evaluator–optimizer</strong> (one drafts, another critiques, repeat) and the <strong>agent loop</strong> (plan, act with tools, observe, repeat).</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Rule</strong></td><td>start with the simplest pattern that meets the requirement;<br>add autonomy only where the task varies.</td></tr></tbody></table></div>
 <div class="lab" id="lab-orch">
   <span class="k">Lab · which orchestration pattern?</span>
   <label>Requirement <select id="or-s"></select></label>
@@ -457,8 +455,8 @@ $$ M_{total} = M_{weights} + M_{KV} + M_{activation} $$
   <label>GPU memory (GB) <input type="number" id="kv-g" value="24" style="width:5rem"></label>
   <div class="out" id="kv-out"></div>
 </div>
-<div class="card red"><h4><span class="k">Out of syllabus (her words, slide 42)</span></h4>
-<ul><li>FlashAttention-3, PagedAttention (vLLM), CPU/NVMe offloading and tensor/pipeline parallelism are "<strong>not the syllabus</strong>" for this course.</li><li>You only need to know that the KV cache is the "hidden memory consumer" and that long context × large batch can make it larger than the weights.</li></ul></div>
+<div class="card red"><h4><span class="k">Take-away</span></h4>
+<p>The KV cache is the "hidden memory consumer": long context × large batch can make it larger than the weights. Topics Ma'am told us to skip are on <a href="zg521-skipped-topics.html">a separate page</a>.</p></div>
 
 <!-- ============ 9 ============ -->
 <h2 id="latency">9 · Latency, token economics and self-hosting (slides 43–47)</h2>
@@ -630,7 +628,6 @@ $$ M_{total} = M_{weights} + M_{KV} + M_{activation} $$
   <li>Routing: cost = Σ share × price. 70% small + 30% large of $780 vs $78 = $288.60. SLM 80% at 1/20 price → −76%.</li>
   <li>Output ≈ 5× input price; cache reads 90–95% cheaper. TTFT = prefill; P50/P99; stream.</li>
   <li>Reliability: timeout, bounded retry + backoff, fallback, circuit breaker, graceful degradation, idempotency, handoff.</li>
-  <li>Out of syllabus: slide 42 (FlashAttention, PagedAttention, offloading, TP/PP); distillation and pruning deferred.</li>
 </ul></div>
 
 <h2 id="flashcards">Self-check</h2>
