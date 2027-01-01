@@ -258,6 +258,21 @@
   <ul class="note"><li>The time line is my rough lower bound (size ÷ bandwidth per token, ignoring everything else) to make "memory-bound" concrete;</li><li>it is not from the slides.</li></ul>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>Prefill vs decode</h4>
+  <p><strong>Question.</strong> A 13B model in FP16 gets a 1,000-token prompt and generates 250 tokens with a KV cache. For each phase give the cache state at the start, the (K,V) sets computed and whether it is compute- or memory-bound. Find the weight size, passes and data moved. What changes with INT4?</p>
+  <p><strong>Formulas:</strong> weight size = parameters × bytes per parameter; data moved = weight size × passes; decode passes = tokens generated.</p>
+  <div class="table-scroll"><table><thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead><tbody>
+  <tr><td>What it does</td><td>reads the whole prompt</td><td>makes one token at a time</td></tr>
+  <tr><td>Runs</td><td>in parallel</td><td>one after another</td></tr>
+  <tr><td>KV cache at start</td><td>empty</td><td>built from the prompt, then grows</td></tr>
+  <tr><td>(K,V) sets computed</td><td>1,000</td><td>250</td></tr>
+  <tr><td>Bound by</td><td>compute</td><td>memory bandwidth</td></tr>
+  </tbody></table></div>
+  <p><strong>Steps</strong></p>
+  <ol><li>Weight size: 13B × 2 = 26 GB.</li><li>Decode passes: 250.</li><li>Data moved: 26 × 250 = 6,500 GB (6.5 TB).</li><li>INT4: 13B × 0.5 = 6.5 GB, and 6.5 × 250 = 1,625 GB, 4 times less.</li></ol>
+  <p><strong>Answer to write.</strong> Prefill is compute-bound: all prompt tokens are processed together, so one load of the weights does a lot of maths. Decode is memory-bound: all 26 GB are read again for one token. To speed up decode use quantization, GQA or speculative decoding.</p>
+</div>
 <!-- ============ 2 ============ -->
 <h2 id="kv">2 · The KV cache (slides 6–15, 19–20; numerical deck; notebook)</h2>
 <div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Why it works</strong></td><td>because of the causal mask, the key \( k_i \) and value \( v_i \) of a past token never change when later tokens arrive. To predict token 4 you need only the <strong>newest query</strong> \( q_3 \) but <strong>every key and value</strong>: \( \text{softmax}(q_3[k_1\,k_2\,k_3]^T/\sqrt{d_k})[v_1\,v_2\,v_3] \). So <strong>cache K and V</strong> for every past token; <strong>Q is not cached</strong> ("q₁ and q₂ are never used again").</td></tr><tr><td><strong>Without a cache</strong></td><td>each step re-runs \( W_K \) and \( W_V \) over the <em>whole</em> sequence in every layer: for n generated tokens that is \( 1+2+\dots+n\approx n^2/2 \) K,V projections; and step t rebuilds a \( t\times t \) score matrix. <strong>With a cache:</strong> n projections (one per token, done once) and a single \( 1\times t \) score row per step. Computation per step becomes linear/constant instead of growing.</td></tr><tr><td><strong>How it builds (slides 10–13)</strong></td><td><em>Prefill</em> computes and stores the KV of every prompt token ("The dog bit the…"); <em>decode</em> appends one token's KV per step (man, twice, today…). <strong>One KV cache per attention layer</strong> (slide 15).</td></tr><tr><td><strong>Trade-off</strong></td><td>the KV cache turns a <em>quadratic compute</em> problem into a <em>linear memory</em> problem. Memory usage grows <strong>linearly</strong> with sequence length and with batch size, and decode then reads the whole cache from VRAM every step. For long sequences and large models the cache can take tens of GB — hence GQA, MLA and PagedAttention.</td></tr><tr><td><strong>Training does not use a KV cache</strong></td><td>everything is computed in parallel over the whole sequence in one iteration, so there is nothing to reuse. It exists only for inference.</td></tr><tr><td><strong>Size (intuition — Ma'am: do not memorise the calculator)</strong></td><td>per token, per layer, you store a K and a V vector for each KV head, so
