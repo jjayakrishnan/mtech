@@ -329,6 +329,20 @@
   <h4><span class="k">Slide 45: check before you copy the percentages</span></h4>
   <ul><li>The slide shows scaled logits <strong>gold 2.5/1.5 = 1.67</strong> and <strong>magic −1.1/1.5 = −0.73</strong>, then says gold falls from 40% to 20% and magic rises from 3% to 15%.</li><li>The <em>scaled logits</em> and the <em>direction</em> (gold ↓, magic ↑) are what the Makeup paper asks, and they are correct.</li><li>The percentages are not reproducible: using the full eight-word table, T = 1.5 gives <strong>gold ≈ 30.9%, magic ≈ 5.5%</strong> (the lab below shows it);</li><li>using <em>only</em> those two logits, gold = 91.7% and magic = 8.3%.</li><li>In the exam give the scaled logits and the direction, and don't quote 20% / 15%.</li></ul>
 </div>
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>Temperature on cat, dog, cow</h4>
+  <p><strong>Question.</strong> A model's logits for the next word are cat = 2, dog = 1, cow = 0. Find the probability of each word at T = 1, T = 0.5 and T = 2. State the effect of temperature.</p>
+  <p><strong>To find:</strong> three probabilities at each temperature.</p>
+  <p><strong>Formula</strong> (\(z_i\) = logit of word \(i\), \(T\) = temperature):</p>
+  <div class="eqbox">$$P_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}}$$</div>
+  <p><strong>Steps:</strong> (1) divide each logit by \(T\); (2) take \(e^{x}\) of each; (3) add them; (4) divide each by the sum.</p>
+  <div class="table-scroll"><table><thead><tr><th>T</th><th>Step 1: logit ÷ T</th><th>Step 2: \(e^{x}\)</th><th>Step 3: sum</th><th>Step 4: cat, dog, cow</th></tr></thead><tbody>
+  <tr><td>1</td><td>2, 1, 0</td><td>7.389, 2.718, 1</td><td>11.107</td><td>0.665, 0.245, 0.090</td></tr>
+  <tr><td>0.5</td><td>4, 2, 0</td><td>54.598, 7.389, 1</td><td>62.987</td><td>0.867, 0.117, 0.016</td></tr>
+  <tr><td>2</td><td>1, 0.5, 0</td><td>2.718, 1.649, 1</td><td>5.367</td><td>0.506, 0.307, 0.186</td></tr>
+  </tbody></table></div>
+  <p><strong>Answer.</strong> T &lt; 1 sharpens the distribution (cat rises to 0.867), so output is more deterministic. T &gt; 1 flattens it (cow rises to 0.186), so output is more random. The order cat &gt; dog &gt; cow never changes. As T → 0 it becomes greedy decoding.</p>
+</div>
 <div class="lab" id="lab-dec">
   <span class="k">Lab · decoding on any distribution (temperature first, then Top-K / Top-P)</span>
   <label>Tokens (comma separated) <input type="text" id="dc-t" value="gold, a, treasure, an, nothing, magic, his, a dragon" size="50"></label>
