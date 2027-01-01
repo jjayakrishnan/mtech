@@ -336,11 +336,18 @@
 
 <div class="card green">
   <h4><span class="k">Full worked question (practice)</span>KV cache: size, then GQA and MQA</h4>
-  <p><strong>Question.</strong> A model has 32 layers, 32 heads (head dimension 128), in FP16. Find the KV cache size for 4,096 tokens, batch 1, with MHA. What is it with GQA using 8 KV heads, and with MQA?</p>
+  <p><strong>Question.</strong> Find the KV cache size with MHA for the model below. What is it with GQA using 8 KV heads, and with MQA?</p>
+  <p><strong>Given</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Item</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td>Layers</td><td>32</td><td>each layer has its own KV cache</td></tr><tr><td>Heads (query heads)</td><td>32</td><td>in every layer</td></tr><tr><td>Head dimension</td><td>128</td><td>numbers in one k (or one v)</td></tr><tr><td>FP16</td><td>2 bytes</td><td>size of each number</td></tr><tr><td>Tokens</td><td>4,096</td><td>k and v are stored for each token</td></tr><tr><td>Batch</td><td>1</td><td>one request</td></tr></tbody></table></div>
+  <p><strong>To find:</strong> KV cache size with MHA, GQA and MQA.</p>
   <p><strong>Formula</strong></p>
   <div class="eqbox">$$\text{size}=2\times\text{layers}\times n_{kv}\times d_h\times\text{bytes}\times\text{tokens}\times\text{batch}$$</div>
-  <p><strong>Steps</strong></p>
-  <ol><li>Per token: \(2\times32\times32\times128\times2=524{,}288\) bytes (the first 2 is for K and V).</li><li>All tokens: \(\times4096=2{,}147{,}483{,}648\) bytes \(\approx\) 2.15 GB (2 GiB).</li><li>GQA, 4 query heads share one K,V pair: \(2.15\times8/32=0.54\) GB (4× smaller).</li><li>MQA, all heads share one pair: \(2.15\times1/32=0.067\) GB (32× smaller).</li></ol>
+  <p><strong>MHA: every head has its own k and v</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Step</th><th>Multiply</th><th>Result</th></tr></thead><tbody><tr><td>1. One head's k</td><td>128 numbers × 2 bytes</td><td>256 bytes</td></tr><tr><td>2. Add v</td><td>× 2</td><td>512 bytes</td></tr><tr><td>3. All 32 heads</td><td>× 32</td><td>16,384 bytes</td></tr><tr><td>4. All 32 layers</td><td>× 32</td><td>524,288 bytes (one token)</td></tr><tr><td>5. All tokens</td><td>× 4,096</td><td>2,147,483,648 bytes ≈ 2.15 GB</td></tr></tbody></table></div>
+  <p><strong>Where GQA's 4 comes from.</strong> 32 query heads ÷ 8 KV heads = 4 query heads in each group, and each group stores one copy of k and v.</p>
+  <p><strong>Where MQA's 1/32 comes from.</strong> All 32 query heads share one KV head, so one copy is stored instead of 32.</p>
+  <div class="table-scroll"><table><thead><tr><th>Method</th><th>KV heads stored</th><th>Calculation</th><th>Size</th></tr></thead><tbody><tr><td>MHA</td><td>32</td><td>2.15 × 32/32</td><td>2.15 GB</td></tr><tr><td>GQA</td><td>8</td><td>2.15 × 8/32</td><td>0.54 GB (4× smaller)</td></tr><tr><td>MQA</td><td>1</td><td>2.15 × 1/32</td><td>0.067 GB (32× smaller)</td></tr></tbody></table></div>
+  <p><strong>Rule:</strong> new size = MHA size × (KV heads ÷ query heads). Layers, head dimension, bytes and tokens stay the same.</p>
   <p><strong>Answer to write.</strong> Choose GQA: it saves most of the memory and keeps quality close to MHA. MQA saves more but can lose quality.</p>
 </div>
 <!-- ============ 3 ============ -->
