@@ -299,6 +299,24 @@
   <ul class="note"><li>Presets use public model configurations (Llama-2-7B: 32 layers, 32 heads × 128; GPT-3: 96 layers, d = 12,288).</li><li>They reproduce the slide's 2.0 GB and 9.0 GB figures at 4,096 and 2,048 tokens (in GiB).</li><li>Use the formula given in the question if it differs.</li></ul>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>KV cache: decode one token</h4>
+  <p><strong>Question.</strong> "The" = (1,0) and "cat" = (0,1) are the prompt; the next token is "sat" = (1,1). With \(W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix}\), \(W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix}\), \(W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix}\), find the attention output for "sat" using a KV cache. Ignore the \(\sqrt{d}\) scaling, as the deck does.</p>
+  <p><strong>Formula</strong></p>
+  <div class="eqbox">$$q=xW_Q,\quad k=xW_K,\quad v=xW_V,\quad \text{output}=\text{softmax}(qK^T)V$$</div>
+  <p><strong>Steps</strong></p>
+  <ol><li>Prefill and store: \(k_1=(1,1)\), \(v_1=(2,0)\), \(k_2=(0,1)\), \(v_2=(1,1)\).</li><li>New token only: \(q_3=(1,1)\), \(k_3=(1,2)\), \(v_3=(3,1)\).</li><li>Append \(k_3,v_3\) to the cache.</li><li>Scores \(q_3\cdot k_i\): 2, 1, 3.</li><li>Softmax: \(e^2=7.389\), \(e^1=2.718\), \(e^3=20.086\), sum 30.193. Weights 0.245, 0.090, 0.665.</li><li>Output \(0.245(2,0)+0.090(1,1)+0.665(3,1)=(2.58,\,0.76)\).</li></ol>
+  <p><strong>Answer to write.</strong> \(k_1,v_1,k_2,v_2\) are reused from the cache, not recomputed.</p>
+</div>
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>KV cache: size, then GQA and MQA</h4>
+  <p><strong>Question.</strong> A model has 32 layers, 32 heads (head dimension 128), in FP16. Find the KV cache size for 4,096 tokens, batch 1, with MHA. What is it with GQA using 8 KV heads, and with MQA?</p>
+  <p><strong>Formula</strong></p>
+  <div class="eqbox">$$\text{size}=2\times\text{layers}\times n_{kv}\times d_h\times\text{bytes}\times\text{tokens}\times\text{batch}$$</div>
+  <p><strong>Steps</strong></p>
+  <ol><li>Per token: \(2\times32\times32\times128\times2=524{,}288\) bytes (the first 2 is for K and V).</li><li>All tokens: \(\times4096=2{,}147{,}483{,}648\) bytes \(\approx\) 2.15 GB (2 GiB).</li><li>GQA, 4 query heads share one K,V pair: \(2.15\times8/32=0.54\) GB (4× smaller).</li><li>MQA, all heads share one pair: \(2.15\times1/32=0.067\) GB (32× smaller).</li></ol>
+  <p><strong>Answer to write.</strong> Choose GQA: it saves most of the memory and keeps quality close to MHA. MQA saves more but can lose quality.</p>
+</div>
 <!-- ============ 3 ============ -->
 <h2 id="map">3 · The optimization map (slides 22–23)</h2>
 <ul><li>Three root causes make inference expensive: <strong>VRAM capacity</strong> (weights and KV cache must fit), <strong>memory bandwidth</strong> (streaming them every token) and <strong>compute</strong> (attention is \( O(n^2) \)).</li><li>Each has a family of fixes:</li></ul>
@@ -383,6 +401,15 @@
   <ul><li><strong>Accuracy is non-negotiable</strong> (2,000-token patient history, every symptom relationship matters, hardware cost irrelevant): <em>exact attention</em> — standard softmax or FlashAttention, which give the identical result;<ul><li>avoid approximate variants (sparse, sliding-window, linear) that can miss long-range correlations;</li><li>at N = 2,000 the full matrix (~4M scores) is tiny, so there is no trade worth making.</li></ul></li><li><strong>OOM on a 12k-token prompt</strong> on one A100, not from the KV cache, weights fixed, output must not change: <em>FlashAttention</em> — the culprit is the intermediate 12k × 12k score matrix materialised in HBM, growing quadratically;</li><li>FlashAttention streams Q, K, V through SRAM in blocks with running softmax statistics so the full matrix is never stored — same FLOPs, same output, a kernel change not a model change (KV-cache growth is a separate problem).</li></ul>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>FlashAttention: out of memory on a long prompt</h4>
+  <p><strong>Question.</strong> A model runs out of memory on a 12,000-token prompt on one GPU. The KV cache is not the cause, the weights are fixed and the output must not change. What is the problem and the fix? Estimate the memory for 32 heads in FP16.</p>
+  <p><strong>Formula</strong></p>
+  <div class="eqbox">$$\text{score matrix memory}=n\times n\times\text{bytes}\times\text{heads}$$</div>
+  <p><strong>Steps</strong></p>
+  <ol><li>Cause: standard attention builds the full n × n score matrix in GPU memory.</li><li>Entries: 12,000 × 12,000 = 144 million per head.</li><li>Per head: 144 million × 2 bytes = 288 MB.</li><li>32 heads held at once: 288 MB × 32 ≈ 9.2 GB.</li><li>Fix: FlashAttention processes Q, K, V in blocks in on-chip SRAM, so the full matrix is never stored.</li></ol>
+  <p><strong>Answer to write.</strong> FlashAttention is exact (same output) and does the same FLOPs, with far less memory and fewer memory accesses. It does not shrink the KV cache.</p>
+</div>
 <!-- ============ 7 ============ -->
 <h2 id="gqa">7 · MQA, GQA and MLA — shrinking the KV cache (CS-7 slides 30–35)</h2>
 <ul><li>All three attack the <strong>same bottleneck</strong>: during autoregressive decoding every past token's K and V sit in the KV cache;</li><li>with standard MHA that is \( n_h\times d_h \) numbers per token per layer (times two), which dominates GPU memory and the bandwidth spent reading it at long context.</li></ul>

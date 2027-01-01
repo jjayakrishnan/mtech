@@ -313,6 +313,15 @@ $$ h=W x+\Delta W x=Wx+\frac{\alpha}{r}\,B A\,x $$</p>
   <div class="out" id="lo-out"></div>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>LoRA: trainable parameters</h4>
+  <p><strong>Question.</strong> A weight matrix is 4096 × 4096 and is fine-tuned with LoRA at rank \(r=8\), \(\alpha=16\). How many parameters are trained, compared with full fine-tuning?</p>
+  <p><strong>Formula</strong></p>
+  <div class="eqbox">$$W'=W+\frac{\alpha}{r}BA,\qquad \text{LoRA parameters}=r\,(d_{in}+d_{out})$$</div>
+  <p><strong>Steps</strong></p>
+  <ol><li>Full: 4096 × 4096 = 16,777,216.</li><li>B is 4096 × 8 and A is 8 × 4096. W is frozen.</li><li>LoRA: 8 × (4096 + 4096) = 65,536.</li><li>Ratio: 65,536 / 16,777,216 = 0.39%, which is 256× fewer.</li><li>Scaling: α/r = 16/8 = 2.</li></ol>
+  <p><strong>Answer to write.</strong> LoRA trains 65,536 parameters instead of 16.8 million. For 32 layers with 4 such matrices each: 65,536 × 128 ≈ 8.4 million.</p>
+</div>
 <!-- ============ 5 ============ -->
 <h2 id="qlora">5 · QLoRA — LoRA on a 4-bit quantised base (slides 22–24)</h2>
 <ul><li><strong>Quantisation</strong> (slide 22) is reducing the precision of a model's parameters (e.g. 32-bit float → 8-bit integer) to cut size and latency.</li><li><em>(Quantisation itself is outside the mid-sem syllabus; here you only need what QLoRA uses.)</em></li></ul>
@@ -337,6 +346,14 @@ $$ h=W x+\Delta W x=Wx+\frac{\alpha}{r}\,B A\,x $$</p>
 </div>
 <ul class="note"><li>Rules of thumb used above (my addition, ignoring activations and the KV cache): FP16/BF16 = 2 bytes/param;</li><li>NF4 ≈ 0.5 byte/param;</li><li>full fine-tuning with Adam in mixed precision ≈ 16 bytes/param (weights + gradients + optimizer states).</li><li>Real numbers vary — in an exam use the numbers given in the question.</li></ul>
 
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>QLoRA: will it fit on the GPU?</h4>
+  <p><strong>Question.</strong> You must fine-tune a 13B model on one 24 GB GPU. Find the weight memory in FP16, INT8 and 4-bit NF4. Can you use full fine-tuning, or QLoRA?</p>
+  <p><strong>Formula</strong></p>
+  <div class="eqbox">$$\text{weight memory}=\text{parameters}\times\text{bytes per parameter}$$</div>
+  <div class="table-scroll"><table><thead><tr><th>Format</th><th>Calculation</th><th>Memory</th></tr></thead><tbody><tr><td>FP16</td><td>13B × 2</td><td>26 GB, does not fit</td></tr><tr><td>INT8</td><td>13B × 1</td><td>13 GB</td></tr><tr><td>NF4</td><td>13B × 0.5</td><td>6.5 GB</td></tr></tbody></table></div>
+  <p><strong>Answer to write.</strong> Full fine-tuning is impossible: the weights alone (26 GB) exceed 24 GB, before gradients and optimizer states. QLoRA freezes the base model in NF4 (6.5 GB) and trains only the small LoRA matrices, leaving about 17.5 GB free. For sudden memory spikes, paged optimizers move optimizer states to CPU RAM.</p>
+</div>
 <!-- ============ 6 ============ -->
 <h2 id="merge">6 · Model merging (slide 25)</h2>
 <ul><li><strong>Model merging combines two or more compatible fine-tuned models or adapters into a single model.</strong></li><li>Most effective when they share the same base architecture (and often the same base checkpoint).</li><li><strong>Unlike ensembling</strong>, merging produces <strong>one</strong> deployable model, so inference cost does not scale with the number of source models.</li><li>Simplest form: <strong>linear weight averaging</strong> of corresponding parameters.</li><li><strong>Model Soups</strong> showed that averaging several fine-tuned models can improve accuracy and robustness <em>without increasing inference time</em>.</li><li>(Ma'am: only the basic idea; there are many mathematical algorithms, e.g. SLERP.)</li></ul>
