@@ -322,13 +322,17 @@
 </div>
 
 <div class="card green">
-  <h4><span class="k">Full worked question (practice)</span>KV cache: decode one token</h4>
-  <p><strong>Question.</strong> "The" = (1,0) and "cat" = (0,1) are the prompt; the next token is "sat" = (1,1). With \(W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix}\), \(W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix}\), \(W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix}\), find the attention output for "sat" using a KV cache. Ignore the \(\sqrt{d}\) scaling, as the deck does.</p>
+  <h4><span class="k">Full worked question · the deck's "The cat sat on"</span>KV cache: decode one token</h4>
+  <p><strong>Question.</strong> The prompt is "The cat" and the model has produced "sat". Using a KV cache, compute the attention output for "sat", which the model uses to predict the next word ("on"). Ignore the \(\sqrt{d}\) scaling, as the deck does.</p>
+  <p><strong>Given.</strong> "The" = (1,0), "cat" = (0,1), "sat" = (1,1), \(W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix}\), \(W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix}\), \(W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix}\).</p>
+  <p><strong>To find.</strong> The output vector for "sat".</p>
   <p><strong>Formula</strong></p>
-  <div class="eqbox">$$q=xW_Q,\quad k=xW_K,\quad v=xW_V,\quad \text{output}=\text{softmax}(qK^T)V$$</div>
-  <p><strong>Steps</strong></p>
-  <ol><li>Prefill and store: \(k_1=(1,1)\), \(v_1=(2,0)\), \(k_2=(0,1)\), \(v_2=(1,1)\).</li><li>New token only: \(q_3=(1,1)\), \(k_3=(1,2)\), \(v_3=(3,1)\).</li><li>Append \(k_3,v_3\) to the cache.</li><li>Scores \(q_3\cdot k_i\): 2, 1, 3.</li><li>Softmax: \(e^2=7.389\), \(e^1=2.718\), \(e^3=20.086\), sum 30.193. Weights 0.245, 0.090, 0.665.</li><li>Output \(0.245(2,0)+0.090(1,1)+0.665(3,1)=(2.58,\,0.76)\).</li></ol>
-  <p><strong>Answer to write.</strong> \(k_1,v_1,k_2,v_2\) are reused from the cache, not recomputed.</p>
+  <div class="eqbox">$$q=xW_Q,\quad k=xW_K,\quad v=xW_V,\quad\text{output}=\text{softmax}(qK^T)\,V$$</div>
+  <p><strong>Step 1: Q, K, V for each word</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Word</th><th>x</th><th>q</th><th>k (cached)</th><th>v (cached)</th><th>When</th></tr></thead><tbody><tr><td>The</td><td>(1,0)</td><td>(1,0)</td><td>(1,1)</td><td>(2,0)</td><td>prefill</td></tr><tr><td>cat</td><td>(0,1)</td><td>(0,1)</td><td>(0,1)</td><td>(1,1)</td><td>prefill</td></tr><tr><td>sat</td><td>(1,1)</td><td>(1,1)</td><td>(1,2)</td><td>(3,1)</td><td>decode: only new work</td></tr></tbody></table></div>
+  <p><strong>Step 2: score, weight and combine, using the query of "sat" = (1,1)</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Against</th><th>Score q · k</th><th>\(e^{\text{score}}\)</th><th>Weight (÷ 30.193)</th><th>Weight × v</th></tr></thead><tbody><tr><td>The</td><td>1×1 + 1×1 = 2</td><td>7.389</td><td>0.245</td><td>(0.49, 0)</td></tr><tr><td>cat</td><td>1×0 + 1×1 = 1</td><td>2.718</td><td>0.090</td><td>(0.09, 0.09)</td></tr><tr><td>sat</td><td>1×1 + 1×2 = 3</td><td>20.086</td><td>0.665</td><td>(1.99, 0.67)</td></tr><tr><td><strong>Total</strong></td><td>—</td><td>30.193</td><td>1.000</td><td><strong>(2.58, 0.76)</strong></td></tr></tbody></table></div>
+  <p><strong>Answer.</strong> Output = (2.58, 0.76), which goes to the FFN and logits and predicts "on". The k and v of "The" and "cat" were read from the cache, not recomputed.</p>
 </div>
 <div class="card green">
   <h4><span class="k">Full worked question (practice)</span>KV cache: size, then GQA and MQA</h4>
