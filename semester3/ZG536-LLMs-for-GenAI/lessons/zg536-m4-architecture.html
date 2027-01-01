@@ -384,6 +384,14 @@
   <ul class="note"><li>Presets are solved from the published total and active numbers (the model has more detail than this);</li><li>use them only to see the pattern.</li></ul>
 </div>
 
+<div class="card green">
+  <h4><span class="k">Full worked question (Dec 2026 style)</span>Mixture of Experts: parameters and GPU memory</h4>
+  <p><strong>Question.</strong> A model has 32 layers with 0.1B attention parameters per layer. Dense model D has one FFN of 0.2B per layer. MoE model M has 8 experts of 0.2B per layer with top-2 routing. 1B parameters = 2 GB in FP16 and 1 GB in INT8; each GPU has 80 GB. (a) Find total and active parameters. (b) How many GPUs does M need in FP16? With experts in INT8 and attention in FP16, does it fit on one GPU with 20 GB free?</p>
+  <div class="eqbox">$$\text{total}=L\,(a+n\,e),\qquad\text{active}=L\,(a+k\,e)$$</div>
+  <div class="table-scroll"><table><thead><tr><th>Model</th><th>Total</th><th>Active per token</th></tr></thead><tbody><tr><td>D</td><td>32 × (0.1 + 0.2) = 9.6B</td><td>9.6B</td></tr><tr><td>M</td><td>32 × (0.1 + 8 × 0.2) = 54.4B</td><td>32 × (0.1 + 2 × 0.2) = 16B</td></tr></tbody></table></div>
+  <ol><li>FP16: 54.4 × 2 = 108.8 GB, so 2 GPUs.</li><li>Experts in INT8: 32 × 8 × 0.2 = 51.2B, so 51.2 GB.</li><li>Attention in FP16: 32 × 0.1 = 3.2B, so 6.4 GB.</li><li>Total 57.6 GB; free 80 − 57.6 = 22.4 GB, so yes, it fits.</li></ol>
+  <p><strong>Answer to write.</strong> MoE stores all experts but computes only the top-k per token, so memory follows total parameters and compute follows active parameters. If an expert with capacity 4 gets 6 tokens, 2 overflow and pass through the residual connection unchanged.</p>
+</div>
 <!-- ============ 7 ============ -->
 <h2 id="block">7 · Putting it together: a modern block (Ma'am's DeepSeek-V3 walk-through)</h2>
 <p>Token embedding → (<strong>no positional-embedding layer</strong>, RoPE sits inside attention) → [ <strong>RMSNorm (pre-norm)</strong> → attention (<em>multi-head latent attention</em>, covered in Module 6) → residual add → <strong>RMSNorm</strong> → FFN / <strong>MoE layer</strong> (256 experts + router, each expert a gated SwiGLU FFN) → residual add ] × 61 layers (the <strong>first 3 layers are dense FFNs</strong>, the rest MoE) → <strong>final RMSNorm</strong> → output linear layer (LM head). Ma'am: "<em>not all layers should be MoE layers</em>". Once you know the components you can read any new architecture.</p>
