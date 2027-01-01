@@ -285,11 +285,19 @@
 <div class="table-scroll"><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody><tr><td><strong>Why it works</strong></td><td>because of the causal mask, the key \( k_i \) and value \( v_i \) of a past token never change when later tokens arrive. To predict token 4 you need only the <strong>newest query</strong> \( q_3 \) but <strong>every key and value</strong>: \( \text{softmax}(q_3[k_1\,k_2\,k_3]^T/\sqrt{d_k})[v_1\,v_2\,v_3] \). So <strong>cache K and V</strong> for every past token; <strong>Q is not cached</strong> ("q₁ and q₂ are never used again").</td></tr><tr><td><strong>Without a cache</strong></td><td>each step re-runs \( W_K \) and \( W_V \) over the <em>whole</em> sequence in every layer: for n generated tokens that is \( 1+2+\dots+n\approx n^2/2 \) K,V projections; and step t rebuilds a \( t\times t \) score matrix. <strong>With a cache:</strong> n projections (one per token, done once) and a single \( 1\times t \) score row per step. Computation per step becomes linear/constant instead of growing.</td></tr><tr><td><strong>How it builds (slides 10–13)</strong></td><td><em>Prefill</em> computes and stores the KV of every prompt token ("The dog bit the…"); <em>decode</em> appends one token's KV per step (man, twice, today…). <strong>One KV cache per attention layer</strong> (slide 15).</td></tr><tr><td><strong>Trade-off</strong></td><td>the KV cache turns a <em>quadratic compute</em> problem into a <em>linear memory</em> problem. Memory usage grows <strong>linearly</strong> with sequence length and with batch size, and decode then reads the whole cache from VRAM every step. For long sequences and large models the cache can take tens of GB — hence GQA, MLA and PagedAttention.</td></tr><tr><td><strong>Training does not use a KV cache</strong></td><td>everything is computed in parallel over the whole sequence in one iteration, so there is nothing to reuse. It exists only for inference.</td></tr><tr><td><strong>Size (intuition — Ma'am: do not memorise the calculator)</strong></td><td>per token, per layer, you store a K and a V vector for each KV head, so
     \( \text{bytes per token}=2\times\text{layers}\times n_{kv}\times d_h\times\text{bytes per number} \), and total \( =\) that \( \times \) sequence length \( \times \) batch size.</td></tr></tbody></table></div>
 <div class="card green">
-  <h4><span class="k">Worked example — the KV-cache numerical deck ("The cat sat on")</span></h4>
-  <p>Tiny single-head model, \( d=2 \), (the deck omits the \( \sqrt{d_k} \) scaling). \( W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix},\ W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix} \).</p>
-  <ul><li><strong>Prefill</strong> ("The" = (1,0), "cat" = (0,1)): \( q_1=(1,0),k_1=(1,1),v_1=(2,0) \);</li><li>\( q_2=(0,1),k_2=(0,1),v_2=(1,1) \).</li><li>Store \( K\text{-cache}=\begin{pmatrix}1&1\\0&1\end{pmatrix},\ V\text{-cache}=\begin{pmatrix}2&0\\1&1\end{pmatrix} \).</li><li>Use \( q_2 \) against both cached keys to predict "sat".</li></ul>
-  <ul><li><strong>Decode step 1</strong> ("sat" = (1,1)).</li><li>Without a cache: push all 3 tokens (3×2) through \( W_Q,W_K,W_V \), recomputing \( k_1,v_1,k_2,v_2 \).</li><li><strong>With the cache:</strong> pass only the new token (1×2): \( q_3=(1,1),\ k_3=(1,2),\ v_3=(3,1) \).</li><li>Append: \( K=\begin{pmatrix}1&1\\0&1\\1&2\end{pmatrix},\ V=\begin{pmatrix}2&0\\1&1\\3&1\end{pmatrix} \).</li><li>Scores \( q_3K^T=(1,1)\cdot\begin{pmatrix}1&0&1\\1&1&2\end{pmatrix}=(2,1,3) \); softmax ≈ (0.24, 0.09, 0.67); output \( 0.24(2,0)+0.09(1,1)+0.67(3,1)=\mathbf{(2.58,\,0.76)} \) → FFN → logits → predicts "on".</li></ul>
-  <ul><li><strong>Summary table (slide 5):</strong> <em>compute per generated token</em>: without cache grows linearly with sequence length (N×d), with cache constant (1×d projection + dot products);</li><li><em>GPU VRAM</em>: minimal without, grows linearly with sequence length and batch size with the cache;</li><li><em>bottleneck</em>: compute-bound (FLOPs) without, memory-bandwidth-bound (reading the cache from VRAM) with.</li></ul>
+  <h4><span class="k">Full worked question · the deck's "The cat sat on"</span>KV cache: decode one token</h4>
+  <p><strong>Question.</strong> The prompt is "The cat" and the model has produced "sat". Using a KV cache, compute the attention output for "sat", which the model uses to predict the next word ("on"). Ignore the \(\sqrt{d}\) scaling, as the deck does.</p>
+  <p><strong>Given.</strong> "The" = (1,0), "cat" = (0,1), "sat" = (1,1), \(W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix}\), \(W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix}\), \(W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix}\).</p>
+  <p><strong>To find.</strong> The output vector for "sat".</p>
+  <p><strong>Formula</strong></p>
+  <div class="eqbox">$$q=xW_Q,\quad k=xW_K,\quad v=xW_V,\quad\text{output}=\text{softmax}(qK^T)\,V$$</div>
+  <p><strong>Step 1: Q, K, V for each word</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Word</th><th>x</th><th>q</th><th>k (cached)</th><th>v (cached)</th><th>When</th></tr></thead><tbody><tr><td>The</td><td>(1,0)</td><td>(1,0)</td><td>(1,1)</td><td>(2,0)</td><td>prefill</td></tr><tr><td>cat</td><td>(0,1)</td><td>(0,1)</td><td>(0,1)</td><td>(1,1)</td><td>prefill</td></tr><tr><td>sat</td><td>(1,1)</td><td>(1,1)</td><td>(1,2)</td><td>(3,1)</td><td>decode: only new work</td></tr></tbody></table></div>
+  <p><strong>Step 2: score, weight and combine, using the query of "sat" = (1,1)</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Against</th><th>Score q · k</th><th>\(e^{\text{score}}\)</th><th>Weight (÷ 30.193)</th><th>Weight × v</th></tr></thead><tbody><tr><td>The</td><td>1×1 + 1×1 = 2</td><td>7.389</td><td>0.245</td><td>(0.49, 0)</td></tr><tr><td>cat</td><td>1×0 + 1×1 = 1</td><td>2.718</td><td>0.090</td><td>(0.09, 0.09)</td></tr><tr><td>sat</td><td>1×1 + 1×2 = 3</td><td>20.086</td><td>0.665</td><td>(1.99, 0.67)</td></tr><tr><td><strong>Total</strong></td><td>—</td><td>30.193</td><td>1.000</td><td><strong>(2.58, 0.76)</strong></td></tr></tbody></table></div>
+  <p><strong>Answer.</strong> Output = (2.58, 0.76), which goes to the FFN and logits and predicts "on". The k and v of "The" and "cat" were read from the cache, not recomputed.</p>
+  <p><strong>With and without the cache (slide 5)</strong></p>
+  <div class="table-scroll"><table><thead><tr><th>Point</th><th>Without cache</th><th>With cache</th></tr></thead><tbody><tr><td>Compute per new token</td><td>grows with sequence length</td><td>constant (only the new token)</td></tr><tr><td>GPU memory</td><td>minimal</td><td>grows with sequence length and batch size</td></tr><tr><td>Bound by</td><td>compute</td><td>memory bandwidth (reading the cache)</td></tr></tbody></table></div>
 </div>
 <div class="lab" id="lab-kv">
   <span class="k">Lab · decode with a cache gives the same answer as recomputing everything</span>
@@ -321,19 +329,6 @@
   <ul class="note"><li>Presets use public model configurations (Llama-2-7B: 32 layers, 32 heads × 128; GPT-3: 96 layers, d = 12,288).</li><li>They reproduce the slide's 2.0 GB and 9.0 GB figures at 4,096 and 2,048 tokens (in GiB).</li><li>Use the formula given in the question if it differs.</li></ul>
 </div>
 
-<div class="card green">
-  <h4><span class="k">Full worked question · the deck's "The cat sat on"</span>KV cache: decode one token</h4>
-  <p><strong>Question.</strong> The prompt is "The cat" and the model has produced "sat". Using a KV cache, compute the attention output for "sat", which the model uses to predict the next word ("on"). Ignore the \(\sqrt{d}\) scaling, as the deck does.</p>
-  <p><strong>Given.</strong> "The" = (1,0), "cat" = (0,1), "sat" = (1,1), \(W_Q=\begin{pmatrix}1&0\\0&1\end{pmatrix}\), \(W_K=\begin{pmatrix}1&1\\0&1\end{pmatrix}\), \(W_V=\begin{pmatrix}2&0\\1&1\end{pmatrix}\).</p>
-  <p><strong>To find.</strong> The output vector for "sat".</p>
-  <p><strong>Formula</strong></p>
-  <div class="eqbox">$$q=xW_Q,\quad k=xW_K,\quad v=xW_V,\quad\text{output}=\text{softmax}(qK^T)\,V$$</div>
-  <p><strong>Step 1: Q, K, V for each word</strong></p>
-  <div class="table-scroll"><table><thead><tr><th>Word</th><th>x</th><th>q</th><th>k (cached)</th><th>v (cached)</th><th>When</th></tr></thead><tbody><tr><td>The</td><td>(1,0)</td><td>(1,0)</td><td>(1,1)</td><td>(2,0)</td><td>prefill</td></tr><tr><td>cat</td><td>(0,1)</td><td>(0,1)</td><td>(0,1)</td><td>(1,1)</td><td>prefill</td></tr><tr><td>sat</td><td>(1,1)</td><td>(1,1)</td><td>(1,2)</td><td>(3,1)</td><td>decode: only new work</td></tr></tbody></table></div>
-  <p><strong>Step 2: score, weight and combine, using the query of "sat" = (1,1)</strong></p>
-  <div class="table-scroll"><table><thead><tr><th>Against</th><th>Score q · k</th><th>\(e^{\text{score}}\)</th><th>Weight (÷ 30.193)</th><th>Weight × v</th></tr></thead><tbody><tr><td>The</td><td>1×1 + 1×1 = 2</td><td>7.389</td><td>0.245</td><td>(0.49, 0)</td></tr><tr><td>cat</td><td>1×0 + 1×1 = 1</td><td>2.718</td><td>0.090</td><td>(0.09, 0.09)</td></tr><tr><td>sat</td><td>1×1 + 1×2 = 3</td><td>20.086</td><td>0.665</td><td>(1.99, 0.67)</td></tr><tr><td><strong>Total</strong></td><td>—</td><td>30.193</td><td>1.000</td><td><strong>(2.58, 0.76)</strong></td></tr></tbody></table></div>
-  <p><strong>Answer.</strong> Output = (2.58, 0.76), which goes to the FFN and logits and predicts "on". The k and v of "The" and "cat" were read from the cache, not recomputed.</p>
-</div>
 <div class="card green">
   <h4><span class="k">Full worked question (practice)</span>KV cache: size, then GQA and MQA</h4>
   <p><strong>Question.</strong> A model has 32 layers, 32 heads (head dimension 128), in FP16. Find the KV cache size for 4,096 tokens, batch 1, with MHA. What is it with GQA using 8 KV heads, and with MQA?</p>
@@ -374,14 +369,13 @@
   <li>Gemma-4 style drafters include a multi-token prediction (MTP) head (slide 46).<ul><li><em>(Ma'am in session 6: speculative decoding comes later; in session 7 she completed it.)</em></li></ul></li>
 </ul>
 <div class="card green">
-  <h4><span class="k">Worked example (slides 41–45)</span> "The cat sat on …", K = 3</h4>
-  <ul><li><strong>Position 1:</strong> draft sampled "the": p = 0.60, q = 0.50. q ≤ p → keep, no coin.</li><li><strong>Position 2:</strong> draft sampled "mat": p = 0.30, q = 0.50. q &gt; p → reject probability \( 1-0.30/0.50=0.40 \).</li><li>Draw u = 0.25 &lt; 0.40 → <strong>reject</strong>.</li><li>Resample from \( p'=\text{norm}(\max(0,p-q)) \) over the vocabulary {floor, mat, rug, lawn}:</li></ul>
-  <div class="table-scroll"><table><thead><tr><th>token</th><th>p</th><th>q</th><th>max(0, p − q)</th><th>p′</th></tr></thead><tbody>
-  <tr><td>floor</td><td>0.50</td><td>0.20</td><td>0.30</td><td>0.30/0.35 = <strong>0.857</strong></td></tr>
-  <tr><td>mat</td><td>0.30</td><td>0.50</td><td>0</td><td>0</td></tr>
-  <tr><td>rug</td><td>0.15</td><td>0.30</td><td>0</td><td>0</td></tr>
-  <tr><td>lawn</td><td>0.05</td><td>0.00</td><td>0.05</td><td>0.05/0.35 = <strong>0.143</strong></td></tr></tbody></table></div>
-  <ul><li>Normaliser \( Z=0.30+0+0+0.05=0.35 \).</li><li>Emit "floor" and <strong>stop</strong>;</li><li>position 3 is discarded.</li><li>Result: "The cat sat on" + [the, floor] — <strong>2 tokens from one target pass</strong> plus three cheap draft passes.</li><li>The next iteration starts from "…on the floor".</li></ul>
+  <h4><span class="k">Full worked question (slides 41–45)</span>Speculative decoding: "The cat sat on …"</h4>
+  <p><strong>Question.</strong> The draft model proposes K = 3 tokens. Position 1 is "the" (target p = 0.60, draft q = 0.50). Position 2 is "mat", with the distribution below, and the random draw is u = 0.25. Which tokens are accepted?</p>
+  <p><strong>Rules.</strong> If \(q\le p\), accept. Otherwise reject with probability \(1-p/q\), then resample from:</p>
+  <div class="eqbox">$$p'(x)=\frac{\max(0,\,p(x)-q(x))}{\sum_y\max(0,\,p(y)-q(y))}$$</div>
+  <div class="table-scroll"><table><thead><tr><th>Step</th><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>1. Position 1, "the"</td><td>\(q=0.50\le p=0.60\)</td><td>accept</td></tr><tr><td>2. Position 2, "mat"</td><td>\(q=0.50>p=0.30\); reject probability \(1-0.30/0.50=0.40\)</td><td>\(u=0.25<0.40\), reject</td></tr><tr><td>3. Resample</td><td>table below</td><td>emit "floor" (0.857)</td></tr><tr><td>4. Position 3</td><td>comes after a rejection</td><td>discarded</td></tr></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>Token</th><th>p</th><th>q</th><th>max(0, p − q)</th><th>p′</th></tr></thead><tbody><tr><td>floor</td><td>0.50</td><td>0.20</td><td>0.30</td><td>0.30/0.35 = 0.857</td></tr><tr><td>mat</td><td>0.30</td><td>0.50</td><td>0</td><td>0</td></tr><tr><td>rug</td><td>0.15</td><td>0.30</td><td>0</td><td>0</td></tr><tr><td>lawn</td><td>0.05</td><td>0.00</td><td>0.05</td><td>0.05/0.35 = 0.143</td></tr><tr><td><strong>Sum</strong></td><td>1.00</td><td>1.00</td><td>0.35</td><td>1.000</td></tr></tbody></table></div>
+  <p><strong>Answer.</strong> "the" and "floor" are produced from one target-model pass. "floor" is the most likely replacement (probability 0.857). The output distribution stays the same as the target model's; only the speed changes.</p>
 </div>
 <div class="lab" id="lab-spec">
   <span class="k">Lab · verify a drafted token</span>
@@ -409,6 +403,13 @@
   <li><strong>Result:</strong> allocation at block granularity ⇒ almost no internal fragmentation (only the last block of a request is partly filled);<ul><li>blocks need not be contiguous ⇒ <strong>external fragmentation essentially eliminated</strong>;</li><li>more concurrent requests and higher throughput.</li></ul></li>
   <li><strong>Under memory pressure</strong> requests may be <strong>pre-empted</strong>;<ul><li>in modern vLLM <strong>recomputation is usually favoured over CPU swapping</strong>, because moving data is often the more expensive path.</li></ul></li>
 </ul>
+<div class="card green">
+  <h4><span class="k">Full worked question (practice)</span>Fragmentation and PagedAttention</h4>
+  <p><strong>Question.</strong> A server reserves 2,048 contiguous token slots per request. A request uses only 200. The free gaps are 600, 400 and 300 slots, and a new request needs 1,000. (a) Find the internal fragmentation. (b) Can the new request be placed? (c) What changes with PagedAttention and blocks of 16 tokens?</p>
+  <p><strong>Formulas:</strong> internal fragmentation = reserved − used; blocks needed = tokens ÷ block size, rounded up.</p>
+  <div class="table-scroll"><table><thead><tr><th>Part</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>(a) Internal</td><td>2,048 − 200</td><td>1,848 slots wasted</td></tr><tr><td>(b) Total free</td><td>600 + 400 + 300</td><td>1,300 slots</td></tr><tr><td>(b) Largest gap</td><td>600 is less than 1,000</td><td>cannot be placed (external fragmentation)</td></tr><tr><td>(c) Blocks for 200 tokens</td><td>200 ÷ 16 = 12.5, so 13 blocks = 208 slots</td><td>only 8 slots wasted</td></tr><tr><td>(c) Blocks for 1,000 tokens</td><td>1,000 ÷ 16 = 62.5, so 63 blocks</td><td>free blocks: 37 + 25 + 18 = 80, so it fits</td></tr></tbody></table></div>
+  <p><strong>Answer to write.</strong> PagedAttention stores the KV cache in fixed-size blocks that need not be next to each other, and a block table maps token positions to blocks. This almost removes internal fragmentation and removes external fragmentation, so more requests run together.</p>
+</div>
 <div class="lab" id="lab-page">
   <span class="k">Lab · fragmentation and paging</span>
   <label>Reserved max per request <input type="number" id="pg-m" value="2048" style="width:6rem"></label>
