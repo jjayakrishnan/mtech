@@ -424,6 +424,10 @@
 <p><strong>Step 5: concatenate, then project with \(W_O\)</strong></p>
 <div class="eqbox">$$Z=\begin{pmatrix}0.20&amp;2.40&amp;2.50&amp;3.50\\0.80&amp;0.60&amp;3.97&amp;2.03\end{pmatrix},\quad ZW_O=\begin{pmatrix}2.70&amp;5.90&amp;0.20&amp;6.00\\4.77&amp;2.63&amp;0.80&amp;6.00\end{pmatrix}$$</div>
 <div class="table-scroll"><table><thead><tr><th>Shapes</th><th>X</th><th>Q, K, V</th><th>per head</th><th>Z</th><th>output</th></tr></thead><tbody><tr><td></td><td>2×4</td><td>2×4</td><td>2×2</td><td>2×4</td><td>2×4</td></tr></tbody></table></div>
+<p><strong>\(W_O\) is given</strong> (a learned weight matrix, from the numerical slides):</p>
+<div class="eqbox">$$W_O=\begin{pmatrix}1&0&1&0\\0&1&0&0\\1&0&0&1\\0&1&0&1\end{pmatrix}$$</div>
+<p>For "Red", multiply its row of \(Z\), (0.20, 2.40, 2.50, 3.50), by each column of \(W_O\):</p>
+<div class="table-scroll"><table><thead><tr><th>Output</th><th>Column of \(W_O\)</th><th>Working</th><th>Result</th></tr></thead><tbody><tr><td>1st</td><td>(1,0,1,0)</td><td>0.20 + 2.50</td><td>2.70</td></tr><tr><td>2nd</td><td>(0,1,0,1)</td><td>2.40 + 3.50</td><td>5.90</td></tr><tr><td>3rd</td><td>(1,0,0,0)</td><td>0.20</td><td>0.20</td></tr><tr><td>4th</td><td>(0,0,1,1)</td><td>2.50 + 3.50</td><td>6.00</td></tr></tbody></table></div>
 <ul><li>\(W_O\) mixes the two heads; cost is about the same as one head of width 4.</li></ul>
 </div>
 
@@ -431,7 +435,18 @@
 <div class="card"><h4><span class="k">Question</span></h4>
 <p>N = 6, d = 768, h = 12, equal-split scheme. (a) \( d_k,d_v \). (b) Shapes of \( W_Q^i,W_K^i,W_V^i \). (c) Shapes of Q, K, V for one head. (d) Shape of the concatenated output and of \( W_O \). (e) Final shape of A, and why per-head dimension reduction keeps compute similar to single-head full-dimension attention.</p></div>
 <div class="card green"><h4><span class="k">Her model answer</span></h4>
-<div class="table-scroll"><table><thead><tr><th>Part</th><th>What</th><th>Working</th><th>Shape</th></tr></thead><tbody><tr><td>(a)</td><td>\(d_k=d_v=d/h\)</td><td>768 ÷ 12</td><td>64</td></tr><tr><td>(b)</td><td>each \(W_Q^i,W_K^i,W_V^i\)</td><td>d × d_k</td><td>[768 × 64]</td></tr><tr><td>(c)</td><td>X, then Q, K, V per head</td><td>N × d, N × d_k</td><td>[6 × 768] → [6 × 64]</td></tr><tr><td>(d)</td><td>concatenated</td><td>N × (h·d_v)</td><td>[6 × 768]</td></tr><tr><td>(d)</td><td>\(W_O\)</td><td>(h·d_v) × d</td><td>[768 × 768]</td></tr><tr><td>(e)</td><td>final A</td><td>N × d</td><td>[6 × 768]</td></tr></tbody></table></div>
+<p><strong>Given:</strong> \(N=6,\ d=768,\ h=12\).</p>
+<p><strong>(a) Dimension of each head</strong></p>
+<div class="eqbox">$$d_k=d_v=\frac{d}{h}=\frac{768}{12}=64$$</div>
+<p><strong>(b) Weight matrices for head \(i\)</strong></p>
+<div class="eqbox">$$W_Q^i,\;W_K^i\in\mathbb{R}^{d\times d_k}=\mathbb{R}^{768\times64},\qquad W_V^i\in\mathbb{R}^{d\times d_v}=\mathbb{R}^{768\times64}$$</div>
+<p><strong>(c) Input, then Q, K, V for one head</strong></p>
+<div class="eqbox">$$X\in\mathbb{R}^{N\times d}=\mathbb{R}^{6\times768}$$ $$Q_i=XW_Q^i,\;K_i=XW_K^i\in\mathbb{R}^{N\times d_k}=\mathbb{R}^{6\times64},\qquad V_i=XW_V^i\in\mathbb{R}^{N\times d_v}=\mathbb{R}^{6\times64}$$</div>
+<p><strong>(d) Concatenated heads and output matrix</strong></p>
+<div class="eqbox">$$\text{Concat}(\text{head}_1,\dots,\text{head}_{12})\in\mathbb{R}^{N\times h d_v}=\mathbb{R}^{6\times768},\qquad W_O\in\mathbb{R}^{h d_v\times d}=\mathbb{R}^{768\times768}$$</div>
+<p><strong>(e) Final output</strong></p>
+<div class="eqbox">$$A=\text{Concat}\cdot W_O\in\mathbb{R}^{N\times d}=\mathbb{R}^{6\times768}$$</div>
+<p>Compute stays similar because \(12\times64=768\): twelve small heads cost about the same as one full-width head.</p>
 <p><strong>Why compute stays similar</strong></p>
 <div class="eqbox">$$h\cdot N^2\cdot\frac{d}{h}=N^2d$$</div>
 <ul><li>Each head works in a smaller \(d/h\) subspace, so total cost equals one full-width head, with several representation subspaces.</li></ul>
